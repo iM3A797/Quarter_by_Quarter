@@ -1,11 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // each person can only read and write their own progress document;
-    // the test site (staging) keeps its data apart in staging_users
-    function ownProgress(uid) {
-      return request.auth != null && request.auth.uid == uid;
-    }
+    // ---- each person's own progress; the test site (staging) keeps its data apart in staging_users
+    function signedIn() { return request.auth != null; }
+    function ownProgress(uid) { return signedIn() && request.auth.uid == uid; }
     function validProgress() {
       return request.resource.data.keys().hasOnly(['state', 't', 'dev'])
         && request.resource.data.state is string
@@ -19,6 +17,46 @@ service cloud.firestore {
     match /staging_users/{uid} {
       allow read, delete: if ownProgress(uid);
       allow create, update: if ownProgress(uid) && validProgress();
+    }
+
+    // ---- halaqa: a teacher's group. Anyone signed in with the invite code can read its name;
+    // only the teacher can change or delete it. Each student writes only their own summary,
+    // and only that student and the teacher can read it.
+    function validGroup() {
+      return request.resource.data.keys().hasOnly(['owner', 'name', 't'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.t is number;
+    }
+    function validSummary() {
+      return request.resource.data.keys().hasOnly(['name', 'nameAr', 'from', 'to', 'wk', 'weeks', 'done', 'total', 'tasmee', 'streak', 'mem', 'week', 't'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.nameAr is string && request.resource.data.nameAr.size() <= 40
+        && request.resource.data.week is string && request.resource.data.week.size() <= 10
+        && request.resource.data.t is number;
+    }
+    match /groups/{gid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validGroup();
+      allow update: if signedIn() && resource.data.owner == request.auth.uid && validGroup();
+      allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+      match /members/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid || get(/databases/$(database)/documents/groups/$(gid)).data.owner == request.auth.uid);
+        allow create, update: if ownProgress(uid) && exists(/databases/$(database)/documents/groups/$(gid)) && validSummary();
+        allow delete: if signedIn() && (request.auth.uid == uid || get(/databases/$(database)/documents/groups/$(gid)).data.owner == request.auth.uid);
+      }
+    }
+    match /staging_groups/{gid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validGroup();
+      allow update: if signedIn() && resource.data.owner == request.auth.uid && validGroup();
+      allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+      match /members/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid || get(/databases/$(database)/documents/staging_groups/$(gid)).data.owner == request.auth.uid);
+        allow create, update: if ownProgress(uid) && exists(/databases/$(database)/documents/staging_groups/$(gid)) && validSummary();
+        allow delete: if signedIn() && (request.auth.uid == uid || get(/databases/$(database)/documents/staging_groups/$(gid)).data.owner == request.auth.uid);
+      }
     }
   }
 }

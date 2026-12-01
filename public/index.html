@@ -368,6 +368,21 @@ ul.rules span{color:var(--muted);font-size:14px}
 .qc.rev{background:var(--slate-soft);border-color:var(--slate)}
 .qc.m{background:var(--accent);border-color:var(--accent)}
 .qc.cur{box-shadow:0 0 0 2px var(--gold)}
+.hq-group{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg)}
+.hq-link{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hq-link input{flex:1;min-width:10em;font-size:12px}
+.hq-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hq-m{padding:8px 10px;border-radius:10px;background:var(--surface);border-inline-start:3px solid var(--line)}
+.hq-m.good{border-inline-start-color:var(--accent)}
+.hq-m .qh span{font-size:12px}
+.hq-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.hq-join,.hq-in{margin-top:10px;padding:12px;border-radius:12px;background:var(--accent-soft);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.hq-join p,.hq-in p{margin:0}
+.hq-note{margin:10px 0 0;color:var(--gold)}
+.hq-create{margin-top:12px}
+.hq-create summary{cursor:pointer;color:var(--accent);font-size:13px;width:fit-content}
+.hq-create .name-row{margin-top:8px}
+.hq-del{margin-top:8px;color:#c0392b}
 .streak{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--gold)}
 .quiz .seg{margin-top:10px}
 #qzSetup{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
@@ -639,6 +654,12 @@ td.today,th.today{box-shadow:inset 0 -2px 0 var(--gold)}
           <div class="map-legend" id="mapLegend"></div>
           <div class="qmap" id="qmap"></div>
         </details>
+      </section>
+
+      <section class="card" id="hqCard" hidden>
+        <h2 id="hqTitle"></h2>
+        <p class="hint" id="hqLede"></p>
+        <div id="hqBody"></div>
       </section>
 
       <section class="card" id="sheikhs">
@@ -2674,6 +2695,16 @@ const F_TXT = {
     qzMsg: (p) => (p === 1 ? 'Perfect! May Allah keep it firm in your heart.' : p >= 0.7 ? 'Very good. Review the ones you missed once more.' : 'Keep going: listen to this part again and try once more tomorrow.'),
     qzAgain: 'Try again', qzBack: 'Choose other ayat',
     qzSrc: 'Qur’an text: The Noble Qur’an Encyclopedia (quranenc.com), via quran-json, CC BY-SA 4.0.',
+    hqTitle: 'My halaqa', hqLede: 'Memorize with a teacher: students join with an invite link, and the teacher follows everyone’s week in one place.',
+    hqSignIn: 'Sign in with Google (at the top) to create a halaqa or join one.', hqSignInJoin: 'You were invited to a halaqa. Sign in with Google (at the top) to join it.',
+    hqJoinQ: (n) => `Join the halaqa “${n}”? Your teacher will see your weekly progress: your quarter, ticks, tasmeeʿ and streak.`,
+    hqJoin: 'Join', hqNotNow: 'Not now', hqNotFound: 'This invite link isn’t valid any more.',
+    hqIn: (n) => `You’re in the halaqa “${n}”. Your teacher sees your weekly progress.`, hqLeave: 'Leave the halaqa', hqSure: 'Tap again to confirm',
+    hqCreate: 'Create a halaqa (for teachers)', hqNamePh: 'Halaqa name', hqCreateBtn: 'Create', hqCreateNote: 'You’ll get an invite link to send your students. Only you see their progress.',
+    hqInvite: 'Invite link', hqCopy: 'Copy link', hqCopied: 'Copied', hqShare: 'Share', hqShareText: (n) => `Join my halaqa “${n}” on Quarter by Quarter`,
+    hqMembers: (n) => `${n} students`, hqNone: 'No students yet. Send them the invite link.', hqStudent: 'Student',
+    hqTicked: (a, b) => `${a}/${b} this week`, hqTasmee: 'tasmeeʿ ✓', hqSeen: (d) => `last active ${d}`, hqWeek: (w, n) => `week ${w} of ${n}`,
+    hqMem: (n) => `${n} quarters memorized`, hqStreak: (n) => `${n} days in a row`, hqDelete: 'Delete this halaqa', hqErr: 'That didn’t work. Check the connection and try again.',
   },
   ar: {
     stage: 'نسخة تجريبية — بياناتها منفصلة عن الموقع الأساسي',
@@ -2707,6 +2738,16 @@ const F_TXT = {
     qzMsg: (p) => (p === 1 ? 'ممتاز! ثبّته الله في قلبك.' : p >= 0.7 ? 'جيد جدًا. راجع ما أخطأت فيه مرة أخرى.' : 'استمر: استمع لهذا الجزء مرة أخرى وأعد المحاولة غدًا.'),
     qzAgain: 'إعادة المحاولة', qzBack: 'اختيار آيات أخرى',
     qzSrc: 'نص القرآن: موسوعة القرآن الكريم (quranenc.com) عبر quran-json، برخصة CC BY-SA 4.0.',
+    hqTitle: 'حلقتي', hqLede: 'الحفظ مع محفّظ: ينضم الطلاب برابط دعوة، ويتابع المحفّظ أسبوع كل واحد منهم في مكان واحد.',
+    hqSignIn: 'سجّل الدخول بحساب Google (بالأعلى) لإنشاء حلقة أو الانضمام إلى حلقة.', hqSignInJoin: 'وصلتك دعوة لحلقة. سجّل الدخول بحساب Google (بالأعلى) للانضمام.',
+    hqJoinQ: (n) => `الانضمام إلى حلقة «${n}»؟ سيرى المحفّظ تقدّمك الأسبوعي: الربع والإنجاز والتسميع والأيام المتتالية.`,
+    hqJoin: 'انضمام', hqNotNow: 'ليس الآن', hqNotFound: 'رابط الدعوة هذا لم يعد صالحًا.',
+    hqIn: (n) => `أنت في حلقة «${n}». المحفّظ يرى تقدّمك الأسبوعي.`, hqLeave: 'مغادرة الحلقة', hqSure: 'اضغط مرة أخرى للتأكيد',
+    hqCreate: 'إنشاء حلقة (للمحفّظين)', hqNamePh: 'اسم الحلقة', hqCreateBtn: 'إنشاء', hqCreateNote: 'ستحصل على رابط دعوة ترسله لطلابك، ولا يرى تقدّمهم أحد غيرك.',
+    hqInvite: 'رابط الدعوة', hqCopy: 'نسخ الرابط', hqCopied: 'تم النسخ', hqShare: 'مشاركة', hqShareText: (n) => `انضم إلى حلقتي «${n}» على ربعًا ربعًا`,
+    hqMembers: (n) => `${n} طالب`, hqNone: 'لا طلاب بعد. أرسل لهم رابط الدعوة.', hqStudent: 'طالب',
+    hqTicked: (a, b) => `${a}/${b} هذا الأسبوع`, hqTasmee: 'التسميع ✓', hqSeen: (d) => `آخر نشاط ${d}`, hqWeek: (w, n) => `الأسبوع ${w} من ${n}`,
+    hqMem: (n) => `${n} ربعًا محفوظًا`, hqStreak: (n) => `${n} أيام متتالية`, hqDelete: 'حذف هذه الحلقة', hqErr: 'لم يتم ذلك. تأكد من الاتصال وحاول مرة أخرى.',
   },
 };
 const FX = () => txt('F', F_TXT);
@@ -3006,8 +3047,19 @@ function renderV2() {
   $('#streak').textContent = FX().streak(num(n));
   renderMap();
   if (!$('#qzSetup').hidden) renderQuizSetup();
+  if (window.QBQ.renderHalaqa) window.QBQ.renderHalaqa();
 }
 function setupV2() {
+  Object.assign(window.QBQ, {
+    FX, num, week: WEEK,
+    fmt: (a, b) => rng([+a, +b]),
+    set(obj) { Object.assign(S, obj); save(); renderDynamic(); },
+    summary() {
+      const q = quarter(), st = weekStats(), nm = S.names || {};
+      return { name: (nm.en || S.name || '').slice(0, 40), nameAr: (nm.ar || '').slice(0, 40), from: q ? q[0] : 0, to: q ? q[1] : 0, wk: wk(), weeks: nWeeks(),
+        done: st.done, total: st.total, tasmee: st.tasmee, streak: streak(), mem: (S.mem || []).length, week: WEEK, t: Date.now() };
+    },
+  });
   setupOnboarding();
   setupQuiz();
   $('#qmap').addEventListener('click', (e) => {
@@ -3066,7 +3118,7 @@ function draw() {
     document.getElementById('gOut').onclick = () => fb.signOut(fb.auth);
   }
 }
-new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+new MutationObserver(() => { draw(); renderHalaqa(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
 let fb = null;
 async function boot() {
@@ -3086,7 +3138,7 @@ async function boot() {
   catch (e) { db = fsM.getFirestore(app); }
   fb = { auth, signOut: authM.signOut, authM, fsM, db };
   authM.getRedirectResult(auth).catch(() => { failed = true; draw(); });
-  authM.onAuthStateChanged(auth, (u) => { user = u; failed = false; authKnown = true; attach(); draw(); });
+  authM.onAuthStateChanged(auth, (u) => { user = u; failed = false; authKnown = true; attach(); draw(); hqWatch(); hqLoadPending(); renderHalaqa(); });
   draw();
 }
 
@@ -3120,6 +3172,7 @@ function push() {
     try {
       await fb.fsM.setDoc(ref, { state: JSON.stringify(S), t: S._t || Date.now(), dev: DEV });
       setStatus(navigator.onLine ? 'ok' : 'off');
+      hqPushSummary();
     } catch (e) { setStatus('err'); setTimeout(push, 8000); }
   }, 700);
 }
@@ -3146,6 +3199,133 @@ function attach() {
     else setStatus(navigator.onLine ? 'ok' : 'off');
   }, () => setStatus('err'));
 }
+// ---- halaqa: a teacher creates one and shares an invite link; each student's weekly summary is visible to the teacher only
+// groups/{id} = { owner, name, t }; groups/{id}/members/{uid} = the student's summary (written by the student)
+const GC = () => (window.QBQ.staging ? 'staging_groups' : 'groups');
+const HQ = { pending: null, pendingName: '', pendingErr: false, members: {}, subs: {}, armed: '', copied: '' };
+{
+  // the invite code survives a sign-in that reloads the page (installed app)
+  const p = new URLSearchParams(location.search), j = p.get('join');
+  if (j && /^[a-z0-9]{6,24}$/.test(j)) {
+    try { sessionStorage.setItem('qbq.join', j); } catch (e) { /* private mode */ }
+    p.delete('join');
+    history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash);
+  }
+  try { HQ.pending = sessionStorage.getItem('qbq.join') || null; } catch (e) { HQ.pending = j || null; }
+}
+const hqDonePending = () => { HQ.pending = null; try { sessionStorage.removeItem('qbq.join'); } catch (e) { /* private mode */ } };
+const hqId = () => { const a = new Uint8Array(10); crypto.getRandomValues(a); return [...a].map((x) => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join(''); };
+const memberRef = (gid, uid) => fb.fsM.doc(fb.db, GC(), gid, 'members', uid);
+async function hqPushSummary() {
+  const S = window.QBQ.get();
+  if (!fb || !user || !S.halaqa) return;
+  try { await fb.fsM.setDoc(memberRef(S.halaqa.id, user.uid), window.QBQ.summary()); } catch (e) { /* retried on the next save */ }
+}
+function hqWatch() {
+  const S = window.QBQ.get(), want = new Set(user ? (S.myGroups || []).map((g) => g.id) : []);
+  for (const id of Object.keys(HQ.subs)) if (!want.has(id)) { HQ.subs[id](); delete HQ.subs[id]; delete HQ.members[id]; }
+  for (const id of want) if (!HQ.subs[id]) {
+    HQ.subs[id] = fb.fsM.onSnapshot(fb.fsM.collection(fb.db, GC(), id, 'members'), (snap) => {
+      HQ.members[id] = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+      renderHalaqa();
+    }, () => { HQ.members[id] = null; renderHalaqa(); });
+  }
+}
+async function hqLoadPending() {
+  if (!HQ.pending || !user || HQ.pendingName || HQ.pendingErr) return;
+  try {
+    const d = await fb.fsM.getDoc(fb.fsM.doc(fb.db, GC(), HQ.pending));
+    if (d.exists()) HQ.pendingName = d.data().name; else HQ.pendingErr = true;
+  } catch (e) { HQ.pendingErr = true; }
+  renderHalaqa();
+}
+function renderHalaqa() {
+  const card = document.getElementById('hqCard');
+  if (!card) return;
+  card.hidden = !fb || !authKnown;
+  if (card.hidden) return;
+  const f = window.QBQ.FX(), S = window.QBQ.get(), ar = document.documentElement.lang === 'ar';
+  const num = window.QBQ.num;
+  document.getElementById('hqTitle').textContent = f.hqTitle;
+  document.getElementById('hqLede').textContent = f.hqLede;
+  let h = '';
+  if (!user) {
+    h = `<p class="hint">${esc(HQ.pending ? f.hqSignInJoin : f.hqSignIn)}</p>`;
+  } else {
+    if (HQ.pending && !(S.halaqa && S.halaqa.id === HQ.pending)) {
+      if (HQ.pendingErr) h += `<p class="hq-note">${esc(f.hqNotFound)}</p>`;
+      else if (HQ.pendingName) h += `<div class="hq-join"><p>${esc(f.hqJoinQ(HQ.pendingName))}</p><div class="keep-actions"><button type="button" class="toggle save" data-hq="join">${esc(f.hqJoin)}</button><button type="button" class="toggle" data-hq="nojoin">${esc(f.hqNotNow)}</button></div></div>`;
+    }
+    if (S.halaqa) h += `<div class="hq-in"><p>${esc(f.hqIn(S.halaqa.name))}</p><button type="button" class="linkbtn" data-hq="leave">${esc(HQ.armed === 'leave' ? f.hqSure : f.hqLeave)}</button></div>`;
+    for (const g of S.myGroups || []) {
+      const link = `${location.origin}/?join=${g.id}`, ms = HQ.members[g.id];
+      h += `<div class="hq-group"><div class="qh"><strong>${esc(g.name)}</strong><span>${ms ? esc(f.hqMembers(num(ms.length))) : ''}</span></div>
+        <div class="hq-link"><input type="text" readonly value="${esc(link)}" aria-label="${esc(f.hqInvite)}">
+        <button type="button" class="toggle" data-hq="copy" data-id="${g.id}">${esc(HQ.copied === g.id ? f.hqCopied : f.hqCopy)}</button>
+        ${navigator.share ? `<button type="button" class="toggle" data-hq="share" data-id="${g.id}">${esc(f.hqShare)}</button>` : ''}</div>`;
+      if (ms === null) h += `<p class="hint">${esc(f.hqErr)}</p>`;
+      else if (ms && !ms.length) h += `<p class="hint">${esc(f.hqNone)}</p>`;
+      else if (ms) h += `<ul class="hq-list">${ms.sort((a, b) => (b.t || 0) - (a.t || 0)).map((m) => {
+        const nm = (ar ? m.nameAr || m.name : m.name || m.nameAr) || f.hqStudent;
+        const cur = m.week === window.QBQ.week;
+        const range = m.from && m.to ? window.QBQ.fmt(m.from, m.to) : '—';
+        const stats = cur ? `${f.hqTicked(num(m.done || 0), num(m.total || 0))}${m.tasmee ? ` · ${f.hqTasmee}` : ''}` : f.hqSeen(new Date(m.t || 0).toLocaleDateString(ar ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }));
+        return `<li class="hq-m${cur && m.total && m.done / m.total >= 0.8 ? ' good' : ''}"><div class="qh"><strong>${esc(nm)}</strong><span>${esc(stats)}</span></div>
+          <div class="hq-sub">${esc(range)}${m.weeks > 1 ? ` · ${esc(f.hqWeek(num(m.wk), num(m.weeks)))}` : ''} · ${esc(f.hqMem(num(m.mem || 0)))}${m.streak > 1 ? ` · ${esc(f.hqStreak(num(m.streak)))}` : ''}</div></li>`;
+      }).join('')}</ul>`;
+      h += `<button type="button" class="linkbtn hq-del" data-hq="del" data-id="${g.id}">${esc(HQ.armed === 'del' + g.id ? f.hqSure : f.hqDelete)}</button></div>`;
+    }
+    h += `<details class="hq-create"${(S.myGroups || []).length ? '' : ''}><summary>${esc(f.hqCreate)}</summary>
+      <div class="name-row"><input type="text" id="hqName" maxlength="60" placeholder="${esc(f.hqNamePh)}"><button type="button" class="toggle save" data-hq="create">${esc(f.hqCreateBtn)}</button></div>
+      <p class="hint">${esc(f.hqCreateNote)}</p></details>`;
+  }
+  const body = document.getElementById('hqBody');
+  if (body.contains(document.activeElement) && document.activeElement.id === 'hqName') return;
+  const open = body.querySelector('.hq-create') && body.querySelector('.hq-create').open;
+  body.innerHTML = h;
+  if (open && body.querySelector('.hq-create')) body.querySelector('.hq-create').open = true;
+}
+async function hqAction(b) {
+  const act = b.dataset.hq, id = b.dataset.id, S = window.QBQ.get(), f = window.QBQ.FX();
+  if (!fb || !user) return;
+  const { fsM, db } = fb;
+  try {
+    if (act === 'create') {
+      const name = (document.getElementById('hqName').value || '').trim().slice(0, 60);
+      if (!name) { document.getElementById('hqName').focus(); return; }
+      const gid = hqId();
+      await fsM.setDoc(fsM.doc(db, GC(), gid), { owner: user.uid, name, t: Date.now() });
+      window.QBQ.set({ myGroups: [...(S.myGroups || []), { id: gid, name }] });
+    } else if (act === 'join') {
+      window.QBQ.set({ halaqa: { id: HQ.pending, name: HQ.pendingName } });
+      await fsM.setDoc(memberRef(HQ.pending, user.uid), window.QBQ.summary());
+      hqDonePending();
+    } else if (act === 'nojoin') {
+      hqDonePending();
+    } else if (act === 'leave') {
+      if (HQ.armed !== 'leave') { HQ.armed = 'leave'; setTimeout(() => { HQ.armed = ''; renderHalaqa(); }, 4000); renderHalaqa(); return; }
+      HQ.armed = '';
+      const g = S.halaqa;
+      window.QBQ.set({ halaqa: null });
+      await fsM.deleteDoc(memberRef(g.id, user.uid)).catch(() => {});
+    } else if (act === 'del') {
+      if (HQ.armed !== 'del' + id) { HQ.armed = 'del' + id; setTimeout(() => { HQ.armed = ''; renderHalaqa(); }, 4000); renderHalaqa(); return; }
+      HQ.armed = '';
+      for (const m of HQ.members[id] || []) await fsM.deleteDoc(memberRef(id, m.uid)).catch(() => {});
+      await fsM.deleteDoc(fsM.doc(db, GC(), id)).catch(() => {});
+      window.QBQ.set({ myGroups: (S.myGroups || []).filter((g) => g.id !== id) });
+    } else if (act === 'copy') {
+      await navigator.clipboard.writeText(`${location.origin}/?join=${id}`);
+      HQ.copied = id; setTimeout(() => { HQ.copied = ''; renderHalaqa(); }, 2000);
+    } else if (act === 'share') {
+      const g = (S.myGroups || []).find((x) => x.id === id);
+      await navigator.share({ title: g ? g.name : '', text: f.hqShareText(g ? g.name : ''), url: `${location.origin}/?join=${id}` }).catch(() => {});
+    }
+  } catch (e) { alert(f.hqErr); }
+  hqWatch(); renderHalaqa();
+}
+document.getElementById('hqBody').addEventListener('click', (e) => { const b = e.target.closest('[data-hq]'); if (b) hqAction(b); });
+window.QBQ.renderHalaqa = renderHalaqa;
 addEventListener('online', () => { if (ref) push(); });
 addEventListener('offline', () => { if (ref) setStatus('off'); });
 boot().catch(() => {});
