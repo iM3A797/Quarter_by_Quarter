@@ -60,15 +60,44 @@ jobs:
     if: github.ref == 'refs/heads/staging'
     needs: smoke-test
     runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.deploy.outputs.details_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: FirebaseExtended/action-hosting-deploy@v0
+      - id: deploy
+        uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_QUARTER_BY_QUARTER }}
           projectId: quarter-by-quarter
           channelId: staging
           expires: 30d
+
+  # Google sign-in only works on domains listed in Firebase Authentication → Authorized domains:
+  # make sure the test site's address is there. It only adds; it never removes a domain.
+  staging-auth-domain:
+    if: github.ref == 'refs/heads/staging'
+    needs: hosting-staging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_QUARTER_BY_QUARTER }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Authorize the test site for Google sign-in
+        env:
+          URL: ${{ needs.hosting-staging.outputs.url }}
+        run: |
+          host=$(echo "$URL" | sed -E 's#^https?://([^/]+).*#\1#')
+          echo "test site: $host"
+          test -n "$host"
+          tok=$(gcloud auth print-access-token)
+          api=https://identitytoolkit.googleapis.com/admin/v2/projects/quarter-by-quarter/config
+          cur=$(curl -fsS -H "Authorization: Bearer $tok" "$api")
+          echo "authorized now:"; echo "$cur" | jq -r '.authorizedDomains[]'
+          if echo "$cur" | jq -e --arg h "$host" '.authorizedDomains | index($h) != null' >/dev/null; then echo "already authorized"; exit 0; fi
+          body=$(echo "$cur" | jq --arg h "$host" '{authorizedDomains: (.authorizedDomains + [$h])}')
+          curl -fsS -X PATCH -H "Authorization: Bearer $tok" -H "Content-Type: application/json" "$api?updateMask=authorizedDomains" -d "$body" | jq -r '.authorizedDomains[]'
 
   # Firestore security rules (they cover both sites).
   firestore-rules:
