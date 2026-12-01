@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Quarter by Quarter</title>
-<meta name="description" content="A weekly plan for memorizing one quarter (rubʿ) of the Qur'an at a time, with daily review.">
+<meta name="description" content="A weekly plan for memorizing one quarter (rubʿ) of the Qur'an at a time, with daily review. جدول أسبوعي لحفظ القرآن ربعًا ربعًا مع المراجعة والتسميع.">
+<meta property="og:title" content="ربعًا ربعًا · Quarter by Quarter">
+<meta property="og:description" content="جدول أسبوعي لحفظ القرآن ربعًا ربعًا: حفظ ومراجعة وتسميع، واستماع لكبار القرّاء، واختبارات قصيرة. A weekly Qur'an memorization plan.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#2c6a5c">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
@@ -337,6 +342,51 @@ ul.rules span{color:var(--muted);font-size:14px}
 .prio i{font-style:normal;color:var(--muted)}
 
 /* glance table */
+.stagebar{margin:-20px -16px 14px;padding:8px 16px;background:var(--gold);color:#fff;font-size:13px;font-weight:600;text-align:center}
+.ob{position:fixed;inset:0;z-index:20;background:rgba(10,20,18,.55);display:grid;place-items:center;padding:16px}
+.ob-box{background:var(--surface);border-radius:18px;max-width:460px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px -20px rgba(0,0,0,.5)}
+.ob-box h2{margin:0;font-family:var(--display-en);font-style:italic;font-weight:500;font-size:28px}
+[lang="ar"] .ob-box h2{font-family:var(--display-ar);font-style:normal;font-weight:700;line-height:1.4}
+.ob-step{margin:0;font-size:12px;color:var(--gold);font-weight:600}
+.ob-f{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.ob-l{font-size:13px;color:var(--muted)}
+.ob-f input[type=text]{width:100%}
+.ob-revs{margin:0;padding-inline-start:1.2em;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.ob-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.ob-actions span{display:flex;gap:8px}
+.map-sum{margin:8px 0 0;font-weight:600}
+#mapDet{margin-top:10px}
+#mapDet summary{cursor:pointer;color:var(--accent);font-size:13px;width:fit-content}
+.map-legend{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0;font-size:12px;color:var(--muted)}
+.map-legend span{display:inline-flex;gap:6px;align-items:center}
+.map-legend .qc{width:16px;height:12px;display:inline-block}
+.qmap{display:flex;flex-direction:column;gap:3px}
+.qrow{display:grid;grid-template-columns:1.8em repeat(8,minmax(0,1fr));gap:3px;align-items:center}
+.qj{font-size:11px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.qc{height:18px;border-radius:4px;border:1px solid var(--line);background:var(--bg);padding:0;cursor:pointer}
+.qrow .qc:nth-child(6){margin-inline-start:4px}
+.qc.rev{background:var(--slate-soft);border-color:var(--slate)}
+.qc.m{background:var(--accent);border-color:var(--accent)}
+.qc.cur{box-shadow:0 0 0 2px var(--gold)}
+.streak{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--gold)}
+.quiz .seg{margin-top:10px}
+#qzSetup{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+#qzSetup .qsel{margin-top:2px}
+.qz-top{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.qz-q{margin:10px 0 0;font-weight:600}
+.qz-ayah{margin:8px 0 0;padding:12px 14px;border-radius:12px;background:var(--gold-soft);font-family:var(--display-ar);font-size:21px;line-height:2.1;text-align:right}
+.qz-opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.qz-opt{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;text-align:start;cursor:pointer;font-size:14px;color:var(--ink)}
+.qz-opt.ar{font-family:var(--display-ar);font-size:19px;line-height:1.9;text-align:right}
+.qz-opt:hover:not(:disabled){border-color:var(--accent)}
+.qz-opt.ok{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.qz-opt.no{border-color:#c0392b;background:color-mix(in srgb,#c0392b 10%,var(--bg))}
+.qz-fb{margin:10px 0 0;font-size:13.5px}
+.qz-fb.ok{color:var(--accent)}.qz-fb.no{color:#c0392b}
+#qzNext{margin-top:10px}
+.qz-score{margin:12px 0 0;font-family:var(--display-en);font-style:italic;font-size:34px;color:var(--gold)}
+.qz-src{margin-top:12px;font-size:11px}
+.pl-tools{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;font-size:13px}
 /* the week reads as one card per day */
 #dayCard{scroll-margin-top:110px}
 .gl-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));list-style:none;margin:12px 0 0;padding:0;gap:8px}
@@ -369,6 +419,7 @@ td.today,th.today{box-shadow:inset 0 -2px 0 var(--gold)}
 </style>
 
 <div class="wrap">
+  <div class="stagebar" id="stageBar" hidden></div>
   <header class="top">
     <div>
       <p class="planof" id="planOf" hidden></p>
@@ -441,6 +492,7 @@ td.today,th.today{box-shadow:inset 0 -2px 0 var(--gold)}
         <p class="reward-lede" id="rewardLede"></p>
         <div class="reward-bar" id="rewardBar"><span></span></div>
         <div class="reward-stats"><span id="rewardMeter"></span><span class="tas" id="rewardTasmee"></span></div>
+        <p class="streak" id="streak" hidden></p>
         <p class="reward-chosen" id="rewardChosen"></p>
         <p class="reward-thanks" id="rewardThanks" hidden></p>
         <button type="button" class="toggle save" id="rewardCardBtn" hidden></button>
@@ -456,6 +508,32 @@ td.today,th.today{box-shadow:inset 0 -2px 0 var(--gold)}
             <div class="ideas" id="rewardBig"></div>
           </details>
         </div>
+      </section>
+
+      <section class="card quiz" id="quizCard">
+        <h2 id="qzTitle"></h2>
+        <p class="hint" id="qzLede"></p>
+        <div id="qzSetup">
+          <div class="seg" role="group" id="qzType"></div>
+          <select id="qzWhich" class="qsel"></select>
+          <div class="size"><span class="size-lbl" id="qzNLbl"></span><div class="seg" role="group" id="qzN"></div></div>
+          <button type="button" class="toggle save" id="qzStart"></button>
+          <p class="hint" id="qzBest" role="status"></p>
+        </div>
+        <div id="qzRun" hidden>
+          <div class="qz-top"><span id="qzProg"></span><button type="button" class="linkbtn" id="qzQuit"></button></div>
+          <p class="qz-q" id="qzQ"></p>
+          <blockquote class="qz-ayah" id="qzAyah" lang="ar" dir="rtl"></blockquote>
+          <div class="qz-opts" id="qzOpts"></div>
+          <p class="qz-fb" id="qzFb" role="status"></p>
+          <button type="button" class="toggle save" id="qzNext" hidden></button>
+        </div>
+        <div id="qzEnd" hidden>
+          <p class="qz-score" id="qzScore"></p>
+          <p id="qzMsg"></p>
+          <div class="keep-actions"><button type="button" class="toggle save" id="qzAgain"></button><button type="button" class="toggle" id="qzBack"></button></div>
+        </div>
+        <p class="hint qz-src" id="qzSrc"></p>
       </section>
 
       <section class="card diary" id="diary">
@@ -485,6 +563,7 @@ td.today,th.today{box-shadow:inset 0 -2px 0 var(--gold)}
         <div class="keep-actions">
           <button type="button" class="toggle save" id="saveCardBtn"></button>
           <button type="button" class="toggle" id="saveBackupBtn"></button>
+          <button type="button" class="toggle" id="icsBtn"></button>
           <label class="toggle" for="restoreFile" id="restoreLbl" tabindex="0"></label>
           <input type="file" id="restoreFile" accept=".json,application/json" class="visually-hidden">
         </div>
@@ -551,6 +630,17 @@ td.today,th.today{box-shadow:inset 0 -2px 0 var(--gold)}
         </div>
       </section>
 
+      <section class="card" id="mapCard">
+        <h2 id="mapTitle"></h2>
+        <p class="map-sum" id="mapSum"></p>
+        <div class="reward-bar" id="mapBar"><span></span></div>
+        <details id="mapDet"><summary id="mapOpen"></summary>
+          <p class="hint" id="mapHint"></p>
+          <div class="map-legend" id="mapLegend"></div>
+          <div class="qmap" id="qmap"></div>
+        </details>
+      </section>
+
       <section class="card" id="sheikhs">
         <h2 id="shTitle"></h2>
         <p class="hint sh-lede" id="shLede"></p>
@@ -560,6 +650,8 @@ td.today,th.today{box-shadow:inset 0 -2px 0 var(--gold)}
           <p class="pl-voice" id="plVoice"></p>
           <select id="plWhat" class="qsel"></select>
           <label class="pl-teach" id="plTeachBox" hidden><input type="checkbox" id="plTeach"> <span id="plTeachLbl"></span></label>
+          <div class="pl-tools"><span class="pick"><label for="plRep" id="plRepLbl"></label><select id="plRep"></select></span>
+            <button type="button" class="toggle" id="plDl"></button></div>
           <div class="pl-row">
             <button type="button" class="pl-btn pl-flip" id="plPrev"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
             <button type="button" class="pl-btn pl-play" id="plPlay"></button>
@@ -588,7 +680,9 @@ td.today,th.today{box-shadow:inset 0 -2px 0 var(--gold)}
     </div>
   </div>
   <p class="foot" data-t="foot"></p>
-  <p class="foot ver" dir="ltr">v2026.12.01d</p>
+  <p class="foot"><button type="button" class="linkbtn" id="obAgain"></button></p>
+  <div class="ob" id="onboard" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle"><div class="ob-box" id="obBox"></div></div>
+  <p class="foot ver" dir="ltr">v2.0-beta · 2026.12.01</p>
 </div>
 
 <script>
@@ -989,7 +1083,7 @@ function namesFrom(typed) {
 const myName = () => { const n = S.names || {}; return (n[S.lang] || n.en || n.ar || S.name || '').trim(); };
 
 // ---------------------------------------------------------------- state
-const defaults = { name: '', history: [], partPick: {}, size: 'normal', hw: 1, winW: {}, wins: [], reward: {}, lang: 'en', start: 630, range: { from: '', to: '', s1: '', s2: '' }, recent: { from: '', to: '' }, reviews: ['', '', '', ''], weekKey: null, busy: {}, progress: {}, len: 90 };
+const defaults = { name: '', history: [], partPick: {}, size: 'normal', hw: 1, winW: {}, wins: [], reward: {}, lang: (navigator.languages || [navigator.language || '']).some((l) => /^ar\b/i.test(l)) ? 'ar' : 'en', start: 630, range: { from: '', to: '', s1: '', s2: '' }, recent: { from: '', to: '' }, reviews: ['', '', '', ''], weekKey: null, busy: {}, progress: {}, len: 90 };
 function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') return { ...defaults, ...s }; } catch (e) { /* storage unavailable */ }
   return { ...defaults };
@@ -1008,11 +1102,12 @@ window.QBQ = {
   apply(obj) {
     for (const k of Object.keys(S)) delete S[k];
     Object.assign(S, JSON.parse(JSON.stringify(defaults)), obj);
-    migrate(S);
+    migrate(S); memSeed();
     if ((Number.isInteger(S.tday) ? S.tday : 6) !== TDAY) { save(false); location.reload(); return; }
     archiveOldWeeks(); save(false); renderStatic(); renderDynamic();
   },
   onSave: null,
+  staging: /--staging-|^localhost$|^127\./.test(location.hostname),
 };
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -1364,7 +1459,7 @@ function renderReward() {
   const had = S.wins.includes(WEEK);
   S.winW = S.winW || {};
   const w = heavy() ? 1 / nWeeks() : qpw();
-  if (st.success && (!had || Math.abs((S.winW[WEEK] ?? 1) - w) > 1e-6)) { if (!had) S.wins.push(WEEK); S.winW[WEEK] = w; save(); }
+  if (st.success && (!had || Math.abs((S.winW[WEEK] ?? 1) - w) > 1e-6)) { if (!had) { S.wins.push(WEEK); if (lastWeek()) memAdd(quartersIn(quarter())); } S.winW[WEEK] = w; save(); }
   if (!st.success && had) { S.wins = S.wins.filter((x) => x !== WEEK); delete S.winW[WEEK]; save(); }
 
   const reward = ((S.reward || {})[WEEK] || '').trim();
@@ -1556,7 +1651,9 @@ function renderSheikhs() {
 const EA = 'https://everyayah.com/data/';
 const p3 = (n) => String(n).padStart(3, '0');
 const sheikhNow = () => SHEIKHS.find((x) => x.id === S.reciter) || SHEIKHS[0];
-const PL = { key: '', items: [], i: 0, playing: false };
+const PL = { key: '', items: [], i: 0, playing: false, rep: 0, url: '' };
+const AUDIO_CACHE = 'qbq-audio';
+const plReps = () => Math.max(1, parseInt(S.plRep, 10) || 1);
 function plChoices() {
   const x = X(), out = [], q = quarter(), rq = recentQ(), p = parts();
   if (q) out.push(['q', `${x.plQ}${SEP()}${rng(q)}`, q]);
@@ -1583,6 +1680,8 @@ function plRender() {
   $('#plTeachBox').hidden = sh.id !== 'husary';
   $('#plTeach').checked = !!S.husaryTeach;
   $('#plTeachLbl').textContent = x.plTeach;
+  $('#plRepLbl').textContent = FX().plRep;
+  if (document.activeElement !== $('#plRep')) $('#plRep').innerHTML = [1, 2, 3, 5, 10].map((n) => `<option value="${n}"${n === plReps() ? ' selected' : ''}>×${num(n)}</option>`).join('');
   $('#plPrev').setAttribute('aria-label', x.plPrev);
   $('#plNext').setAttribute('aria-label', x.plNext);
   if (document.activeElement !== what) {
@@ -1595,6 +1694,7 @@ function plRender() {
   const key = c ? `${sh.id}|${S.husaryTeach ? 1 : 0}|${c[2]}` : '';
   if (key !== PL.key) { plStop(); PL.key = key; PL.items = c ? plQueue(c[2], sh) : []; PL.i = 0; }
   plShow();
+  plDlState();
 }
 function plShow(msg) {
   const x = X(), it = PL.items[PL.i];
@@ -1604,14 +1704,49 @@ function plShow(msg) {
   $('#plPlay').setAttribute('aria-label', PL.playing ? x.plPause : x.plPlay);
   ['#plPlay', '#plPrev', '#plNext'].forEach((b) => { $(b).disabled = !PL.items.length; });
 }
-function plPlayAt(i) {
+async function plSrc(url) {
+  // a downloaded copy plays without the internet
+  try { const c = await caches.open(AUDIO_CACHE); const r = await c.match(url); if (r) return URL.createObjectURL(await r.blob()); } catch (e) { /* no cache here */ }
+  return url;
+}
+async function plPlayAt(i, keepRep) {
   PL.i = Math.max(0, Math.min(PL.items.length - 1, i));
+  if (!keepRep) PL.rep = 0;
   const it = PL.items[PL.i], au = $('#plAudio');
   if (!it) return;
-  au.src = it.url;
   PL.playing = true;
-  au.play().catch(() => { PL.playing = false; plShow(); });
   plShow();
+  const src = await plSrc(it.url);
+  if (au.src.startsWith('blob:')) URL.revokeObjectURL(au.src);
+  au.src = src; PL.url = it.url;
+  au.play().catch(() => { PL.playing = false; plShow(); });
+}
+async function plDlState() {
+  const x = FX(), items = PL.items.filter((it) => !it.full), btn = $('#plDl');
+  btn.hidden = !items.length || !('caches' in window);
+  if (btn.hidden || btn.dataset.busy) return;
+  let have = 0;
+  try { const c = await caches.open(AUDIO_CACHE); for (const it of items) if (await c.match(it.url)) have++; } catch (e) { btn.hidden = true; return; }
+  btn.textContent = have === items.length ? `✓ ${x.plDlDone}` : x.plDl;
+  btn.disabled = have === items.length;
+}
+async function plDownload() {
+  const x = FX(), items = PL.items.filter((it) => !it.full), btn = $('#plDl');
+  btn.dataset.busy = '1'; btn.disabled = true;
+  try {
+    const c = await caches.open(AUDIO_CACHE);
+    let i = 0;
+    for (const it of items) {
+      btn.textContent = x.plDling(num(++i), num(items.length));
+      if (await c.match(it.url)) continue;
+      const r = await fetch(it.url, { mode: 'cors' });
+      if (!r.ok) throw new Error(String(r.status));
+      await c.put(it.url, r);
+    }
+    plShow(PL.items.some((it) => it.full) ? x.plDlFull : '');
+  } catch (e) { plShow(x.plDlFail); }
+  delete btn.dataset.busy; btn.disabled = false;
+  plDlState();
 }
 function plStop() { const au = $('#plAudio'); if (!au.paused) au.pause(); PL.playing = false; }
 function setupPlayer() {
@@ -1619,12 +1754,19 @@ function setupPlayer() {
   $('#plPlay').addEventListener('click', () => {
     if (PL.playing) { au.pause(); PL.playing = false; plShow(); return; }
     const it = PL.items[PL.i];
-    if (it && au.src === it.url && au.currentTime > 0 && !au.ended) { PL.playing = true; au.play().catch(() => { PL.playing = false; plShow(); }); plShow(); }
+    if (it && PL.url === it.url && au.currentTime > 0 && !au.ended) { PL.playing = true; au.play().catch(() => { PL.playing = false; plShow(); }); plShow(); }
     else plPlayAt(PL.i);
   });
   $('#plPrev').addEventListener('click', () => { if (PL.playing) plPlayAt(PL.i - 1); else { PL.i = Math.max(0, PL.i - 1); plShow(); } });
   $('#plNext').addEventListener('click', () => { if (PL.playing) plPlayAt(PL.i + 1); else { PL.i = Math.min(PL.items.length - 1, PL.i + 1); plShow(); } });
-  au.addEventListener('ended', () => { if (PL.i < PL.items.length - 1) plPlayAt(PL.i + 1); else { PL.playing = false; PL.i = 0; plShow(); } });
+  au.addEventListener('ended', () => {
+    const it = PL.items[PL.i];
+    // repeat this ayah if asked (not the basmala, not a whole sūrah)
+    if (it && it.a && !it.full && PL.rep < plReps() - 1) { PL.rep++; au.currentTime = 0; au.play().catch(() => { PL.playing = false; plShow(); }); return; }
+    if (PL.i < PL.items.length - 1) plPlayAt(PL.i + 1); else { PL.playing = false; PL.i = 0; plShow(); }
+  });
+  $('#plRep').addEventListener('change', (e) => { S.plRep = +e.target.value; save(); });
+  $('#plDl').addEventListener('click', plDownload);
   au.addEventListener('error', () => { if (!PL.playing) return; if (PL.i < PL.items.length - 1) { plShow(X().plErr); setTimeout(() => plPlayAt(PL.i + 1), 800); } else { PL.playing = false; plShow(X().plErr); } });
   $('#plWhat').addEventListener('change', () => plRender());
   $('#plTeach').addEventListener('change', (e) => { S.husaryTeach = e.target.checked; save(); plRender(); });
@@ -2355,7 +2497,7 @@ function renderBanner() {
   const pk = $('#nbPick');
   if (document.activeElement === pk) return;
   // suggest the quarter after this one (or before it, for those memorizing from the end of the muṣḥaf)
-  const rq = recentQ(), back = !!rq && rq[0] > q[0], k = rubFirst(q, qpw()), step = qpw();
+  const rq = recentQ(), back = S.dir === 'back' || (!!rq && rq[0] > q[0]), k = rubFirst(q, qpw()), step = qpw();
   bannerCont = null;
   let selK = -1;
   if (k >= 0) selK = back ? Math.max(0, k - step) : Math.min(239, k + step);
@@ -2374,7 +2516,7 @@ function renderHow() {
   $('#howList').innerHTML = items.map((x) => `<li>${x}</li>`).join('');
 }
 
-function renderDynamic() { renderName(); renderExtras(); renderHow(); renderStrip(); renderDay(); renderParts(); renderGlance(); renderBanner(); renderReward(); renderKeep(); }
+function renderDynamic() { renderName(); renderExtras(); renderHow(); renderStrip(); renderDay(); renderParts(); renderGlance(); renderBanner(); renderReward(); renderKeep(); renderV2(); }
 
 // ---------------------------------------------------------------- events
 $('#langBtn').addEventListener('click', () => { S.lang = S.lang === 'en' ? 'ar' : 'en'; save(); renderStatic(); renderDynamic(); });
@@ -2475,7 +2617,7 @@ $('#nbOk').addEventListener('click', () => {
   const q = quarter();
   if (!r) { $('#nbPick').focus(); return; }
   const [f, t] = r;
-  if (q) S.recent = { from: String(q[0]), to: String(q[1]) };
+  if (q) { S.recent = { from: String(q[0]), to: String(q[1]) }; memAdd(quartersIn(q)); }
   S.range = { from: String(f), to: String(t), s1: '', s2: '', wb: [] };
   S.wk = 1;
   S.weekKey = WEEK;
@@ -2498,15 +2640,403 @@ $('#nbHalf2').addEventListener('click', () => { S.wk = wk() + 1; resetSplits(); 
 $('#nbRepeat').addEventListener('click', () => { S.weekKey = WEEK; save(); renderDynamic(); });
 $('#nbLater').addEventListener('click', () => { bannerDismissed = true; renderBanner(); });
 
+// ================================================================ setup, map, streak, calendar, quizzes
+const F_TXT = {
+  en: {
+    stage: 'Test version · its data is kept apart from the main site',
+    obTitle: ['Welcome', 'Where do you start?', 'What do you review?', 'Your times'],
+    obLang: 'Language', obName: 'Your name (optional)', obNamePh: 'Your name',
+    obStartQ: 'The quarter you will memorize this week', obDir: 'Direction',
+    obDirF: 'From the start of the muṣḥaf', obDirB: 'From the end (Juz ʿAmma first)',
+    obPace: 'Pace', obRevN: 'How many quarters you already know and want to keep strong',
+    obRevNote: (k) => (k ? `We’ll fill them with the ${k} quarters before your starting point. You can change any of them later.` : 'You’re starting at the very beginning, so name your review quarters later in “Your quarters”.'),
+    obStart: 'Memorizing session starts', obLen: 'Session length', obTday: 'Tasmeeʿ day', obTat: 'Tasmeeʿ time',
+    obNext: 'Next', obBack: 'Back', obDone: 'Start my plan', obSkip: 'Skip', obStep: (i, n) => `Step ${i} of ${n}`,
+    obAgain: 'Set up my plan again',
+    mapTitle: 'My memorization map', mapOpen: 'Show all 240 quarters', mapHide: 'Hide the map',
+    mapSum: (q, h, p) => `${q} quarters memorized · ${h} of 60 aḥzāb · ${p}%`,
+    mapHint: 'Each square is one quarter; each row is one juzʾ. Tap a square to mark it memorized or not. Finished weeks are added on their own.',
+    mapLegend: ['Memorized', 'This week', 'Review'],
+    streak: (n) => `${n} days in a row`,
+    ics: 'Add my times to the calendar', icsSaved: 'Calendar file saved. Open it to add the reminders.',
+    icsSession: 'Qur’an memorizing session', icsTasmee: 'Tasmeeʿ', icsDesc: 'Quarter by Quarter',
+    plRep: 'Repeat each ayah', plDl: 'Download for offline', plDling: (a, b) => `Downloading ${a} of ${b}…`, plDlDone: 'Saved for offline listening',
+    plDlFail: 'Download didn’t finish. Check the connection and try again.', plDlFull: 'Whole-sūrah recordings are not downloaded (they are large).',
+    qzTitle: 'Test yourself', qzLede: 'A short quiz from the ayat you choose: complete the ayah, what comes next or before, and where an ayah is.',
+    qzType: { r: 'Quarter', h: 'Ḥizb', j: 'Juzʾ' }, qzHizb: (n) => `Ḥizb ${n}`,
+    qzN: 'Questions', qzStart: 'Start the quiz', qzLoading: 'Loading the Qur’an text…', qzLoadErr: 'Couldn’t load the text. Check the connection and try again.',
+    qzBest: (b, n) => `Your best here: ${b} of ${n}`,
+    qzQ: { complete: 'Complete the ayah', next: 'Which ayah comes next?', prev: 'Which ayah comes before it?', where: 'Which quarter is this ayah in?' },
+    qzProg: (i, n) => `Question ${i} of ${n}`, qzQuit: 'Stop',
+    qzRight: 'Correct, mā shāʾ Allāh!', qzWrong: 'Not quite. The right answer is marked.', qzRef: (r) => `The ayah: ${r}`,
+    qzNext: 'Next', qzFinish: 'See my score',
+    qzScore: (a, n) => `${a} of ${n}`,
+    qzMsg: (p) => (p === 1 ? 'Perfect! May Allah keep it firm in your heart.' : p >= 0.7 ? 'Very good. Review the ones you missed once more.' : 'Keep going: listen to this part again and try once more tomorrow.'),
+    qzAgain: 'Try again', qzBack: 'Choose other ayat',
+    qzSrc: 'Qur’an text: The Noble Qur’an Encyclopedia (quranenc.com), via quran-json, CC BY-SA 4.0.',
+  },
+  ar: {
+    stage: 'نسخة تجريبية — بياناتها منفصلة عن الموقع الأساسي',
+    obTitle: ['أهلًا بك', 'من أين تبدأ؟', 'ماذا تراجع؟', 'مواعيدك'],
+    obLang: 'اللغة', obName: 'الاسم (اختياري)', obNamePh: 'الاسم',
+    obStartQ: 'الربع الذي ستحفظه هذا الأسبوع', obDir: 'اتجاه الحفظ',
+    obDirF: 'من أول المصحف', obDirB: 'من آخر المصحف (جزء عمّ أولًا)',
+    obPace: 'الوتيرة', obRevN: 'كم ربعًا تحفظه بالفعل وتريد تثبيته',
+    obRevNote: (k) => (k ? `سنختار لها الأرباع الـ${k} السابقة لبدايتك، ويمكن تغيير أي منها لاحقًا.` : 'أنت تبدأ من البداية، فاختر أرباع المراجعة لاحقًا من «الأرباع».'),
+    obStart: 'بداية جلسة الحفظ', obLen: 'مدة الجلسة', obTday: 'يوم التسميع', obTat: 'موعد التسميع',
+    obNext: 'التالي', obBack: 'رجوع', obDone: 'ابدأ خطتي', obSkip: 'تخطٍّ', obStep: (i, n) => `الخطوة ${i} من ${n}`,
+    obAgain: 'إعداد الخطة من جديد',
+    mapTitle: 'خريطة حفظي', mapOpen: 'عرض الأرباع الـ٢٤٠', mapHide: 'إخفاء الخريطة',
+    mapSum: (q, h, p) => `${q} ربعًا محفوظًا — ${h} من ٦٠ حزبًا — ${p}٪`,
+    mapHint: 'كل مربع ربع، وكل سطر جزء. اضغط على مربع لتعليمه محفوظًا أو لا. الأسابيع المكتملة تُضاف وحدها.',
+    mapLegend: ['محفوظ', 'هذا الأسبوع', 'مراجعة'],
+    streak: (n) => `${n} أيام متتالية`,
+    ics: 'إضافة المواعيد إلى التقويم', icsSaved: 'تم حفظ ملف التقويم؛ افتحه لإضافة التذكيرات.',
+    icsSession: 'جلسة حفظ القرآن', icsTasmee: 'التسميع', icsDesc: 'ربعًا ربعًا',
+    plRep: 'تكرار كل آية', plDl: 'تنزيل للاستماع بدون إنترنت', plDling: (a, b) => `جارٍ التنزيل ${a} من ${b}…`, plDlDone: 'محفوظ للاستماع بدون إنترنت',
+    plDlFail: 'لم يكتمل التنزيل. تأكد من الاتصال وحاول مرة أخرى.', plDlFull: 'تسجيلات السور الكاملة لا تُنزَّل لأنها كبيرة.',
+    qzTitle: 'اختبر حفظك', qzLede: 'اختبار قصير من الآيات التي تختارها: أكمل الآية، وما الآية التالية أو السابقة، وفي أي ربع هذه الآية.',
+    qzType: { r: 'ربع', h: 'حزب', j: 'جزء' }, qzHizb: (n) => `الحزب ${n}`,
+    qzN: 'عدد الأسئلة', qzStart: 'ابدأ الاختبار', qzLoading: 'جارٍ تحميل نص القرآن…', qzLoadErr: 'تعذّر تحميل النص. تأكد من الاتصال وحاول مرة أخرى.',
+    qzBest: (b, n) => `أفضل نتيجة هنا: ${b} من ${n}`,
+    qzQ: { complete: 'أكمل الآية', next: 'ما الآية التالية؟', prev: 'ما الآية السابقة لها؟', where: 'في أي ربع هذه الآية؟' },
+    qzProg: (i, n) => `السؤال ${i} من ${n}`, qzQuit: 'إنهاء',
+    qzRight: 'إجابة صحيحة، ما شاء الله!', qzWrong: 'ليست هذه. الإجابة الصحيحة معلَّمة.', qzRef: (r) => `الآية: ${r}`,
+    qzNext: 'التالي', qzFinish: 'عرض النتيجة',
+    qzScore: (a, n) => `${a} من ${n}`,
+    qzMsg: (p) => (p === 1 ? 'ممتاز! ثبّته الله في قلبك.' : p >= 0.7 ? 'جيد جدًا. راجع ما أخطأت فيه مرة أخرى.' : 'استمر: استمع لهذا الجزء مرة أخرى وأعد المحاولة غدًا.'),
+    qzAgain: 'إعادة المحاولة', qzBack: 'اختيار آيات أخرى',
+    qzSrc: 'نص القرآن: موسوعة القرآن الكريم (quranenc.com) عبر quran-json، برخصة CC BY-SA 4.0.',
+  },
+};
+const FX = () => txt('F', F_TXT);
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---- quarters fully inside a range, and the memorization map
+const quartersIn = (r) => { const out = []; if (!r) return out; for (let k = rubOf(r[0]); k < 240 && RUB_START[k] <= r[1]; k++) { const x = rubRange(k); if (x[0] >= r[0] && x[1] <= r[1]) out.push(k); } return out; };
+function memSeed() {
+  if (Array.isArray(S.mem)) return;
+  const set = new Set(quartersIn(recentQ()));
+  for (const h of S.history || []) if (h.success && Array.isArray(h.range) && (!h.heavy || h.hw === (h.weeks || 2))) quartersIn(h.range).forEach((k) => set.add(k));
+  S.mem = [...set].sort((a, b) => a - b);
+}
+const memHas = (k) => (S.mem || []).includes(k);
+function memAdd(ks) { if (!ks.length) return; const set = new Set(S.mem || []); ks.forEach((k) => set.add(k)); S.mem = [...set].sort((a, b) => a - b); }
+function renderMap() {
+  const f = FX(), n = (S.mem || []).length;
+  $('#mapTitle').textContent = f.mapTitle;
+  $('#mapSum').textContent = f.mapSum(num(n), qty(n / 4), num(Math.round((n / 240) * 100)));
+  $('#mapBar').style.setProperty('--p', n / 240);
+  $('#mapOpen').textContent = $('#mapDet').open ? f.mapHide : f.mapOpen;
+  if (!$('#mapDet').open) return;
+  $('#mapHint').textContent = f.mapHint;
+  $('#mapLegend').innerHTML = f.mapLegend.map((x, i) => `<span><i class="qc ${['m', 'cur', 'rev'][i]}"></i>${esc(x)}</span>`).join('');
+  const cur = new Set(quartersIn(quarter()).concat(quarter() ? [rubOf(quarter()[0])] : [])), rev = new Set([...Array(revN()).keys()].map(revQ).filter((k) => k >= 0));
+  let h = '';
+  for (let j = 0; j < 30; j++) {
+    h += `<div class="qrow"><span class="qj">${num(j + 1)}</span>`;
+    for (let k = j * 8; k < j * 8 + 8; k++) {
+      const cls = ['qc', memHas(k) ? 'm' : '', cur.has(k) ? 'cur' : '', rev.has(k) ? 'rev' : ''].join(' ');
+      h += `<button type="button" class="${cls}" data-k="${k}" aria-pressed="${memHas(k)}" title="${esc(rubLabel(k))}" aria-label="${esc(rubLabel(k))}"></button>`;
+    }
+    h += '</div>';
+  }
+  $('#qmap').innerHTML = h;
+}
+
+// ---- days in a row with something ticked (past weeks from the history, this week from the ticks)
+function streak() {
+  const done = {};
+  for (const h of S.history || []) for (const d of h.days || []) if (d.a > 0) done[d.date] = true;
+  for (let d = 0; d <= TODAY; d++) if (tally(d)[0] > 0) done[dayKey(d)] = true;
+  let n = 0;
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (!done[isoDate(day)]) day.setDate(day.getDate() - 1); // today still counts until it ends
+  while (done[isoDate(day)]) { n++; day.setDate(day.getDate() - 1); }
+  return n;
+}
+
+// ---- calendar file with the weekly sessions and tasmeeʿ (works with Apple, Google and Outlook calendars)
+function icsFile() {
+  const f = FX(), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const dt = (d, m) => { const x = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + d, 0, m); return `${x.getFullYear()}${pad(x.getMonth() + 1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`; };
+  const ev = (id, d, m, len, title, alarm) => ['BEGIN:VEVENT', `UID:qbq-${id}-${stamp}@quarter-by-quarter`, `DTSTAMP:${stamp}`, `DTSTART:${dt(d, m)}`, `DURATION:PT${len}M`,
+    'RRULE:FREQ=WEEKLY', `SUMMARY:${title}`, `DESCRIPTION:${f.icsDesc}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, `TRIGGER:-PT${alarm}M`, 'END:VALARM', 'END:VEVENT'];
+  const start = Number.isInteger(S.start) ? S.start : 630;
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Quarter by Quarter//EN', 'CALSCALE:GREGORIAN',
+    ...SESSION_DAYS.flatMap((d) => ev('s' + d, d, start, sessLen(), f.icsSession, 10)),
+    ...ev('t', 6, tasmeeAt(), 60, f.icsTasmee, 30), 'END:VCALENDAR'];
+  return lines.join('\r\n') + '\r\n';
+}
+
+// ---- first-run setup
+const OB = { step: 0, d: null };
+function obOpen() {
+  const q = quarter(), k = q ? rubOf(q[0]) : 0;
+  OB.step = 0;
+  OB.d = { name: myName(), k, dir: S.dir === 'back' ? 'back' : 'fwd', pace: paceVal(), revN: revN(), start: Number.isInteger(S.start) ? S.start : 630, len: sessLen(), tday: TDAY, tAt: tasmeeAt() };
+  $('#onboard').hidden = false;
+  document.body.style.overflow = 'hidden';
+  obRender();
+}
+function obClose() { $('#onboard').hidden = true; document.body.style.overflow = ''; }
+// the review quarters a new plan starts with: the ones just before the start (or just after it, from the end of the muṣḥaf)
+const obRevs = (d) => { const out = []; for (let i = 1; out.length < d.revN; i++) { const k = d.dir === 'back' ? d.k + i : d.k - i; if (k < 0 || k > 239) break; out.push(k); } return out; };
+function obRender() {
+  const f = FX(), t = L(), d = OB.d, n = 4, box = $('#obBox');
+  const timer = (id, val) => `<span class="timer"><button type="button" data-step="${id}:-15" aria-label="−15">−</button><input type="time" step="900" id="${id}" value="${hhmm(val)}"><button type="button" data-step="${id}:15" aria-label="+15">+</button></span>`;
+  let body = '';
+  if (OB.step === 0) body = `<div class="ob-f"><span class="ob-l">${esc(f.obLang)}</span><div class="seg" role="group"><button type="button" class="segb" data-lang="ar" aria-pressed="${S.lang === 'ar'}">عربي</button><button type="button" class="segb" data-lang="en" aria-pressed="${S.lang === 'en'}">English</button></div></div>
+    <label class="ob-f"><span class="ob-l">${esc(f.obName)}</span><input type="text" id="obName" maxlength="30" autocomplete="given-name" placeholder="${esc(f.obNamePh)}" value="${esc(d.name)}"></label>`;
+  if (OB.step === 1) body = `<label class="ob-f"><span class="ob-l">${esc(f.obStartQ)}</span><select id="obK" class="qsel">${rubOptions(d.k, false)}</select></label>
+    <div class="ob-f"><span class="ob-l">${esc(f.obDir)}</span><div class="seg" role="group"><button type="button" class="segb" data-dir="fwd" aria-pressed="${d.dir === 'fwd'}">${esc(f.obDirF)}</button><button type="button" class="segb" data-dir="back" aria-pressed="${d.dir === 'back'}">${esc(f.obDirB)}</button></div></div>
+    <label class="ob-f"><span class="ob-l">${esc(f.obPace)}</span><select id="obPace">${['w4', 'w3', 'w2', 'q1', 'q2', 'q3', 'q4'].map((v) => `<option value="${v}"${v === d.pace ? ' selected' : ''}>${esc(t.paceOpt(v))}</option>`).join('')}</select></label>`;
+  if (OB.step === 2) body = `<div class="ob-f"><span class="ob-l">${esc(f.obRevN)}</span><span class="timer"><button type="button" data-rev="-1" aria-label="−1">−</button><output>${num(d.revN)}</output><button type="button" data-rev="1" aria-label="+1">+</button></span></div>
+    <p class="hint">${esc(f.obRevNote(obRevs(d).length ? num(obRevs(d).length) : 0))}</p>
+    <ul class="ob-revs">${obRevs(d).map((k) => `<li>${esc(rubLabel(k))}</li>`).join('')}</ul>`;
+  if (OB.step === 3) body = `<div class="ob-f"><span class="ob-l">${esc(f.obStart)}</span>${timer('obStartT', d.start)}</div>
+    <div class="ob-f"><span class="ob-l">${esc(f.obLen)}</span><span class="timer"><button type="button" data-len="-15" aria-label="−15">−</button><output>${esc(durTxt(d.len))}</output><button type="button" data-len="15" aria-label="+15">+</button></span></div>
+    <label class="ob-f"><span class="ob-l">${esc(f.obTday)}</span><select id="obTday">${T[S.lang].days.map((x, i) => `<option value="${i}"${i === d.tday ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+    <div class="ob-f"><span class="ob-l">${esc(f.obTat)}</span>${timer('obTatT', d.tAt)}</div>`;
+  box.innerHTML = `<p class="ob-step">${esc(f.obStep(num(OB.step + 1), num(n)))}</p><h2 id="obTitle">${esc(f.obTitle[OB.step])}</h2>${body}
+    <div class="ob-actions"><button type="button" class="linkbtn" id="obSkip">${esc(f.obSkip)}</button><span>
+    ${OB.step ? `<button type="button" class="toggle" id="obBack">${esc(f.obBack)}</button>` : ''}
+    <button type="button" class="toggle save" id="obNext">${esc(OB.step === n - 1 ? f.obDone : f.obNext)}</button></span></div>`;
+}
+function obRead() {
+  const d = OB.d, v = (id) => { const el = document.getElementById(id); return el ? el.value : null; };
+  if (v('obName') !== null) d.name = v('obName').trim();
+  if (v('obK') !== null) d.k = +v('obK');
+  if (v('obPace') !== null) d.pace = v('obPace');
+  if (v('obTday') !== null) d.tday = +v('obTday');
+  if (v('obStartT') !== null && fromHHMM(v('obStartT')) !== null) d.start = fromHHMM(v('obStartT'));
+  if (v('obTatT') !== null && fromHHMM(v('obTatT')) !== null) d.tAt = fromHHMM(v('obTatT'));
+}
+function obFinish() {
+  const d = OB.d;
+  if (d.name) { S.names = namesFrom(d.name); S.name = S.names[S.lang] || d.name; }
+  if (d.pace[0] === 'w') { S.weeks = +d.pace[1]; S.qpw = 1; } else { S.weeks = 1; S.qpw = +d.pace[1]; }
+  const [f, t] = rubSpan(d.k, qpw());
+  S.range = { from: String(f), to: String(t), s1: '', s2: '', wb: [] };
+  S.wk = 1; S.dir = d.dir; S.revN = d.revN;
+  const rv = obRevs(d);
+  S.revQ = [...Array(d.revN).keys()].map((i) => (rv[i] !== undefined ? rv[i] : null));
+  memAdd(rv);
+  S.start = d.start; S.len = d.len; S.tAt = d.tAt;
+  S.onboarded = true; S.weekKey = WEEK;
+  if (d.tday !== TDAY) { rekeyWeek(WEEK, isoDate(weekStartFor(d.tday))); S.tday = d.tday; save(); location.reload(); return; }
+  save(); obClose(); renderStatic(); renderDynamic();
+}
+function setupOnboarding() {
+  $('#obBox').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    obRead();
+    const d = OB.d;
+    if (b.dataset.lang) { S.lang = b.dataset.lang; if (d.name) S.names = namesFrom(d.name); save(); renderStatic(); renderDynamic(); obRender(); return; }
+    if (b.dataset.dir) { d.dir = b.dataset.dir; obRender(); return; }
+    if (b.dataset.rev) { d.revN = Math.min(20, Math.max(1, d.revN + +b.dataset.rev)); obRender(); return; }
+    if (b.dataset.len) { d.len = Math.min(600, Math.max(15, d.len + +b.dataset.len)); obRender(); return; }
+    if (b.dataset.step) { const [id, st] = b.dataset.step.split(':'); const key = id === 'obStartT' ? 'start' : 'tAt'; d[key] = (((d[key] + +st) % 1440) + 1440) % 1440; obRender(); return; }
+    if (b.id === 'obSkip') { S.onboarded = true; save(); obClose(); return; }
+    if (b.id === 'obBack') { OB.step = Math.max(0, OB.step - 1); obRender(); return; }
+    if (b.id === 'obNext') { if (OB.step < 3) { OB.step++; obRender(); } else obFinish(); }
+  });
+  $('#obBox').addEventListener('change', () => obRead());
+  $('#obAgain').addEventListener('click', obOpen);
+}
+
+// ---- quizzes over a quarter, ḥizb or juzʾ
+let QTEXT = null;
+const QZ = { type: 'r', which: null, n: 5, qs: [], i: 0, right: 0, answered: false, key: '' };
+async function loadQuran() {
+  if (QTEXT) return QTEXT;
+  const r = await fetch('/data/quran.json');
+  if (!r.ok) throw new Error('quran.json ' + r.status);
+  QTEXT = await r.json();
+  return QTEXT;
+}
+const qzRange = (type, i) => (type === 'r' ? rubRange(i) : type === 'h' ? [RUB_START[i * 4], RUB_START[i * 4 + 4] - 1] : [RUB_START[i * 8], RUB_START[i * 8 + 8] - 1]);
+const qzCount = (type) => (type === 'r' ? 240 : type === 'h' ? 60 : 30);
+function qzDefault(type) { const q = quarter(), k = q ? rubOf(q[0]) : 0; return type === 'r' ? k : type === 'h' ? Math.floor(k / 4) : Math.floor(k / 8); }
+function qzLabel(type, i) {
+  const f = FX(), r = qzRange(type, i);
+  if (type === 'r') return rubLabel(i);
+  if (type === 'h') return `${f.qzHizb(num(i + 1))}${S.lang === 'ar' ? ': ' : ' — '}${rng(r)}${SEP()}«${RUB_HEAD[i * 4]}»`;
+  return `${L().juz(num(i + 1))}${S.lang === 'ar' ? ': ' : ' — '}${rng(r)}`;
+}
+const words = (g) => QTEXT[g - 1].split(' ');
+const clip = (ws, n) => ws.slice(0, n).join(' ') + (ws.length > n ? ' …' : '');
+function makeQuiz(r, n) {
+  const pool = []; for (let g = r[0]; g <= r[1]; g++) pool.push(g);
+  const near = []; for (let g = Math.max(1, r[0] - 30); g <= Math.min(TOTAL, r[1] + 30); g++) near.push(g);
+  const ks = quartersIn(r);
+  const pick = (cands, avoid, fn, need = 3) => {
+    const out = [], seen = new Set(avoid);
+    for (const g of shuffle([...cands])) { const s = fn(g); if (s && !seen.has(s)) { seen.add(s); out.push(s); if (out.length === need) break; } }
+    return out;
+  };
+  const gens = {
+    complete: (g) => {
+      const w = words(g); if (w.length < 6) return null;
+      const cut = Math.min(w.length - 2, Math.max(3, Math.ceil(w.length / 2))), m = Math.min(8, w.length - cut);
+      const tail = (x) => { const ww = words(x); if (ww.length < 4) return null; const c = Math.min(ww.length - 2, Math.max(2, Math.ceil(ww.length / 2))); return clip(ww.slice(c), m); };
+      const ans = clip(w.slice(cut), m);
+      let wrong = pick(pool.filter((x) => x !== g), [ans], tail);
+      if (wrong.length < 3) wrong = wrong.concat(pick(near.filter((x) => x !== g), [ans, ...wrong], tail, 3 - wrong.length));
+      return { kind: 'complete', g, prompt: w.slice(0, cut).join(' ') + ' …', ans, wrong };
+    },
+    next: (g) => {
+      if (g + 1 > r[1]) return null;
+      const head = (x) => clip(words(x), 6), ans = head(g + 1);
+      let wrong = pick(pool.filter((x) => x !== g + 1 && x !== g), [ans], head);
+      if (wrong.length < 3) wrong = wrong.concat(pick(near.filter((x) => x !== g + 1 && x !== g), [ans, ...wrong], head, 3 - wrong.length));
+      const w = words(g);
+      return { kind: 'next', g, ref: g + 1, prompt: w.length > 20 ? '… ' + w.slice(-14).join(' ') : w.join(' '), ans, wrong };
+    },
+    prev: (g) => {
+      if (g - 1 < r[0]) return null;
+      const head = (x) => clip(words(x), 6), ans = head(g - 1);
+      let wrong = pick(pool.filter((x) => x !== g - 1 && x !== g), [ans], head);
+      if (wrong.length < 3) wrong = wrong.concat(pick(near.filter((x) => x !== g - 1 && x !== g), [ans, ...wrong], head, 3 - wrong.length));
+      return { kind: 'prev', g, ref: g - 1, prompt: clip(words(g), 16), ans, wrong };
+    },
+    where: (g) => {
+      if (ks.length < 2) return null;
+      const k = rubOf(g), name = (x) => `${rubName(x)}${SEP()}«${RUB_HEAD[x]}»`, ans = name(k);
+      return { kind: 'where', g, prompt: clip(words(g), 16), ans, wrong: pick(ks.filter((x) => x !== k), [ans], name) };
+    },
+  };
+  const kinds = ks.length >= 2 ? ['complete', 'next', 'where', 'prev', 'complete', 'next'] : ['complete', 'next', 'prev', 'complete'];
+  const qs = [], used = new Set(), order = shuffle([...pool]);
+  for (let tries = 0; qs.length < n && tries < order.length * 2; tries++) {
+    const g = order[tries % order.length], kind = kinds[qs.length % kinds.length];
+    if (used.has(kind + g)) continue;
+    const q = gens[kind](g);
+    if (!q || q.wrong.length < 1) continue;
+    used.add(kind + g);
+    q.opts = shuffle([q.ans, ...q.wrong]);
+    qs.push(q);
+  }
+  return qs;
+}
+function renderQuizSetup() {
+  const f = FX();
+  $('#qzTitle').textContent = f.qzTitle;
+  $('#qzLede').textContent = f.qzLede;
+  $('#qzSrc').textContent = f.qzSrc;
+  $('#qzType').innerHTML = ['r', 'h', 'j'].map((ty) => `<button type="button" class="segb" data-type="${ty}" aria-pressed="${ty === QZ.type}">${esc(f.qzType[ty])}</button>`).join('');
+  if (QZ.which === null) QZ.which = qzDefault(QZ.type);
+  const sel = $('#qzWhich');
+  if (document.activeElement !== sel) {
+    let h = '';
+    if (QZ.type === 'r') h = rubOptions(QZ.which, false);
+    else for (let i = 0; i < qzCount(QZ.type); i++) h += `<option value="${i}"${i === QZ.which ? ' selected' : ''}>${esc(qzLabel(QZ.type, i))}</option>`;
+    sel.innerHTML = h;
+  }
+  $('#qzNLbl').textContent = f.qzN;
+  $('#qzN').innerHTML = [5, 10, 15].map((x) => `<button type="button" class="segb" data-n="${x}" aria-pressed="${x === QZ.n}">${num(x)}</button>`).join('');
+  $('#qzStart').textContent = f.qzStart;
+  const best = (S.quiz || {})[`${QZ.type}${QZ.which}`];
+  $('#qzBest').textContent = best ? f.qzBest(num(best.best), num(best.n)) : '';
+}
+function qzShow() {
+  const f = FX(), q = QZ.qs[QZ.i];
+  $('#qzProg').textContent = f.qzProg(num(QZ.i + 1), num(QZ.qs.length));
+  $('#qzQuit').textContent = f.qzQuit;
+  $('#qzQ').textContent = f.qzQ[q.kind];
+  $('#qzAyah').textContent = q.prompt;
+  const arOpts = q.kind !== 'where';
+  $('#qzOpts').innerHTML = q.opts.map((o, i) => `<button type="button" class="qz-opt${arOpts ? ' ar' : ''}" data-i="${i}"${arOpts ? ' lang="ar" dir="rtl"' : ''}>${esc(o)}</button>`).join('');
+  $('#qzFb').textContent = '';
+  $('#qzNext').hidden = true;
+  QZ.answered = false;
+}
+function qzAnswer(i) {
+  if (QZ.answered) return;
+  QZ.answered = true;
+  const f = FX(), q = QZ.qs[QZ.i], ok = q.opts[i] === q.ans;
+  if (ok) QZ.right++;
+  $('#qzOpts').querySelectorAll('.qz-opt').forEach((b, j) => { b.disabled = true; if (q.opts[j] === q.ans) b.classList.add('ok'); else if (j === i) b.classList.add('no'); });
+  $('#qzFb').textContent = `${ok ? f.qzRight : f.qzWrong} ${f.qzRef(rng([q.ref || q.g, q.ref || q.g]))}`;
+  $('#qzFb').className = 'qz-fb ' + (ok ? 'ok' : 'no');
+  $('#qzNext').textContent = QZ.i === QZ.qs.length - 1 ? f.qzFinish : f.qzNext;
+  $('#qzNext').hidden = false;
+  $('#qzNext').focus({ preventScroll: true });
+}
+function qzEnd() {
+  const f = FX(), n = QZ.qs.length, p = n ? QZ.right / n : 0;
+  const prev = (S.quiz || {})[QZ.key];
+  S.quiz = { ...(S.quiz || {}), [QZ.key]: { best: Math.max(QZ.right, prev && prev.n === n ? prev.best : 0), n, last: QZ.right, at: isoDate(new Date()) } };
+  save();
+  $('#qzRun').hidden = true; $('#qzEnd').hidden = false;
+  $('#qzScore').textContent = f.qzScore(num(QZ.right), num(n));
+  $('#qzMsg').textContent = f.qzMsg(p);
+  $('#qzAgain').textContent = f.qzAgain; $('#qzBack').textContent = f.qzBack;
+}
+async function qzStart() {
+  const f = FX();
+  $('#qzBest').textContent = f.qzLoading;
+  try { await loadQuran(); } catch (e) { $('#qzBest').textContent = f.qzLoadErr; return; }
+  QZ.key = `${QZ.type}${QZ.which}`;
+  QZ.qs = makeQuiz(qzRange(QZ.type, QZ.which), QZ.n); QZ.i = 0; QZ.right = 0;
+  if (!QZ.qs.length) { $('#qzBest').textContent = f.qzLoadErr; return; }
+  $('#qzSetup').hidden = true; $('#qzEnd').hidden = true; $('#qzRun').hidden = false;
+  qzShow();
+}
+function setupQuiz() {
+  $('#qzType').addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (!b) return; QZ.type = b.dataset.type; QZ.which = qzDefault(QZ.type); renderQuizSetup(); });
+  $('#qzWhich').addEventListener('change', (e) => { QZ.which = +e.target.value; renderQuizSetup(); });
+  $('#qzN').addEventListener('click', (e) => { const b = e.target.closest('[data-n]'); if (!b) return; QZ.n = +b.dataset.n; renderQuizSetup(); });
+  $('#qzStart').addEventListener('click', qzStart);
+  $('#qzOpts').addEventListener('click', (e) => { const b = e.target.closest('.qz-opt'); if (b) qzAnswer(+b.dataset.i); });
+  $('#qzNext').addEventListener('click', () => { if (QZ.i < QZ.qs.length - 1) { QZ.i++; qzShow(); } else qzEnd(); });
+  $('#qzQuit').addEventListener('click', () => { $('#qzRun').hidden = true; $('#qzSetup').hidden = false; renderQuizSetup(); });
+  $('#qzAgain').addEventListener('click', qzStart);
+  $('#qzBack').addEventListener('click', () => { $('#qzEnd').hidden = true; $('#qzSetup').hidden = false; renderQuizSetup(); });
+}
+
+function renderV2() {
+  $('#stageBar').hidden = !window.QBQ.staging;
+  $('#stageBar').textContent = FX().stage;
+  $('#obAgain').textContent = FX().obAgain;
+  $('#icsBtn').textContent = FX().ics;
+  const n = streak();
+  $('#streak').hidden = n < 2;
+  $('#streak').textContent = FX().streak(num(n));
+  renderMap();
+  if (!$('#qzSetup').hidden) renderQuizSetup();
+}
+function setupV2() {
+  setupOnboarding();
+  setupQuiz();
+  $('#qmap').addEventListener('click', (e) => {
+    const b = e.target.closest('.qc');
+    if (!b) return;
+    const k = +b.dataset.k;
+    S.mem = memHas(k) ? S.mem.filter((x) => x !== k) : [...(S.mem || []), k].sort((a, c) => a - c);
+    save(); renderMap();
+  });
+  $('#mapDet').addEventListener('toggle', renderMap);
+  $('#icsBtn').addEventListener('click', async () => {
+    const r = await saveFile('Quarter by Quarter.ics', new Blob([icsFile()], { type: 'text/calendar' }));
+    keepStatus(r === 'saved' ? FX().icsSaved : r === 'declined' ? KX().declined : KX().noSave);
+  });
+}
+
 // ---------------------------------------------------------------- go
 if (!S.weekKey || !quarter()) { if (!S.weekKey) S.weekKey = WEEK; }
 archiveOldWeeks();
 save(false);
+memSeed();
 setupExtras();
 setupKeep();
 setupPlayer();
+setupV2();
 renderStatic();
 renderDynamic();
+// new here: a short setup; people who already have a plan are not asked
+if (!S.onboarded) { if (quarter() || (S.history || []).length) { S.onboarded = true; save(false); } else obOpen(); }
 })();
 </script>
 
@@ -2605,7 +3135,7 @@ function attach() {
   ref = null; window.QBQ.onSave = null;
   if (!user) return;
   const { fsM, db } = fb;
-  ref = fsM.doc(db, 'users', user.uid);
+  ref = fsM.doc(db, window.QBQ.staging ? 'staging_users' : 'users', user.uid); // the test site keeps its own data
   window.QBQ.onSave = () => push();
   unsub = fsM.onSnapshot(ref, { includeMetadataChanges: false }, (snap) => {
     if (snap.metadata.hasPendingWrites) return;

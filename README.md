@@ -12,13 +12,25 @@ A weekly plan for memorizing one quarter (rubʿ) of the Qur'an at a time, with d
 - **`firestore.rules`** — each user can only read/write their own document.
 - **`firebase.json` / `.firebaserc`** — Hosting config for the `quarter-by-quarter` Firebase project.
 
+## Test site (staging)
+
+New versions go to the `staging` branch first. Every push there deploys to a Firebase preview channel named
+`staging` (its address, `quarter-by-quarter--staging-….web.app`, is printed in the GitHub Actions run). The test
+site keeps its cloud data in `staging_users`, apart from the real users. When a version is good, merge `staging`
+into `main` to publish it. For Google sign-in on the test site, add its address under Firebase console →
+Authentication → Settings → Authorized domains.
+
+Before any deploy, `tests/smoke.mjs` opens the app in a headless browser (English and Arabic, phone size) and stops
+the deploy on any failure. Run it locally with `node tests/smoke.mjs` (needs `playwright`).
+
 ## Deploying
 
 Pushing to `main` deploys automatically via GitHub Actions (`.github/workflows/deploy.yml`):
 
 | Event | What happens |
 |---|---|
-| Push to `main` | Hosting deployed to the live site + Firestore rules deployed |
+| Push to `main` | Smoke test, then the live site + Firestore rules |
+| Push to `staging` | Smoke test, then the test site (preview channel `staging`) + Firestore rules |
 | Manual (Actions tab → Run workflow) | Same as push to `main` |
 
 ### One-time setup
