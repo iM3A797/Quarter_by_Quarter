@@ -337,10 +337,10 @@ ul.rules span{color:var(--muted);font-size:14px}
 .prio i{font-style:normal;color:var(--muted)}
 
 /* glance table */
-.tablewrap{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px}
-/* on phones the week reads as one card per day instead of a wide table */
+/* the week reads as one card per day */
 #dayCard{scroll-margin-top:110px}
-.gl-days{display:none;list-style:none;margin:12px 0 0;padding:0;gap:8px}
+.gl-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));list-style:none;margin:12px 0 0;padding:0;gap:8px}
+.gl-days li{display:flex}
 .gl-day{display:block;width:100%;text-align:start;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;cursor:pointer;font:inherit;color:inherit}
 .gl-day.sun{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 25%,transparent)}
 .gl-day.today{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
@@ -350,8 +350,7 @@ ul.rules span{color:var(--muted);font-size:14px}
 .gl-head span{font-size:11.5px;font-weight:600;color:var(--gold)}
 .gl-row{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;font-size:13px;padding:2px 0}
 .gl-row i{font-style:normal;color:var(--muted);font-size:12px}
-@media (max-width:700px){.tablewrap{display:none}.gl-days{display:grid}}
-@media (min-width:480px) and (max-width:700px){.gl-days{grid-template-columns:1fr 1fr}}
+
 table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
 thead th{font-weight:600;color:var(--muted);background:var(--bg);font-size:12px}
@@ -476,7 +475,6 @@ td.today,th.today{box-shadow:inset 0 -2px 0 var(--gold)}
 
       <section class="card">
         <h2 data-t="glance"></h2>
-        <div class="tablewrap"><table id="glance"></table></div>
         <ol class="gl-days" id="glanceDays"></ol>
       </section>
 
@@ -590,7 +588,7 @@ td.today,th.today{box-shadow:inset 0 -2px 0 var(--gold)}
     </div>
   </div>
   <p class="foot" data-t="foot"></p>
-  <p class="foot ver" dir="ltr">v2026.12.01c</p>
+  <p class="foot ver" dir="ltr">v2026.12.01d</p>
 </div>
 
 <script>
@@ -1161,8 +1159,13 @@ function sunTimes() {
 const revQ = (i) => { const k = (S.revQ || [])[i]; return Number.isInteger(k) && k >= 0 && k < 240 ? k : -1; };
 const revN = () => Math.min(20, Math.max(1, parseInt(S.revN, 10) || 4));
 const revName = (i) => (revQ(i) >= 0 ? rng(rubRange(revQ(i))) : ((S.reviews || [])[i] || '').trim() || L().reviewDefault[i] || L().revDefN(num(i + 1)));
-// the review quarters each session day takes: spread over the 3 session days; all of them on tasmeeʿ day
-const revsOf = (d) => { const n = revN(); return n >= 3 ? [...Array(n).keys()].filter((i) => i % 3 === d) : [d % n]; };
+// the review quarters each session day takes. As in the original plan, the last one is only listened to on the
+// light days when there are 4 or more; the rest are spread over the 3 session days. All of them on tasmeeʿ day.
+const revsOf = (d) => {
+  const n = revN();
+  if (n <= 3) return [d % n];
+  return [...Array(n - 1).keys()].filter((i) => i % 3 === d);
+};
 const revList = (ix) => ix.map(revName).join(S.lang === 'ar' ? '، ' : ' + ');
 function revWhenTxt(i) {
   const n = revN(), dn = (d) => (S.lang === 'ar' ? dayName(d) : dayShort(d)), out = [];
@@ -2317,16 +2320,13 @@ function customChanged(p, e) {
 
 function renderGlance() {
   const t = L();
-  const head = `<thead><tr><th></th>${t.short.map((_, d) => `<th class="${d === TODAY ? 'today' : ''}">${esc(dayShort(d))}</th>`).join('')}</tr></thead>`;
   const rows = [
     [t.rowNew, heavy() ? t.gNewH(lastWeek()) : t.gNew],
     [t.rowReview, [...[0, 1, 2].map((d) => revList(revsOf(d))), '—', '—', '—', t.gAll(num(revN()))]],
     [t.rowRecent, t.gRecent.map((x, d) => (d < 3 ? minsTxt(sessSplit(sessLen())[3]) : x))],
     [t.rowListen, t.gListen(revName(0), revName(revN() - 1))],
   ];
-  $('#glance').innerHTML = head + '<tbody>' + rows.map(([h, cells]) =>
-    `<tr><th>${esc(h)}</th>${cells.map((c, d) => `<td class="${[d === 6 ? 'sun' : '', d === TODAY ? 'today' : ''].join(' ')}">${esc(c)}</td>`).join('')}</tr>`).join('') + '</tbody>';
-  // the same week as day cards (shown on phones); tapping one opens that day
+  // one card per day; tapping one opens that day
   const today = S.lang === 'ar' ? 'اليوم' : 'Today';
   $('#glanceDays').innerHTML = t.short.map((_, d) => {
     const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + d);
