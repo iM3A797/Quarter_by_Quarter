@@ -4,7 +4,15 @@ A weekly plan for memorizing one quarter (rubʿ) of the Qur'an at a time, with d
 
 ## How it works
 
-- **`public/index.html`** — the whole app (HTML, CSS, JS in one file). Progress is kept in `localStorage`.
+- **`public/index.html`** — the page's structure. Progress is kept in `localStorage`.
+- **`public/css/app.css`** — all the styling (light and dark).
+- **`public/js/`** — the app, as plain scripts loaded in this order (they share one scope, so a later file can use what an earlier one defines):
+  `strings.js` (interface text, English and Arabic) → `quran.js` (sūrahs, quarters, positions, old-save migration, names) →
+  `plan.js` (state, dates, pace, the weekly plan) → `extras.js` (quotes, reward, sheikhs and player, diary) →
+  `keep.js` (name, week card, backup, history) → `render.js` (drawing the page) → `events.js` (buttons and fields) →
+  `v2.js` (setup, map, streak, calendar, quizzes) → `main.js` (start-up). `sync.js` is an ES module: Google sign-in,
+  cloud sync, halaqa and Qur'an buddy.
+- **`public/data/quran.json`** — the Qur'an text for the quizzes (see `public/data/README.md`).
 - **Cloud sync (optional)** — "Save my progress with Google" signs in with Firebase Auth and mirrors progress to Firestore at `users/{uid}`. Config is read from `/__/firebase/init.json`, which only Firebase Hosting serves, so on any other host the app silently stays local-only.
 - **Whole Qur'an** — positions are stored as running ayah numbers (1–6236), so a quarter can be any of the 240 standard quarters (rubʿ al-ḥizb) or any custom range, even across sūrahs. Old saves (Āl ʿImrān ayah numbers) are converted automatically on load.
 - **`public/fonts/`** — a copy of Amiri (Arabic letters only) with the tanween marks drawn slightly lower; licence in `OFL.txt`.
