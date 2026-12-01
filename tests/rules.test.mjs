@@ -37,6 +37,30 @@ for (const G of ['groups', 'staging_groups']) {
   await t('a student cannot delete the halaqa', assertFails(deleteDoc(doc(sara, G, 'abc123'))));
   await t('the teacher deletes the halaqa', assertSucceeds(deleteDoc(doc(teacher, G, 'abc123'))));
 }
+for (const PR of ['pairs', 'staging_pairs']) {
+  await env.clearFirestore();
+  const mo = env.authenticatedContext('mo').firestore();
+  const ali = env.authenticatedContext('ali').firestore();
+  const eve = env.authenticatedContext('eve').firestore();
+  console.log(`--- ${PR}`);
+  await t('invite a buddy', assertSucceeds(setDoc(doc(mo, PR, 'p1'), { a: 'mo', b: null, aName: 'Mo', t: 1 })));
+  await t('cannot invite as someone else', assertFails(setDoc(doc(ali, PR, 'p2'), { a: 'mo', b: null, aName: 'x', t: 1 })));
+  await t('cannot create an already-accepted pair', assertFails(setDoc(doc(ali, PR, 'p3'), { a: 'ali', b: 'eve', aName: 'x', t: 1 })));
+  await t('cannot accept your own invite', assertFails(updateDoc(doc(mo, PR, 'p1'), { b: 'mo', t: 2 })));
+  await t('cannot accept for someone else', assertFails(updateDoc(doc(ali, PR, 'p1'), { b: 'eve', t: 2 })));
+  await t('a stranger cannot see summaries before joining', assertFails(getDoc(doc(ali, PR, 'p1', 'members', 'mo'))));
+  await t('mo writes own summary', assertSucceeds(setDoc(doc(mo, PR, 'p1', 'members', 'mo'), sum({ cheer: 5 }))));
+  await t('the friend accepts', assertSucceeds(updateDoc(doc(ali, PR, 'p1'), { b: 'ali', t: 2 })));
+  await t('a third person cannot take the place', assertFails(updateDoc(doc(eve, PR, 'p1'), { b: 'eve', t: 3 })));
+  await t('ali writes own summary', assertSucceeds(setDoc(doc(ali, PR, 'p1', 'members', 'ali'), sum({ name: 'Ali' }))));
+  await t('ali cannot write mo’s summary', assertFails(setDoc(doc(ali, PR, 'p1', 'members', 'mo'), sum())));
+  await t('ali reads mo', assertSucceeds(getDoc(doc(ali, PR, 'p1', 'members', 'mo'))));
+  await t('mo reads ali', assertSucceeds(getDoc(doc(mo, PR, 'p1', 'members', 'ali'))));
+  await t('eve cannot read either', assertFails(getDoc(doc(eve, PR, 'p1', 'members', 'ali'))));
+  await t('eve cannot write into the pair', assertFails(setDoc(doc(eve, PR, 'p1', 'members', 'eve'), sum())));
+  await t('eve cannot end the pair', assertFails(deleteDoc(doc(eve, PR, 'p1'))));
+  await t('ali ends the pair', assertSucceeds(deleteDoc(doc(ali, PR, 'p1'))));
+}
 for (const U of ['users', 'staging_users']) {
   const sara = env.authenticatedContext('sara').firestore();
   console.log(`--- ${U}`);

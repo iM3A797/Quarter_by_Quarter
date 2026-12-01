@@ -30,7 +30,7 @@ service cloud.firestore {
         && request.resource.data.t is number;
     }
     function validSummary() {
-      return request.resource.data.keys().hasOnly(['name', 'nameAr', 'from', 'to', 'wk', 'weeks', 'done', 'total', 'tasmee', 'streak', 'mem', 'week', 't'])
+      return request.resource.data.keys().hasOnly(['name', 'nameAr', 'from', 'to', 'wk', 'weeks', 'done', 'total', 'tasmee', 'streak', 'mem', 'week', 'cheer', 't'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.nameAr is string && request.resource.data.nameAr.size() <= 40
         && request.resource.data.week is string && request.resource.data.week.size() <= 10
@@ -56,6 +56,43 @@ service cloud.firestore {
         allow read: if signedIn() && (request.auth.uid == uid || get(/databases/$(database)/documents/staging_groups/$(gid)).data.owner == request.auth.uid);
         allow create, update: if ownProgress(uid) && exists(/databases/$(database)/documents/staging_groups/$(gid)) && validSummary();
         allow delete: if signedIn() && (request.auth.uid == uid || get(/databases/$(database)/documents/staging_groups/$(gid)).data.owner == request.auth.uid);
+      }
+    }
+
+    // ---- Qur'an buddies: two friends. The inviter creates the pair with b empty; the friend fills b with their own id
+    // to accept. Each writes only their own summary, and only the two of them can read the pair's summaries.
+    function validPair() {
+      return request.resource.data.keys().hasOnly(['a', 'b', 'aName', 't'])
+        && request.resource.data.a == request.auth.uid && request.resource.data.b == null
+        && request.resource.data.aName is string && request.resource.data.aName.size() <= 40
+        && request.resource.data.t is number;
+    }
+    function acceptPair() {
+      return resource.data.b == null && request.auth.uid != resource.data.a
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['b', 't'])
+        && request.resource.data.b == request.auth.uid && request.resource.data.t is number;
+    }
+    function inPair(p) { return signedIn() && (request.auth.uid == p.data.a || request.auth.uid == p.data.b); }
+    match /pairs/{pid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validPair();
+      allow update: if signedIn() && acceptPair();
+      allow delete: if inPair(resource);
+      match /members/{uid} {
+        allow read: if inPair(get(/databases/$(database)/documents/pairs/$(pid)));
+        allow create, update: if ownProgress(uid) && inPair(get(/databases/$(database)/documents/pairs/$(pid))) && validSummary();
+        allow delete: if ownProgress(uid);
+      }
+    }
+    match /staging_pairs/{pid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validPair();
+      allow update: if signedIn() && acceptPair();
+      allow delete: if inPair(resource);
+      match /members/{uid} {
+        allow read: if inPair(get(/databases/$(database)/documents/staging_pairs/$(pid)));
+        allow create, update: if ownProgress(uid) && inPair(get(/databases/$(database)/documents/staging_pairs/$(pid))) && validSummary();
+        allow delete: if ownProgress(uid);
       }
     }
   }
