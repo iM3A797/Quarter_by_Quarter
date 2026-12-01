@@ -46,18 +46,32 @@ for (const lang of ['en', 'ar']) {
   const s = await state(page);
   check(s.range && s.range.from === '5673' && s.revQ && s.revQ[0] === 233, `${lang}: plan starts at the chosen quarter with reviews after it`);
   check(s.names && s.names.en && s.names.ar, `${lang}: name saved in both languages`);
+  // pages: each tab shows its own sections only
+  const pages = { today: ['#dayCard', '#strip', '#reward'], plan: ['#quartersCard', '#mapCard', '#glanceCard'], listen: ['#sheikhs'], quiz: ['#quizCard'], more: ['#keep', '#methodCard'] };
+  for (const [p, shown] of Object.entries(pages)) {
+    await page.click(`#tabs [data-p="${p}"]`);
+    await page.waitForFunction((p) => document.body.dataset.tab === p, p, { timeout: 3000 }).catch(() => {});
+    const ok = await page.evaluate(([p, shown]) => location.hash === '#' + p && shown.every((sel) => document.querySelector(sel).offsetParent !== null)
+      && [...document.querySelectorAll('[data-page]')].filter((e) => e.dataset.page !== p).every((e) => e.offsetParent === null), [p, shown]);
+    check(ok, `${lang}: page “${p}” shows its parts only`);
+  }
+  await page.goBack();
+  check((await page.evaluate(() => location.hash)) === '#quiz', `${lang}: back button returns to the previous page`);
   // quiz on this week's quarter
+  await page.click('#tabs [data-p="quiz"]');
   await page.click('#qzStart');
   await page.waitForSelector('#qzRun:not([hidden])');
   for (let i = 0; i < 5; i++) { await page.click('.qz-opt >> nth=0'); await page.click('#qzNext'); }
   check(await page.isVisible('#qzEnd'), `${lang}: a 5-question quiz runs to the end`);
   // map, timers, review count, pace, tasmeeʿ day controls
+  await page.click('#tabs [data-p="plan"]');
   await page.click('#mapDet summary');
   await page.waitForSelector('.qc[data-k]', { timeout: 3000 }).catch(() => {});
   check((await page.$$('.qc[data-k]')).length === 240, `${lang}: map shows 240 quarters`);
-  await page.click('#lenPlus');
   await page.click('#revPlus');
   await page.selectOption('#pace', 'q2');
+  await page.click('#tabs [data-p="today"]');
+  await page.click('#lenPlus');
   await page.click('#strip [data-d="6"]');
   check(await page.isVisible('#sunControls'), `${lang}: tasmeeʿ settings on tasmeeʿ day`);
   check((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390, `${lang}: no sideways scrolling`);

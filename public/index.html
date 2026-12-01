@@ -38,8 +38,9 @@
     </div>
     <button class="lang" id="langBtn" type="button"></button>
   </header>
+  <nav class="tabs" id="tabs"></nav>
 
-  <div class="banner" id="banner" hidden>
+  <div class="banner" id="banner" data-page="today" hidden>
     <p id="bannerText"></p>
     <div class="row">
       <span class="row" id="nbInputs"><label for="nbPick" class="visually-hidden" data-t="pickQ"></label><select id="nbPick" class="qsel"></select>
@@ -50,16 +51,16 @@
     </div>
   </div>
 
-  <section class="how">
+  <section class="how" data-page="plan">
     <h2 data-t="howTitle"></h2>
     <ol id="howList"></ol>
   </section>
 
-  <nav class="strip" id="strip" aria-label="Week"></nav>
+  <nav class="strip" id="strip" aria-label="Week" data-page="today"></nav>
 
   <div class="grid">
     <div class="col">
-      <section class="card" id="dayCard" aria-live="polite">
+      <section class="card" id="dayCard" aria-live="polite" data-page="today">
         <div class="dayhead">
           <div><h3 id="dayTitle"></h3><div class="daymeta" id="dayMeta"></div></div>
           <div class="count" id="dayCount"></div>
@@ -95,7 +96,7 @@
         </div>
       </section>
 
-      <section class="card reward" id="reward" aria-live="polite">
+      <section class="card reward" id="reward" aria-live="polite" data-page="today">
         <h2 id="rewardTitle"></h2>
         <p class="reward-lede" id="rewardLede"></p>
         <div class="reward-bar" id="rewardBar"><span></span></div>
@@ -118,7 +119,7 @@
         </div>
       </section>
 
-      <section class="card quiz" id="quizCard">
+      <section class="card quiz" id="quizCard" data-page="quiz">
         <h2 id="qzTitle"></h2>
         <p class="hint" id="qzLede"></p>
         <div id="qzSetup">
@@ -144,7 +145,7 @@
         <p class="hint qz-src" id="qzSrc"></p>
       </section>
 
-      <section class="card diary" id="diary">
+      <section class="card diary" id="diary" data-page="today">
         <div class="qh"><h2 id="diaryTitle"></h2><span class="count" id="diaryCount"></span></div>
         <p class="hint" id="diaryLede"></p>
         <form class="diary-form" id="diaryForm" autocomplete="off">
@@ -159,12 +160,12 @@
         <ol class="diary-list" id="diaryList"></ol>
       </section>
 
-      <section class="card">
+      <section class="card" id="glanceCard" data-page="plan">
         <h2 data-t="glance"></h2>
         <ol class="gl-days" id="glanceDays"></ol>
       </section>
 
-      <section class="card keep" id="keep">
+      <section class="card keep" id="keep" data-page="more">
         <h2 id="keepTitle"></h2>
         <p class="hint" id="keepLede"></p>
         <img id="cardPreview" class="card-preview" alt="" width="1080" height="1350">
@@ -186,7 +187,7 @@
     </div>
 
     <div class="col">
-      <section class="card">
+      <section class="card" id="quartersCard" data-page="plan">
         <h2 data-t="quarters"></h2>
         <div class="q">
           <div class="qh"><strong data-t="newQ"></strong><span data-t="newQwhen"></span></div>
@@ -238,7 +239,7 @@
         </div>
       </section>
 
-      <section class="card" id="mapCard">
+      <section class="card" id="mapCard" data-page="plan">
         <h2 id="mapTitle"></h2>
         <p class="map-sum" id="mapSum"></p>
         <div class="reward-bar" id="mapBar"><span></span></div>
@@ -249,19 +250,19 @@
         </details>
       </section>
 
-      <section class="card" id="bdCard" hidden>
+      <section class="card" id="bdCard" data-page="more" hidden>
         <h2 id="bdTitle"></h2>
         <p class="hint" id="bdLede"></p>
         <div id="bdBody"></div>
       </section>
 
-      <section class="card" id="hqCard" hidden>
+      <section class="card" id="hqCard" data-page="more" hidden>
         <h2 id="hqTitle"></h2>
         <p class="hint" id="hqLede"></p>
         <div id="hqBody"></div>
       </section>
 
-      <section class="card" id="sheikhs">
+      <section class="card" id="sheikhs" data-page="listen">
         <h2 id="shTitle"></h2>
         <p class="hint sh-lede" id="shLede"></p>
         <ul class="sheikh-list" id="shList"></ul>
@@ -288,12 +289,12 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="card" id="methodCard" data-page="more">
         <h2 data-t="method"></h2>
         <ol class="steps" id="steps"></ol>
       </section>
 
-      <section class="card">
+      <section class="card" id="lifeCard" data-page="more">
         <h2 data-t="life"></h2>
         <ul class="rules" id="rules"></ul>
       </section>
@@ -302,7 +303,7 @@
   <p class="foot" data-t="foot"></p>
   <p class="foot"><button type="button" class="linkbtn" id="obAgain"></button></p>
   <div class="ob" id="onboard" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle"><div class="ob-box" id="obBox"></div></div>
-  <p class="foot ver" dir="ltr">v2.0-beta · 2026.12.01</p>
+  <p class="foot ver" dir="ltr">v2.1-beta · 2026.12.02</p>
 </div>
 
 <script src="/js/strings.js"></script>
@@ -313,6 +314,7 @@
 <script src="/js/render.js"></script>
 <script src="/js/events.js"></script>
 <script src="/js/v2.js"></script>
+<script src="/js/pages.js"></script>
 <script src="/js/main.js"></script>
 
 <script type="module" src="/js/sync.js"></script>

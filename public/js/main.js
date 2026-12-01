@@ -12,6 +12,7 @@ setupExtras();
 setupKeep();
 setupPlayer();
 setupV2();
+setupPages();
 renderStatic();
 renderDynamic();
 // new here: a short setup; people who already have a plan are not asked

@@ -222,7 +222,7 @@ function obFinish() {
   S.start = d.start; S.len = d.len; S.tAt = d.tAt;
   S.onboarded = true; S.weekKey = WEEK;
   if (d.tday !== TDAY) { rekeyWeek(WEEK, isoDate(weekStartFor(d.tday))); S.tday = d.tday; save(); location.reload(); return; }
-  save(); obClose(); renderStatic(); renderDynamic();
+  save(); obClose(); renderStatic(); renderDynamic(); goPage('today');
 }
 function setupOnboarding() {
   $('#obBox').addEventListener('click', (e) => {
@@ -394,6 +394,7 @@ function setupQuiz() {
 }
 
 function renderV2() {
+  if (typeof renderTabs === 'function') renderTabs();
   $('#stageBar').hidden = !window.QBQ.staging;
   $('#stageBar').textContent = FX().stage;
   $('#obAgain').textContent = FX().obAgain;

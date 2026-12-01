@@ -366,6 +366,8 @@ async function bdAction(b) {
 }
 document.getElementById('bdBody').addEventListener('click', (e) => { const b = e.target.closest('[data-bd]'); if (b) bdAction(b); });
 window.QBQ.renderBuddy = renderBuddy;
+// an invite link opens the page where it can be accepted
+if ((HQ.pending || BD.pending) && window.QBQ.goPage) window.QBQ.goPage('more');
 addEventListener('online', () => { if (ref) push(); });
 addEventListener('offline', () => { if (ref) setStatus('off'); });
 boot().catch(() => {});

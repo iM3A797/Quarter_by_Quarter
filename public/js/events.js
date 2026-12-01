@@ -117,6 +117,7 @@ $('#glanceDays').addEventListener('click', (e) => {
   if (!b) return;
   sel = +b.dataset.d; quoteShift = 0;
   renderStrip(); renderDay();
+  goPage('today', true);
   $('#dayCard').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 });
 $('#quoteNext').addEventListener('click', () => { quoteShift += 1; renderQuote(); });
