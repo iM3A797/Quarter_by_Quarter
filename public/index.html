@@ -112,6 +112,20 @@ h1{margin:0;font-family:var(--display-en);font-style:italic;font-weight:500;font
 .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--bg);max-width:100%}
 .segb{border:0;background:none;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--muted)}
 .segb[aria-pressed="true"]{background:var(--accent);color:var(--surface);font-weight:600}
+.segb:disabled{opacity:.4;cursor:default}
+.counts{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px;color:var(--muted)}
+.counts .lbl{width:100%}
+.counts label{display:inline-flex;gap:6px;align-items:center}
+.counts input{width:4.6em;padding:4px 8px}
+.timer{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--bg);padding:2px}
+.timer button{width:30px;height:30px;border:0;border-radius:50%;background:none;cursor:pointer;font-size:18px;line-height:1;color:var(--accent)}
+.timer button:hover{background:var(--accent-soft)}
+.timer input,.timer output{border:0;background:none;text-align:center;font-variant-numeric:tabular-nums;padding:4px 2px;min-width:5.5em;font-size:14px}
+.timer input{width:7.2em}
+.steps-pick{width:100%;font-size:13px;color:var(--muted)}
+.steps-pick summary{cursor:pointer;color:var(--accent);width:fit-content}
+.steps-pick .chk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
+.steps-pick label{display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
 .heavy{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:10px;background:var(--accent-soft)}
 .heavy .seg{background:var(--surface);align-self:flex-start}
 .hint.warn{color:var(--gold)}
@@ -298,6 +312,7 @@ input[type=number]{width:5.2em;font-variant-numeric:tabular-nums}
 .rev{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:8px;align-items:center}
 .rev .n{width:1.6em;height:1.6em;border-radius:50%;background:var(--slate-soft);color:var(--slate);display:grid;place-items:center;font-size:12px;font-weight:600}
 .rev input{width:100%}
+.rev-in{display:flex;flex-direction:column;gap:6px;min-width:0}
 .rev .when{grid-column:2;font-size:12px;color:var(--muted);margin-top:-2px}
 .hint{font-size:12.5px;color:var(--muted);margin:0}
 
@@ -348,8 +363,8 @@ td.today,th.today{box-shadow:inset 0 -2px 0 var(--gold)}
     <div class="row">
       <span class="row" id="nbInputs"><label for="nbPick" class="visually-hidden" data-t="pickQ"></label><select id="nbPick" class="qsel"></select>
       <button class="toggle" id="nbOk" type="button" data-t="confirm"></button></span>
-      <button class="toggle" id="nbHalf2" type="button" data-t="startHalf2" hidden></button>
-      <button class="toggle" id="nbRepeat" type="button" data-t="repeatHalf1" hidden></button>
+      <button class="toggle" id="nbHalf2" type="button" hidden></button>
+      <button class="toggle" id="nbRepeat" type="button" data-t="repeatPart" hidden></button>
       <button class="toggle" id="nbLater" type="button" data-t="later"></button>
     </div>
   </div>
@@ -376,11 +391,17 @@ td.today,th.today{box-shadow:inset 0 -2px 0 var(--gold)}
         </figure>
         <div class="controls" id="dayControls">
           <label for="start" data-t="startAt"></label>
-          <select id="start"></select>
-          <label for="len" data-t="lenLbl"></label>
-          <select id="len"></select>
+          <span class="timer"><button type="button" id="startMinus" aria-label="−15">−</button><input type="time" id="start" step="900"><button type="button" id="startPlus" aria-label="+15">+</button></span>
+          <span class="pick"><label for="len" data-t="lenLbl"></label><select id="len"></select>
+          <span class="timer" id="lenTimer" hidden><button type="button" id="lenMinus" aria-label="−15">−</button><output id="lenOut"></output><button type="button" id="lenPlus" aria-label="+15">+</button></span></span>
           <button class="toggle" id="busyBtn" type="button" aria-pressed="false"></button>
           <span class="pick"><label for="partPick" id="partPickLbl"></label><select id="partPick"></select></span>
+        </div>
+        <div class="controls" id="sunControls" hidden>
+          <span class="pick"><label for="tday" data-t="tdayLbl"></label><select id="tday"></select></span>
+          <label for="tAt" data-t="tAtLbl"></label>
+          <span class="timer"><button type="button" id="tAtMinus" aria-label="−15">−</button><input type="time" id="tAt" step="900"><button type="button" id="tAtPlus" aria-label="+15">+</button></span>
+          <details class="steps-pick"><summary data-t="sunSteps"></summary><div class="chk" id="sunSteps"></div></details>
         </div>
         <p class="hint behind" id="behindNote" hidden></p>
         <ol class="agenda" id="agenda"></ol>
@@ -472,20 +493,17 @@ td.today,th.today{box-shadow:inset 0 -2px 0 var(--gold)}
             </div>
           </details>
           <div class="size">
-            <span class="size-lbl" data-t="sizeLabel"></span>
-            <div class="seg" role="group"><button type="button" class="segb" id="sizeNormal" data-t="sizeNormal"></button><button type="button" class="segb" id="sizeHeavy" data-t="sizeHeavy"></button></div>
+            <label class="size-lbl" for="pace" data-t="paceLbl"></label>
+            <select id="pace"></select>
           </div>
           <p class="hint warn" id="heavyHint" hidden></p>
           <div class="heavy" id="heavyBox" hidden>
-            <div class="seg" role="group"><button type="button" class="segb" id="hw1" data-t="week1"></button><button type="button" class="segb" id="hw2" data-t="week2"></button></div>
-            <div class="splits"><label for="h1" data-t="h1ends"></label><select id="h1"></select></div>
-            <p class="hint" data-t="heavyNote"></p>
+            <div class="seg" role="group" id="wkSeg"></div>
+            <div class="counts" id="wkCounts"></div>
+            <p class="hint" id="heavyNote"></p>
           </div>
           <div class="parts" id="parts"></div>
-          <div class="splits" id="splits">
-            <label for="s1" data-t="p1ends"></label><select id="s1"></select>
-            <label for="s2" data-t="p2ends"></label><select id="s2"></select>
-          </div>
+          <div class="counts" id="splits"></div>
           <p class="hint" data-t="splitHint"></p>
         </div>
         <div class="q">
@@ -533,7 +551,7 @@ td.today,th.today{box-shadow:inset 0 -2px 0 var(--gold)}
     </div>
   </div>
   <p class="foot" data-t="foot"></p>
-  <p class="foot ver" dir="ltr">v2026.11.04c</p>
+  <p class="foot ver" dir="ltr">v2026.12.01</p>
 </div>
 
 <script>
@@ -569,7 +587,9 @@ const T = {
     contQ: (r) => `Continue: ${r}`,
     metaBusy: (a,b) => `Busy-day version · ${a}–${b}`,
     metaLight: 'Light day · 15–20 minutes, or just listening',
-    metaSun: 'Tasmeeʿ day · 12:00 pm – 6:00 pm',
+    metaSun: (a, b) => `Tasmeeʿ day · ${a} – ${b}`,
+    tdayLbl: 'Tasmeeʿ day', tAtLbl: 'Tasmeeʿ at', sunSteps: 'Steps before tasmeeʿ', lenCustom: 'Custom',
+    dur: (h, m) => (h && m ? `${h} h ${m} min` : h ? `${h} h` : `${m} min`),
     done: (a,b) => `${a} of ${b} done`,
     doneMsg: ['Done for today. May Allah accept it.', 'This day is complete. May Allah accept it.'],
     types: {new:'New', recent:'Recent', review:'Review', listen:'Listen', rest:'Break', tasmee:'Tasmeeʿ', close:'Recap', tip:'Bonus', light:'Light'},
@@ -578,24 +598,22 @@ const T = {
     newQuarter: 'This week’s quarter',
     reviewDefault: ['Al-Baqarah · quarter 1','Al-Baqarah · quarter 2','Āl ʿImrān · quarter 1','Āl ʿImrān · quarter 2'],
     quarters: 'Your quarters',
-    newQ: 'New this week', newQwhen: 'one third Mon, Tue, Wed', newQwhenHeavy: 'over two weeks',
-    sizeLabel: 'Quarter size', sizeNormal: 'Normal · 1 week', sizeHeavy: 'Long / heavy · 2 weeks',
-    week1: 'Week 1 · first half', week2: 'Week 2 · second half', h1ends: 'First half ends at',
-    heavyNote: 'The quarter is spread over two weeks, so each day stays the same size. Week 1 memorizes the first half. Week 2 memorizes the second half, and that Sunday’s tasmeeʿ is the whole quarter.',
-    heavyHint: (n) => `This quarter has only ${n} verses, so its verses are long. If it feels heavy, choose “Long / heavy” to spread it over two weeks.`,
-    heavyTag: (w) => `Long quarter · week ${w} of 2`,
+    newQ: 'New this week', newQwhen: 'one third Mon, Tue, Wed', newQwhenHeavy: (n) => `over ${n} weeks`,
+    paceLbl: 'Pace', paceOpt: (v) => ({ w4: 'One quarter over 4 weeks', w3: 'One quarter over 3 weeks', w2: 'One quarter over 2 weeks', q1: 'One quarter a week', q2: 'Two quarters a week', q3: 'Three quarters a week', q4: 'Four quarters (a ḥizb) a week' })[v],
+    weekN: (k) => `Week ${k}`, wcLbl: 'Verses in each week:', pcLbl: 'Verses in each part:', restN: (n) => `${n} (the rest)`,
+    heavyNote: (n) => `The quarter is spread over ${n} weeks, so each day stays the same size. Each week memorizes its own part in three daily portions, and the last week’s Sunday tasmeeʿ is the whole quarter.`,
+    heavyHint: (n) => `This quarter has only ${n} verses, so its verses are long. If it feels heavy, choose “One quarter over 2 weeks” to spread it out.`,
+    heavyTag: (w, n) => `Long quarter · week ${w} of ${n}`,
     portionN: ['Monday’s portion', 'Tuesday’s portion', 'Wednesday’s portion'],
-    howHeavy: (w, r) => `<b>Long quarter, week ${w} of 2.</b> This week covers the ${w === 1 ? 'first' : 'second'} half${r ? ` (${r})` : ''}, split into three daily portions for Monday, Tuesday and Wednesday.`,
-    gNewH: (w) => ['Portion 1', 'Portion 2, then 1 + 2 together', w === 1 ? 'Portion 3, then the whole half' : 'Portion 3, then the whole quarter', 'Light or listen', 'Light or listen', w === 1 ? 'Whole half ×2' : 'Whole quarter ×2', w === 1 ? '3 clean · tasmeeʿ of the half' : '3 clean · tasmeeʿ of the quarter'],
-    bannerHalf: (r) => `A new week: time for the second half of this long quarter (${r}).`,
-    startHalf2: 'Start the second half', repeatHalf1: 'Repeat the first half',
-    p1endsH: 'Monday’s portion ends at', p2endsH: 'Tuesday’s portion ends at',
-    splitHintH: 'This week’s half is split into three daily portions. If a portion ends in the middle of a meaning, move it to the nearest natural stop.',
-    p1ends: 'First third ends at', p2ends: 'Second third ends at',
-    splitHint: 'The page splits the quarter into three roughly equal thirds. If a third ends in the middle of a meaning, move it to the nearest natural stop.',
+    howHeavy: (w, n, r) => `<b>Long quarter, week ${w} of ${n}.</b> This week covers part ${w}${r ? ` (${r})` : ''}, split into three daily portions for Monday, Tuesday and Wednesday.`,
+    gNewH: (last) => ['Portion 1', 'Portion 2, then 1 + 2 together', last ? 'Portion 3, then the whole quarter' : 'Portion 3, then the whole part', 'Light or listen', 'Light or listen', last ? 'Whole quarter ×2' : 'Whole part ×2', last ? '3 clean · tasmeeʿ of the quarter' : '3 clean · tasmeeʿ of the part'],
+    bannerNext: (k, n, r) => `A new week: time for part ${k} of ${n} of this long quarter (${r}).`,
+    startNext: (k) => `Start part ${k}`, repeatPart: 'Repeat this part',
+    splitHintH: 'This week’s part is split into three daily portions. Change how many verses a portion has so it ends at a natural stop.',
+    splitHint: 'The page splits the quarter into three roughly equal thirds. Change how many verses a third has so it ends at a natural stop.',
     recentQ: 'Recent', recentWhen: 'in each recap',
     recentHint: 'Last week’s quarter. It gets a quick recitation every session for one week, until it settles.',
-    reviewQ: 'Review quarters', reviewWhen: 'tap a name to change it',
+    reviewQ: 'Review quarters', reviewWhen: 'pick a quarter or write a name', revCustom: 'Write my own name…',
     revWhen: ['Mon · listen Fri · Sun','Tue · Sun','Wed · Sun','listen Thu & Sat · Sun'],
     method: 'How to memorize one third',
     steps: [
@@ -611,7 +629,7 @@ const T = {
       ['Busy morning?', 'On Monday to Wednesday, tap “Busy day” for the 15-minute version: today’s new third only, plus the review quarter on audio.'],
       ['Missed a whole day?', 'Next session, memorize both thirds (about 40 minutes) and skip that day’s review. Never let the new memorization slip two days in a row.'],
       ['Nothing at all on a light day?', 'Listening still counts. Put the new quarter on repeat in the car.'],
-      ['The week fell apart?', 'Sunday is the safety net: 3:30–4:15 is set aside for repairs. If the quarter still isn’t ready, recite the part that is solid and carry the rest one week. Steady beats fast.'],
+      ['The week fell apart?', 'Sunday is the safety net: the “Fix the marked mistakes” step before tasmeeʿ is set aside for repairs. If the quarter still isn’t ready, recite the part that is solid and carry the rest one week. Steady beats fast.'],
     ],
     prioLabel: 'When time is short, protect in this order:',
     glance: 'The week at a glance',
@@ -631,9 +649,9 @@ const T = {
       newH: [
         ['Memorize Monday’s portion', 'Listen to it twice → read it 5 times from the mushaf → then ayah by ayah: read it 3 times, say it 3 times without looking. Finished when you can recite the whole portion 3 times without a mistake.'],
         ['Memorize Tuesday’s portion', 'The same way as Monday. Then recite Monday’s and Tuesday’s portions together, without stopping, twice.'],
-        ['Memorize Wednesday’s portion', (w) => (w === 1 ? 'The same way. Then recite this week’s whole half from beginning to end, twice, without looking.' : 'The same way. Then recite the whole quarter, both halves, from beginning to end, twice, without looking.')],
+        ['Memorize Wednesday’s portion', (last) => (last ? 'The same way. Then recite the whole quarter, all its parts, from beginning to end, twice, without looking.' : 'The same way. Then recite this week’s whole part from beginning to end, twice, without looking.')],
       ],
-      sunNewHalf: ['This week’s half · 3 clean in a row', 'Recite it until you get three complete recitations in a row with no mistake. A mistake starts the count again.'],
+      sunNewHalf: ['This week’s part · 3 clean in a row', 'Recite it until you get three complete recitations in a row with no mistake. A mistake starts the count again.'],
       midBreak: ['Short break', 'Stand up, drink some water, and step away from the mushaf for a few minutes.'],
       review: ['Review one old quarter', 'Only this one quarter today. Recite it from memory first, then check with the mushaf. Mark each mistake lightly in pencil and repeat that spot 3 times.'],
       recap: ['Short recap', 'Last week’s quarter once from memory, then today’s third once more. And today’s third once more before sleep.'],
@@ -684,7 +702,9 @@ const T = {
     contQ: (r) => `متابعة: ${r}`,
     metaBusy: (a,b) => `نسخة اليوم المزدحم — ${a} – ${b}`,
     metaLight: 'يوم خفيف — ربع ساعة تقريبًا، أو استماع فقط',
-    metaSun: 'يوم التسميع — ١٢:٠٠ ظهرًا – ٦:٠٠ مساءً',
+    metaSun: (a, b) => `يوم التسميع — ${a} – ${b}`,
+    tdayLbl: 'يوم التسميع', tAtLbl: 'موعد التسميع', sunSteps: 'خطوات ما قبل التسميع', lenCustom: 'مدة أخرى',
+    dur: (h, m) => (h && m ? `${num(h)} س و${num(m)} د` : h ? `${num(h)} س` : `${num(m)} د`),
     done: (a,b) => `تم ${a} من ${b}`,
     doneMsg: ['اكتمل ورد اليوم. تقبّل الله.', 'اكتمل هذا اليوم. تقبّل الله.'],
     types: {new:'جديد', recent:'قريب', review:'مراجعة', listen:'استماع', rest:'استراحة', tasmee:'تسميع', close:'ختام', tip:'إضافة', light:'خفيف'},
@@ -693,24 +713,22 @@ const T = {
     newQuarter: 'ربع هذا الأسبوع',
     reviewDefault: ['البقرة — الربع الأول','البقرة — الربع الثاني','آل عمران — الربع الأول','آل عمران — الربع الثاني'],
     quarters: 'الأرباع',
-    newQ: 'الجديد هذا الأسبوع', newQwhen: 'ثلث كل يوم: اثنين، ثلاثاء، أربعاء', newQwhenHeavy: 'على أسبوعين',
-    sizeLabel: 'حجم الربع', sizeNormal: 'عادي — أسبوع', sizeHeavy: 'طويل أو ثقيل — أسبوعان',
-    week1: 'الأسبوع ١ — النصف الأول', week2: 'الأسبوع ٢ — النصف الثاني', h1ends: 'نهاية النصف الأول عند',
-    heavyNote: 'يتوزع الربع على أسبوعين فيبقى ورد كل يوم بنفس الحجم: الأسبوع الأول للنصف الأول، والثاني للنصف الثاني، وتسميع أحده للربع كاملًا.',
-    heavyHint: (n) => `هذا الربع ${n} آيات فقط، أي أن آياته طويلة. إن ثقل، اختر «طويل أو ثقيل» ليتوزع على أسبوعين.`,
-    heavyTag: (w) => `ربع طويل — الأسبوع ${w === 1 ? '١' : '٢'} من ٢`,
+    newQ: 'الجديد هذا الأسبوع', newQwhen: 'ثلث كل يوم: اثنين، ثلاثاء، أربعاء', newQwhenHeavy: (n) => (n === 2 ? 'على أسبوعين' : `على ${num(n)} أسابيع`),
+    paceLbl: 'الوتيرة', paceOpt: (v) => ({ w4: 'ربع على ٤ أسابيع', w3: 'ربع على ٣ أسابيع', w2: 'ربع على أسبوعين', q1: 'ربع كل أسبوع', q2: 'ربعان كل أسبوع', q3: 'ثلاثة أرباع كل أسبوع', q4: 'أربعة أرباع (حزب) كل أسبوع' })[v],
+    weekN: (k) => `الأسبوع ${num(k)}`, wcLbl: 'عدد الآيات في كل أسبوع:', pcLbl: 'عدد الآيات في كل جزء:', restN: (n) => `${n} (الباقي)`,
+    heavyNote: (n) => `يتوزع الربع على ${n === 2 ? 'أسبوعين' : `${num(n)} أسابيع`} فيبقى ورد كل يوم بنفس الحجم: لكل أسبوع جزء يُقسَّم على ثلاثة أوراد، وتسميع الأسبوع الأخير للربع كاملًا.`,
+    heavyHint: (n) => `هذا الربع ${n} آيات فقط، أي أن آياته طويلة. إن ثقل، اختر «ربع على أسبوعين» ليتوزع.`,
+    heavyTag: (w, n) => `ربع طويل — الأسبوع ${num(w)} من ${num(n)}`,
     portionN: ['ورد الاثنين', 'ورد الثلاثاء', 'ورد الأربعاء'],
-    howHeavy: (w, r) => `<b>ربع طويل، الأسبوع ${w === 1 ? 'الأول' : 'الثاني'} من اثنين.</b> هذا الأسبوع ${w === 1 ? 'للنصف الأول' : 'للنصف الثاني'}${r ? ` (${r})` : ''}، مقسَّمًا إلى ثلاثة أوراد: الاثنين والثلاثاء والأربعاء.`,
-    gNewH: (w) => ['الورد ١', 'الورد ٢، ثم ١ و٢ معًا', w === 1 ? 'الورد ٣، ثم النصف كاملًا' : 'الورد ٣، ثم الربع كاملًا', 'خفيف أو استماع', 'خفيف أو استماع', w === 1 ? 'النصف كاملًا مرتين' : 'الربع كاملًا مرتين', w === 1 ? '٣ صحيحة — تسميع النصف' : '٣ صحيحة — تسميع الربع'],
-    bannerHalf: (r) => `أسبوع جديد: حان وقت النصف الثاني من هذا الربع الطويل (${r}).`,
-    startHalf2: 'ابدأ النصف الثاني', repeatHalf1: 'إعادة النصف الأول',
-    p1endsH: 'نهاية ورد الاثنين عند', p2endsH: 'نهاية ورد الثلاثاء عند',
-    splitHintH: 'نصف هذا الأسبوع مقسَّم إلى ثلاثة أوراد يومية. وإن انتهى ورد في وسط معنى، يُنقل إلى أقرب وقف.',
-    p1ends: 'نهاية الثلث الأول عند', p2ends: 'نهاية الثلث الثاني عند',
-    splitHint: 'الصفحة تقسم الربع إلى ثلاثة أثلاث متقاربة. وإن انتهى ثلث في وسط معنى، يُنقل إلى أقرب وقف.',
+    howHeavy: (w, n, r) => `<b>ربع طويل، الأسبوع ${num(w)} من ${num(n)}.</b> هذا الأسبوع للجزء ${num(w)}${r ? ` (${r})` : ''}، مقسَّمًا إلى ثلاثة أوراد: الاثنين والثلاثاء والأربعاء.`,
+    gNewH: (last) => ['الورد ١', 'الورد ٢، ثم ١ و٢ معًا', last ? 'الورد ٣، ثم الربع كاملًا' : 'الورد ٣، ثم الجزء كاملًا', 'خفيف أو استماع', 'خفيف أو استماع', last ? 'الربع كاملًا مرتين' : 'الجزء كاملًا مرتين', last ? '٣ صحيحة — تسميع الربع' : '٣ صحيحة — تسميع الجزء'],
+    bannerNext: (k, n, r) => `أسبوع جديد: حان وقت الجزء ${num(k)} من ${num(n)} من هذا الربع الطويل (${r}).`,
+    startNext: (k) => `ابدأ الجزء ${num(k)}`, repeatPart: 'إعادة هذا الجزء',
+    splitHintH: 'جزء هذا الأسبوع مقسَّم إلى ثلاثة أوراد يومية. يُغيَّر عدد آيات أي ورد لينتهي عند وقف مناسب.',
+    splitHint: 'الصفحة تقسم الربع إلى ثلاثة أثلاث متقاربة. يُغيَّر عدد آيات أي ثلث لينتهي عند وقف مناسب.',
     recentQ: 'القريب', recentWhen: 'في ختام كل جلسة',
     recentHint: 'ربع الأسبوع الماضي. يُسمَّع مرة في كل جلسة لمدة أسبوع حتى يثبت.',
-    reviewQ: 'أرباع المراجعة', reviewWhen: 'اضغط على الاسم لتغييره',
+    reviewQ: 'أرباع المراجعة', reviewWhen: 'اختر ربعًا أو اكتب اسمًا', revCustom: 'كتابة اسم بنفسي…',
     revWhen: ['الاثنين — استماع الجمعة — الأحد','الثلاثاء — الأحد','الأربعاء — الأحد','استماع الخميس والسبت — الأحد'],
     method: 'طريقة حفظ الثلث',
     steps: [
@@ -726,7 +744,7 @@ const T = {
       ['صباح مزدحم؟', 'من الاثنين إلى الأربعاء: زر «يوم مزدحم» يعرض نسخة الربع ساعة: ثلث اليوم الجديد فقط، مع الاستماع لربع المراجعة.'],
       ['فات يوم كامل؟', 'في الجلسة التالية: حفظ الثلثين معًا (نحو ٤٠ دقيقة) وترك مراجعة ذلك اليوم. ولا يُترك الحفظ الجديد يومين متتاليين.'],
       ['لا وقت إطلاقًا في يوم خفيف؟', 'الاستماع يُحسب. تشغيل الربع الجديد بالتكرار في السيارة.'],
-      ['اختلّ الأسبوع كله؟', 'الأحد هو الاحتياطي: من ٣:٣٠ إلى ٤:١٥ للإصلاح. وإن لم يكتمل الربع، يُسمَّع المتقن منه ويُؤجَّل الباقي أسبوعًا؛ قليل دائم خير من كثير منقطع.'],
+      ['اختلّ الأسبوع كله؟', 'الأحد هو الاحتياطي: خطوة «إصلاح الأخطاء المعلَّمة» قبل التسميع مخصّصة للإصلاح. وإن لم يكتمل الربع، يُسمَّع المتقن منه ويُؤجَّل الباقي أسبوعًا؛ قليل دائم خير من كثير منقطع.'],
     ],
     prioLabel: 'عند ضيق الوقت، الأولوية بهذا الترتيب:',
     glance: 'الأسبوع في لمحة',
@@ -746,9 +764,9 @@ const T = {
       newH: [
         ['حفظ ورد الاثنين', 'الاستماع إليه مرتين ← قراءته من المصحف ٥ مرات ← ثم آية آية: قراءتها ٣ مرات وتسميعها ٣ مرات دون نظر. ينتهي الحفظ عند تسميع الورد كاملًا ٣ مرات بلا خطأ.'],
         ['حفظ ورد الثلاثاء', 'بنفس طريقة الاثنين، ثم تسميع وردَي الاثنين والثلاثاء معًا متصلين مرتين.'],
-        ['حفظ ورد الأربعاء', (w) => (w === 1 ? 'بنفس الطريقة، ثم تسميع نصف هذا الأسبوع كاملًا من أوله لآخره مرتين دون نظر.' : 'بنفس الطريقة، ثم تسميع الربع كاملًا بنصفيه من أوله لآخره مرتين دون نظر.')],
+        ['حفظ ورد الأربعاء', (last) => (last ? 'بنفس الطريقة، ثم تسميع الربع كاملًا بكل أجزائه من أوله لآخره مرتين دون نظر.' : 'بنفس الطريقة، ثم تسميع جزء هذا الأسبوع كاملًا من أوله لآخره مرتين دون نظر.')],
       ],
-      sunNewHalf: ['نصف هذا الأسبوع — ثلاث تسميعات صحيحة متتالية', 'التسميع حتى ثلاث مرات كاملة بلا خطأ على التوالي؛ وأي خطأ يعيد العدّ.'],
+      sunNewHalf: ['جزء هذا الأسبوع — ثلاث تسميعات صحيحة متتالية', 'التسميع حتى ثلاث مرات كاملة بلا خطأ على التوالي؛ وأي خطأ يعيد العدّ.'],
       midBreak: ['استراحة قصيرة', 'قيام وشرب ماء، وابتعاد عن المصحف دقائق قليلة.'],
       review: ['مراجعة ربع واحد قديم', 'هذا الربع فقط اليوم. تسميعه غيبًا أولًا ثم المقارنة بالمصحف، مع علامة خفيفة بالقلم الرصاص عند كل خطأ وتكرار موضعه ٣ مرات.'],
       recap: ['ختام قصير', 'ربع الأسبوع الماضي مرة غيبًا، ثم ثلث اليوم مرة أخرى. وثلث اليوم مرة قبل النوم.'],
@@ -793,16 +811,26 @@ const sa = (g) => { const i = lastLE(SURAH_START, g, 113); return [i + 1, g - SU
 const rubRange = (k) => [RUB_START[k], RUB_START[k + 1] - 1];                                     // k = 0…239
 const rubOf = (g) => lastLE(RUB_START, g, 239);
 const rubExact = (r) => { if (!r) return -1; const k = rubOf(r[0]), x = rubRange(k); return x[0] === r[0] && x[1] === r[1] ? k : -1; };
+// k quarters in a row starting at quarter k (cut at the end of the muṣḥaf)
+const rubSpan = (k, n) => [RUB_START[k], RUB_START[Math.min(240, k + n)] - 1];
+const rubFirst = (r, n) => { if (!r) return -1; const k = rubOf(r[0]), x = rubSpan(k, n); return x[0] === r[0] && x[1] === r[1] ? k : -1; };
 
 // Old saves stored ayah numbers of Āl ʿImrān only; turn them into running positions once.
 function migrate(st) {
   if (st.name && !st.names) st.names = namesFrom(st.name);
-  if (st.qv === 2) return;
+  if (st.qv !== 2) {
   const g3 = (v) => { const n = parseInt(v, 10); return Number.isInteger(n) && n >= 1 && n <= 200 ? String(gOf(3, n)) : ''; };
   if (st.range) for (const k of ['from', 'to', 's1', 's2', 'h1']) if (st.range[k]) st.range[k] = g3(st.range[k]);
   if (st.recent) for (const k of ['from', 'to']) if (st.recent[k]) st.recent[k] = g3(st.recent[k]);
   if (Array.isArray(st.history)) for (const h of st.history) if (Array.isArray(h.range)) h.range = h.range.map((n) => gOf(3, n));
   st.qv = 2;
+  }
+  // "Normal / Long (2 weeks)" became a pace: weeks per quarter, or quarters per week
+  if (st.weeks === undefined) {
+    st.weeks = st.size === 'heavy' ? 2 : 1;
+    st.wk = st.hw === 2 ? 2 : 1;
+    if (st.range && st.range.h1) st.range.wb = [st.range.h1];
+  }
 }
 
 // ---- the name, in English and in Arabic. Typing it in one language fills in the other:
@@ -940,7 +968,9 @@ window.QBQ = {
   apply(obj) {
     for (const k of Object.keys(S)) delete S[k];
     Object.assign(S, JSON.parse(JSON.stringify(defaults)), obj);
-    migrate(S); archiveOldWeeks(); save(false); renderStatic(); renderDynamic();
+    migrate(S);
+    if ((Number.isInteger(S.tday) ? S.tday : 6) !== TDAY) { save(false); location.reload(); return; }
+    archiveOldWeeks(); save(false); renderStatic(); renderDynamic();
   },
   onSave: null,
 };
@@ -948,23 +978,47 @@ window.QBQ = {
 const pad = (n) => String(n).padStart(2, '0');
 const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const now = new Date();
-const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+// The plan's week ends on the tasmeeʿ day (Sunday unless changed) and starts the day after it.
+// Day numbers below are positions in that week: 0–2 sessions, 3–5 light days, 6 tasmeeʿ.
+const TDAY = Number.isInteger(S.tday) && S.tday >= 0 && S.tday <= 6 ? S.tday : 6; // 0 = Monday … 6 = Sunday
+const W0 = (TDAY + 1) % 7;
+const weekStartFor = (td) => { const m0 = (now.getDay() + 6) % 7, w0 = (td + 1) % 7; return new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((m0 - w0 + 7) % 7)); };
+const monday = weekStartFor(TDAY); // first day of the plan's week (a Monday by default)
 const WEEK = isoDate(monday);
-const TODAY = (now.getDay() + 6) % 7; // Monday = 0 … Sunday = 6
+const TODAY = ((now.getDay() + 6) % 7 - W0 + 7) % 7;
 let sel = TODAY;
 let bannerDismissed = false;
 
-const L = () => T[S.lang];
+const DAY_RE = { en: /\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/g, ar: /(الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد|اثنين|ثلاثاء|أربعاء)/g };
+function shiftDays(lang, str) {
+  if (!W0 || typeof str !== 'string') return str;
+  const D = T[lang].days, Sh = T[lang].short;
+  return str.replace(DAY_RE[lang], (m) => { let i = D.indexOf(m); if (i >= 0) return D[(i + W0) % 7]; i = Sh.indexOf(m); return i >= 0 ? Sh[(i + W0) % 7] : m; });
+}
+function shifted(obj, lang) {
+  const go = (v, top) => (typeof v === 'string' ? shiftDays(lang, v)
+    : typeof v === 'function' ? (...a) => go(v(...a))
+    : Array.isArray(v) ? v.map((x) => go(x))
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, top && (k === 'days' || k === 'short') ? x : go(x)]))
+    : v);
+  return go(obj, true);
+}
+const TXT_CACHE = {};
+const txt = (name, src) => (TXT_CACHE[name + S.lang] ||= shifted(src[S.lang], S.lang));
+const L = () => txt('T', T);
+const dayName = (d) => T[S.lang].days[(W0 + d) % 7];
+const dayShort = (d) => T[S.lang].short[(W0 + d) % 7];
 const nf = () => new Intl.NumberFormat(S.lang === 'ar' ? 'ar-EG' : 'en-US', { useGrouping: false });
 const num = (n) => nf().format(n);
 const num2 = (n) => (S.lang === 'ar' ? nf().format(0) : '0').repeat(n < 10 ? 1 : 0) + num(n);
 function clock(m) {
+  m = ((m % 1440) + 1440) % 1440;
   const h = Math.floor(m / 60), mm = m % 60, h12 = h % 12 || 12;
   const s = `${num(h12)}:${num2(mm)}`;
   return S.lang === 'ar' ? `${s} ${h >= 12 ? 'م' : 'ص'}` : `${s} ${h >= 12 ? 'pm' : 'am'}`;
 }
 // compact form for the agenda column: the day header already says morning or afternoon
-function clockS(m) { const h = Math.floor(m / 60); return `${num(h % 12 || 12)}:${num2(m % 60)}`; }
+function clockS(m) { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60); return `${num(h % 12 || 12)}:${num2(m % 60)}`; }
 
 const valid = (f, t) => Number.isInteger(f) && Number.isInteger(t) && f >= 1 && t >= f && t <= TOTAL;
 function quarter() { const f = parseInt(S.range.from, 10), t = parseInt(S.range.to, 10); return valid(f, t) ? [f, t] : null; }
@@ -973,20 +1027,30 @@ function autoSplits(f, t) {
   const n = t - f + 1;
   return [f + Math.max(1, Math.round(n / 3)) - 1, f + Math.max(2, Math.round((2 * n) / 3)) - 1];
 }
-const heavy = () => S.size === 'heavy';
-const hw = () => (S.hw === 2 ? 2 : 1);
-function halfEnd(f, t) {
-  let m = f + Math.ceil((t - f + 1) / 2) - 1;
-  const h = parseInt(S.range.h1, 10);
-  if (h >= f + 2 && h <= t - 3) m = h;
-  return m;
+// Pace: a quarter can take 2–4 weeks (each week memorizes its own part), or a week can take 2–4 quarters.
+const qpw = () => Math.min(4, Math.max(1, parseInt(S.qpw, 10) || 1));
+const maxWeeks = (q) => (q ? Math.max(1, Math.min(4, Math.floor((q[1] - q[0] + 1) / 3))) : 4);
+const nWeeks = () => (qpw() > 1 ? 1 : Math.min(maxWeeks(quarter()), Math.max(1, parseInt(S.weeks, 10) || 1)));
+const wk = () => Math.min(nWeeks(), Math.max(1, parseInt(S.wk, 10) || 1));
+const heavy = () => nWeeks() > 1;
+const lastWeek = () => wk() === nWeeks();
+const paceVal = () => (heavy() ? 'w' + nWeeks() : 'q' + qpw());
+// where each week's part ends (all but the last week); S.range.wb holds the ones you changed, kept while every week has 3+ verses
+function weekEnds(f, t) {
+  const n = nWeeks(), len = t - f + 1, wb = S.range.wb || [], ends = [];
+  let prev = f - 1;
+  for (let i = 0; i < n - 1; i++) {
+    const lo = prev + 3, hi = t - 3 * (n - 1 - i), c = parseInt(wb[i], 10);
+    const e = c >= lo && c <= hi ? c : Math.min(hi, Math.max(lo, f + Math.round((len * (i + 1)) / n) - 1));
+    ends.push(e); prev = e;
+  }
+  return ends;
 }
-// the ayat being memorized this week: the whole quarter, or one half of a long one
+const weekParts = (q) => { const e = weekEnds(q[0], q[1]); return [...e, q[1]].map((x, i) => [i ? e[i - 1] + 1 : q[0], x]); };
+// the ayat being memorized this week: the whole range, or this week's part of a long quarter
 function active() {
   const q = quarter();
-  if (!q || !heavy() || q[1] - q[0] < 5) return q;
-  const m = halfEnd(q[0], q[1]);
-  return hw() === 2 ? [m + 1, q[1]] : [q[0], m];
+  return !q || !heavy() ? q : weekParts(q)[wk() - 1];
 }
 function parts() {
   const q = active();
@@ -1012,9 +1076,9 @@ const multi = () => { const q = quarter(); return !!q && sa(q[0])[0] !== sa(q[1]
 const ayahLbl = (g) => { const [n, a] = sa(g); return multi() ? `${sName(n)} ${num(a)}` : num(a); };
 const span = (r) => (multi() ? rng(r) : r[0] === r[1] ? ayahLbl(r[0]) : `${ayahLbl(r[0])}–${ayahLbl(r[1])}`);
 const rubLabel = (k) => `${L().hizbQ(num(Math.floor(k / 4) + 1), (k % 4) + 1)}${S.lang === 'ar' ? ': ' : ' — '}${rng(rubRange(k))}`;
-function rubOptions(selK, placeholder = true) {
+function rubOptions(selK, placeholder = true, phText = '') {
   const t = L();
-  let h = placeholder ? `<option value="">${esc(t.pickQ)}</option>` : '';
+  let h = placeholder ? `<option value="">${esc(phText || t.pickQ)}</option>` : '';
   for (let j = 0; j < 30; j++) {
     h += `<optgroup label="${esc(t.juz(num(j + 1)))}">`;
     for (let k = j * 8; k < j * 8 + 8; k++) h += `<option value="${k}"${k === selK ? ' selected' : ''}>${esc(rubLabel(k))}</option>`;
@@ -1025,9 +1089,34 @@ function rubOptions(selK, placeholder = true) {
 const surahOptions = (selS) => SURAH_AYAT.map((_, i) => `<option value="${i + 1}"${i + 1 === selS ? ' selected' : ''}>${num(i + 1)}. ${esc(sName(i + 1))}</option>`).join('');
 // session length: minutes for [new, short break, review, recap]
 const SESS = { 60: [30, 0, 20, 10], 90: [40, 10, 25, 15], 120: [50, 15, 35, 20] };
-const sessLen = () => (SESS[S.len] ? S.len : 90);
+const sessLen = () => { const n = parseInt(S.len, 10); return n >= 15 && n <= 600 ? Math.round(n / 15) * 15 : 90; };
+// minutes for [new, short break, review, recap]; other lengths keep roughly the 1-hour proportions
+function sessSplit(len) {
+  if (SESS[len]) return SESS[len];
+  const r5 = (x) => Math.max(5, Math.round(x / 5) * 5);
+  const brk = len >= 120 ? 15 : len >= 90 ? 10 : 0, rest = len - brk;
+  const nw = r5(rest * 0.5), rc = r5(rest * 0.17);
+  return [nw, brk, Math.max(5, rest - nw - rc), rc];
+}
+const durTxt = (m) => L().dur(Math.floor(m / 60), m % 60);
+const lenWord = (m) => L().lenWord[m] || durTxt(m);
 const minsTxt = (n) => L().mins(num(n), n);
-const revName = (i) => (S.reviews[i] || '').trim() || L().reviewDefault[i];
+// tasmeeʿ day: the steps before tasmeeʿ end when tasmeeʿ starts; any of them can be switched off
+const SUN_STEPS = [['sunNew', 45], ['sunBreak1', 30], ['sunReview', 90], ['sunBreak2', 45], ['sunFix', 45], ['sunRehearse', 30], ['sunCalm', 15]];
+const tasmeeAt = () => { const n = parseInt(S.tAt, 10); return n >= 0 && n < 1440 ? n : 1020; };
+const sunOn = (id) => !(S.sunOff || {})[id];
+function sunTimes() {
+  const T0 = tasmeeAt(), on = SUN_STEPS.filter(([id]) => sunOn(id));
+  const total = on.reduce((a, [, m]) => a + m, 0);
+  const k = T0 - total >= 240 || total === 0 ? 1 : Math.max(0.4, (T0 - 240) / total); // try not to start before 4:00
+  const at = {};
+  let cur = T0 - on.reduce((a, [, m]) => a + Math.max(5, Math.round((m * k) / 5) * 5), 0);
+  for (const [id, m] of on) { const x = Math.max(5, Math.round((m * k) / 5) * 5); at[id] = [cur, cur + x]; cur += x; }
+  at.sunTasmee = [T0, T0 + 60];
+  return at;
+}
+const revQ = (i) => { const k = (S.revQ || [])[i]; return Number.isInteger(k) && k >= 0 && k < 240 ? k : -1; };
+const revName = (i) => (revQ(i) >= 0 ? rng(rubRange(revQ(i))) : (S.reviews[i] || '').trim() || L().reviewDefault[i]);
 
 // ---------------------------------------------------------------- the plan
 // Week runs Monday → Sunday so everything builds toward Sunday's tasmeeʿ.
@@ -1041,12 +1130,12 @@ function blocks(d) {
   const t = L(), B = t.b, p = parts(), q = quarter(), rq = recentQ();
   const names = heavy() ? t.portionN : t.partN;
   const partTxt = (i) => (p ? `${names[i]}${SEP()}${rng(p[i])}` : names[i]);
-  const half = heavy() && hw() === 1;              // week 1 of a long quarter: everything is about the first half
+  const half = heavy() && !lastWeek();             // before the last week of a long quarter: everything is about this week's part
   const a = active();
   const qTxt = half ? (a ? rng(a) : t.newQuarter) : q ? rng(q) : t.newQuarter;
   const halfify = (x) => (!half || typeof x !== 'string' ? x : S.lang === 'ar'
-    ? x.replace(/الربع الجديد/g, 'نصف هذا الأسبوع')
-    : x.replace(/the whole new quarter/g, 'all of this week’s half').replace(/the new quarter/g, 'this week’s half').replace(/The new quarter/g, 'This week’s half'));
+    ? x.replace(/الربع الجديد/g, 'جزء هذا الأسبوع')
+    : x.replace(/the whole new quarter/g, 'all of this week’s part').replace(/the new quarter/g, 'this week’s part').replace(/The new quarter/g, 'This week’s part'));
   const mk = (id, type, pair, extra = {}) => {
     const [title, det] = pair;
     const o = { id, type, title, det: halfify(typeof det === 'function' ? det(extra.arg) : det), ...extra };
@@ -1060,9 +1149,9 @@ function blocks(d) {
       mk('busyNew', 'new', B.busyNew, { min: 10, sub: partTxt(pickedPart(d)) }),
       mk('busyListen', 'listen', B.busyListen, { min: 5, arg: revName(ri) }),
     ];
-    const [mNew, mBreak, mRev, mRecap] = SESS[sessLen()];
+    const [mNew, mBreak, mRev, mRecap] = sessSplit(sessLen());
     return [
-      mk('new', 'new', heavy() ? B.newH[pickedPart(d)] : B.new[pickedPart(d)], { min: mNew, sub: partTxt(pickedPart(d)), arg: hw() }),
+      mk('new', 'new', heavy() ? B.newH[pickedPart(d)] : B.new[pickedPart(d)], { min: mNew, sub: partTxt(pickedPart(d)), arg: lastWeek() }),
       ...(mBreak ? [mk('break', 'rest', B.midBreak, { min: mBreak, optional: true })] : []),
       mk('review', 'review', B.review, { min: mRev, sub: revName(ri) }),
       rq ? mk('close', 'close', B.recap, { min: mRecap, sub: rng(rq) }) : mk('close', 'close', B.recapNoRecent, { min: mRecap }),
@@ -1085,19 +1174,20 @@ function blocks(d) {
     mk('listen', 'listen', B.satListen, { group: 'opt', arg: revName(3) }),
     mk('tip', 'tip', B.satTip, { optional: true }),
   ];
-  // Sunday: 12:00–17:00 preparation, 17:00–18:00 tasmeeʿ
+  // tasmeeʿ day: the steps you keep, ending when tasmeeʿ starts
   const all = [0, 1, 2, 3].map(revName).join(S.lang === 'ar' ? '، ' : ', ');
+  const at = sunTimes();
   return [
-    mk('sunNew', 'new', half ? B.sunNewHalf : B.sunNew, { at: [720, 765], sub: qTxt }),
-    mk('sunBreak1', 'rest', B.sunBreak1, { at: [765, 795], optional: true }),
-    mk('sunReview', 'review', B.sunReview, { at: [795, 885], arg: all }),
-    mk('sunBreak2', 'rest', B.sunBreak2, { at: [885, 930], optional: true }),
-    mk('sunFix', 'recent', B.sunFix, { at: [930, 975] }),
-    mk('sunRehearse', 'new', B.sunRehearse, { at: [975, 1005], sub: qTxt }),
-    mk('sunCalm', 'rest', B.sunCalm, { at: [1005, 1020], optional: true }),
-    mk('sunTasmee', 'tasmee', B.sunTasmee, { at: [1020, 1080] }),
+    mk('sunNew', 'new', half ? B.sunNewHalf : B.sunNew, { at: at.sunNew, sub: qTxt }),
+    mk('sunBreak1', 'rest', B.sunBreak1, { at: at.sunBreak1, optional: true }),
+    mk('sunReview', 'review', B.sunReview, { at: at.sunReview, arg: all }),
+    mk('sunBreak2', 'rest', B.sunBreak2, { at: at.sunBreak2, optional: true }),
+    mk('sunFix', 'recent', B.sunFix, { at: at.sunFix }),
+    mk('sunRehearse', 'new', B.sunRehearse, { at: at.sunRehearse, sub: qTxt }),
+    mk('sunCalm', 'rest', B.sunCalm, { at: at.sunCalm, optional: true }),
+    mk('sunTasmee', 'tasmee', B.sunTasmee, { at: at.sunTasmee }),
     mk('duaTeacher', 'tip', [X().duaTitle, X().duaDet((S.teacher || '').trim())], { optional: true }),
-  ];
+  ].filter((b) => b.id === 'sunTasmee' || b.id === 'duaTeacher' || sunOn(b.id));
 }
 
 // ---------------------------------------------------------------- encouragement
@@ -1210,14 +1300,14 @@ function weekStats() {
 }
 
 function renderReward() {
-  const R = REWARD_TXT[S.lang];
+  const R = txt('R', REWARD_TXT);
   const st = weekStats();
   // keep the record of successful weeks in step with the ticks
   S.wins = Array.isArray(S.wins) ? S.wins : [];
   const had = S.wins.includes(WEEK);
   S.winW = S.winW || {};
-  const w = heavy() ? 0.5 : 1;
-  if (st.success && (!had || S.winW[WEEK] !== w)) { if (!had) S.wins.push(WEEK); S.winW[WEEK] = w; save(); }
+  const w = heavy() ? 1 / nWeeks() : qpw();
+  if (st.success && (!had || Math.abs((S.winW[WEEK] ?? 1) - w) > 1e-6)) { if (!had) S.wins.push(WEEK); S.winW[WEEK] = w; save(); }
   if (!st.success && had) { S.wins = S.wins.filter((x) => x !== WEEK); delete S.winW[WEEK]; save(); }
 
   const reward = ((S.reward || {})[WEEK] || '').trim();
@@ -1252,7 +1342,11 @@ function renderReward() {
 }
 
 let rewardOpenSync = true;
-const qty = (x) => { const whole = Math.floor(x), half = x - whole >= 0.5; return whole === 0 && half ? '½' : `${num(whole)}${half ? '½' : ''}`; };
+const qty = (x) => {
+  const v = Math.round(x * 12) / 12, whole = Math.floor(v + 1e-9), f = v - whole;
+  const frac = [[1 / 4, '¼'], [1 / 3, '⅓'], [1 / 2, '½'], [2 / 3, '⅔'], [3 / 4, '¾']].find(([a]) => Math.abs(f - a) < 0.05);
+  return whole === 0 && frac ? frac[1] : `${num(whole)}${frac ? frac[1] : ''}`;
+};
 function setReward(text) {
   rewardOpenSync = true;
   S.reward = { [WEEK]: text };
@@ -1325,7 +1419,7 @@ const X_TXT = {
     toDiary: 'حفظ آية في الدفتر',
   },
 };
-const X = () => X_TXT[S.lang];
+const X = () => txt('X', X_TXT);
 
 const SHEIKHS = [
   { id: 'husary', ar: 'محمود خليل الحصري', en: 'Maḥmūd Khalīl al-Ḥuṣarī', late: true, meta: ['Egypt · 1917–1980', 'مصر — ١٩١٧–١٩٨٠'], tags: ['mem', 'tajwid'],
@@ -1485,7 +1579,7 @@ const K_TXT = {
     cardEyebrow: 'QUARTER BY QUARTER', cardWeek: (n) => (n ? `${n}’s week` : 'My week'),
     cardQuarter: 'This week’s quarter', cardTicked: 'Ticked', cardTasmee: 'Tasmeeʿ', cardVerses: 'Verses in diary',
     done: 'Done', notYet: 'Not yet', cardReward: 'This week’s reward', cardNoReward: 'No reward chosen',
-    cardQuarters: (q) => `Quarters completed with this plan: ${q}`, longWeek: (w) => `Long quarter · week ${w} of 2`,
+    cardQuarters: (q) => `Quarters completed with this plan: ${q}`, longWeek: (w, n) => `Long quarter · week ${w} of ${n}`,
     cardQuote: 'The deeds most loved by Allah are the most consistent, even if small.', cardSrc: 'Al-Bukhārī & Muslim',
     unlockedTag: 'Reward unlocked',
   },
@@ -1510,12 +1604,12 @@ const K_TXT = {
     cardEyebrow: 'ربعًا ربعًا', cardWeek: (n) => (n ? `أسبوع ${n}` : 'أسبوعي'),
     cardQuarter: 'ربع هذا الأسبوع', cardTicked: 'المنجز', cardTasmee: 'التسميع', cardVerses: 'آيات في الدفتر',
     done: 'تم', notYet: 'لم يتم', cardReward: 'مكافأة الأسبوع', cardNoReward: 'لم تُختر مكافأة',
-    cardQuarters: (q) => `الأرباع المكتملة بهذا الجدول: ${q}`, longWeek: (w) => `ربع طويل — الأسبوع ${w === 1 ? '١' : '٢'} من ٢`,
+    cardQuarters: (q) => `الأرباع المكتملة بهذا الجدول: ${q}`, longWeek: (w, n) => `ربع طويل — الأسبوع ${num(w)} من ${num(n)}`,
     cardQuote: '', cardSrc: 'متفق عليه',
     unlockedTag: 'المكافأة مستحقة',
   },
 };
-const KX = () => K_TXT[S.lang];
+const KX = () => txt('K', K_TXT);
 
 
 // ---- which part is memorized on a session day (defaults catch up automatically)
@@ -1571,7 +1665,7 @@ function snapshot(key) {
     tasmee: !!(prog[6] || {}).sunTasmee,
     success: (S.wins || []).includes(key),
     reward: (((S.reward || {})[key]) || '').trim(),
-    range: active(), heavy: heavy(), hw: hw(),
+    range: active(), heavy: heavy(), hw: wk(), weeks: nWeeks(),
     verses: (S.diary || []).filter((e) => e.date >= key && e.date <= end).length,
     quarters: quartersTotal(),
   };
@@ -1644,7 +1738,7 @@ async function drawWeekCard(sn) {
   g.fillText(K.cardQuarter, X(90), 352);
   g.fillStyle = CARD.accent; g.font = sans(600, 42);
   g.fillText(sn.range ? rng(sn.range) : '—', X(90), 404);
-  if (sn.heavy) { g.textAlign = side('right'); g.fillStyle = CARD.gold; g.font = sans(600, 24); g.fillText(K.longWeek(sn.hw), X(W - 90), 404); g.textAlign = side('left'); }
+  if (sn.heavy) { g.textAlign = side('right'); g.fillStyle = CARD.gold; g.font = sans(600, 24); g.fillText(K.longWeek(sn.hw, sn.weeks || 2), X(W - 90), 404); g.textAlign = side('left'); }
 
   // seven calendar sheets
   const top = 450, n = 7, gap = 14, w = (W - 180 - gap * (n - 1)) / n, h = 196;
@@ -1657,7 +1751,7 @@ async function drawWeekCard(sn) {
     g.fillStyle = '#5b6662';
     rrect(g, x + w * 0.27, top - 10, 7, 22, 3, '#5b6662'); rrect(g, x + w * 0.73 - 7, top - 10, 7, 22, 3, '#5b6662');
     g.textAlign = 'center';
-    g.fillStyle = '#ffffff'; g.font = sans(600, 21); g.fillText(t.short[d], x + w / 2, top + 34);
+    g.fillStyle = '#ffffff'; g.font = sans(600, 21); g.fillText(dayShort(d), x + w / 2, top + 34);
     g.fillStyle = CARD.ink; g.font = sans(600, 52); g.fillText(num(parseIso(day.date).getDate()), x + w / 2, top + 116);
     const full = day.b > 0 && day.a === day.b;
     if (full) {
@@ -1841,6 +1935,7 @@ function setupKeep() {
     for (const k of Object.keys(S)) delete S[k];
     Object.assign(S, JSON.parse(JSON.stringify(defaults)), pending);
     migrate(S);
+    if ((Number.isInteger(S.tday) ? S.tday : 6) !== TDAY) { save(); location.reload(); return; }
     pending = null; $('#restoreConfirm').hidden = true;
     archiveOldWeeks(); save(); renderStatic(); renderDynamic();
     keepStatus(KX().restored);
@@ -1881,14 +1976,10 @@ function renderStatic() {
   $('#langBtn').textContent = t.langBtn;
   $('#langBtn').lang = S.lang === 'ar' ? 'en' : 'ar';
 
-  const sel = $('#start');
-  sel.innerHTML = '';
-  for (let m = 600; m <= 780; m += 15) {
-    const o = document.createElement('option');
-    o.value = m; o.textContent = clock(m); if (m === S.start) o.selected = true;
-    sel.appendChild(o);
-  }
-  $('#len').innerHTML = [60, 90, 120].map((m) => `<option value="${m}"${m === sessLen() ? ' selected' : ''}>${esc(t.lenOpt[m])}</option>`).join('');
+  renderTimers();
+  $('#tday').innerHTML = T[S.lang].days.map((n, i) => `<option value="${i}"${i === TDAY ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  $('#sunSteps').innerHTML = SUN_STEPS.map(([id]) => `<label><input type="checkbox" data-id="${id}"${sunOn(id) ? ' checked' : ''}> ${esc(t.b[id][0])}</label>`).join('');
+  $('#pace').innerHTML = ['w4', 'w3', 'w2', 'q1', 'q2', 'q3', 'q4'].map((v) => `<option value="${v}">${esc(t.paceOpt(v))}</option>`).join('');
   // suggestions for the review names: every quarter of the Qur'an
   $('#qList').innerHTML = RUB_START.slice(0, 240).map((_, k) => `<option value="${esc(rng(rubRange(k)))}" label="${esc(t.hizbQ(num(Math.floor(k / 4) + 1), (k % 4) + 1))}"></option>`).join('');
 
@@ -1898,11 +1989,19 @@ function renderStatic() {
   [0, 1, 2, 3].forEach((i) => {
     const row = document.createElement('div');
     row.className = 'rev';
-    row.innerHTML = `<span class="n">${num(i + 1)}</span><input type="text" id="rev${i}" list="qList" autocomplete="off" aria-label="${esc(t.reviewQ)} ${i + 1}"><span class="when">${esc(t.revWhen[i])}</span>`;
+    row.innerHTML = `<span class="n">${num(i + 1)}</span><div class="rev-in"><select id="revQ${i}" class="qsel" aria-label="${esc(t.reviewQ)} ${i + 1}">${rubOptions(revQ(i), true, t.revCustom)}</select>
+      <input type="text" id="rev${i}" list="qList" autocomplete="off" aria-label="${esc(t.reviewQ)} ${i + 1}"></div><span class="when">${esc(t.revWhen[i])}</span>`;
     revs.appendChild(row);
-    const inp = row.querySelector('input');
+    const pick = row.querySelector('select'), inp = row.querySelector('input');
+    inp.hidden = revQ(i) >= 0;
     inp.value = S.reviews[i] || '';
     inp.placeholder = t.reviewDefault[i];
+    pick.addEventListener('change', () => {
+      S.revQ = [0, 1, 2, 3].map((j) => (j === i ? (pick.value === '' ? null : +pick.value) : revQ(j) >= 0 ? revQ(j) : null));
+      inp.hidden = pick.value !== '';
+      save(); renderDynamic();
+      if (pick.value === '') inp.focus();
+    });
     inp.addEventListener('input', () => { S.reviews[i] = inp.value; save(); renderDynamic(); });
   });
 
@@ -1921,8 +2020,8 @@ function renderStrip() {
     const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + d);
     const [a, b] = tally(d);
     const cls = ['day', d === TODAY ? 'today' : '', d === sel ? 'sel' : '', b > 0 && a === b ? 'complete' : ''].join(' ');
-    return `<button type="button" class="${cls}" data-d="${d}" aria-pressed="${d === sel}" aria-label="${esc(t.days[d])}, ${num(a)}/${num(b)}">
-      <span class="dn">${esc(t.short[d])}</span><span class="dd">${num(date.getDate())}</span>
+    return `<button type="button" class="${cls}" data-d="${d}" aria-pressed="${d === sel}" aria-label="${esc(dayName(d))}, ${num(a)}/${num(b)}">
+      <span class="dn">${esc(dayShort(d))}</span><span class="dd">${num(date.getDate())}</span>
       <span class="ring" style="--p:${b ? a / b : 0}"></span>${heartDot(d)}${d === 6 ? `<span class="tag">${esc(t.sunTag)}</span>` : ''}</button>`;
   }).join('');
 }
@@ -1930,14 +2029,16 @@ function renderStrip() {
 function renderDay() {
   const t = L(), d = sel, bs = blocks(d), prog = dayProg(d);
   const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + d);
-  $('#dayTitle').textContent = t.days[d];
+  $('#dayTitle').textContent = dayName(d);
   const isSession = SESSION_DAYS.includes(d);
   let meta;
   if (isSession) {
     const len = isBusy(d) ? 15 : sessLen();
-    meta = (isBusy(d) ? t.metaBusy : t.metaSession)(clock(S.start), clock(S.start + len), t.lenWord[len]);
-  } else meta = d === 6 ? t.metaSun : t.metaLight;
-  $('#dayMeta').textContent = `${date.toLocaleDateString(S.lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long' })}${SEP()}${meta}${heavy() ? `${SEP()}${t.heavyTag(hw())}` : ''}`;
+    meta = (isBusy(d) ? t.metaBusy : t.metaSession)(clock(S.start), clock(S.start + len), lenWord(len));
+  } else if (d === 6) { const tm = bs.filter((b) => b.at); meta = t.metaSun(clock(tm[0].at[0]), clock(tm[tm.length - 1].at[1])); }
+  else meta = t.metaLight;
+  $('#sunControls').hidden = d !== 6;
+  $('#dayMeta').textContent = `${date.toLocaleDateString(S.lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long' })}${SEP()}${meta}${heavy() ? `${SEP()}${t.heavyTag(wk(), nWeeks())}` : ''}`;
   const [a, b] = tally(d);
   $('#dayCount').textContent = t.done(num(a), num(b));
 
@@ -1978,45 +2079,59 @@ function renderDay() {
 }
 
 function renderParts() {
-  const t = L(), p = parts(), q = quarter();
+  const t = L(), p = parts(), q = quarter(), n = nWeeks();
   const names = heavy() ? t.portionN : t.partN;
   $('#parts').innerHTML = (p ? p.map((r, i) => `<span class="part">${esc(names[i])}${SEP()}${span(r)}</span>`) : names.map((x) => `<span class="part">${esc(x)}</span>`)).join('');
-  $('#sizeNormal').setAttribute('aria-pressed', !heavy());
-  $('#sizeHeavy').setAttribute('aria-pressed', heavy());
-  $('#hw1').setAttribute('aria-pressed', hw() === 1);
-  $('#hw2').setAttribute('aria-pressed', hw() === 2);
+  const pace = $('#pace');
+  [...pace.options].forEach((o) => { o.disabled = o.value[0] === 'w' && !!q && +o.value[1] > maxWeeks(q); });
+  pace.value = paceVal();
   $('#heavyBox').hidden = !heavy();
-  $('[data-t="newQwhen"]').textContent = heavy() ? t.newQwhenHeavy : t.newQwhen;
-  $('[data-t="p1ends"]').textContent = heavy() ? t.p1endsH : t.p1ends;
-  $('[data-t="p2ends"]').textContent = heavy() ? t.p2endsH : t.p2ends;
+  if (heavy() && q) {
+    $('#wkSeg').innerHTML = weekParts(q).map((_, i) => `<button type="button" class="segb" data-k="${i + 1}" aria-pressed="${i + 1 === wk()}">${esc(t.weekN(i + 1))}</button>`).join('');
+    counts('#wkCounts', weekParts(q), (i) => t.weekN(i + 1), t.wcLbl, 3);
+    $('#heavyNote').textContent = t.heavyNote(n);
+  }
+  $('[data-t="newQwhen"]').textContent = heavy() ? t.newQwhenHeavy(n) : t.newQwhen;
   $('[data-t="splitHint"]').textContent = heavy() ? t.splitHintH : t.splitHint;
   const nVerses = q ? q[1] - q[0] + 1 : 0;
-  $('#heavyHint').hidden = heavy() || !q || nVerses > 12;
+  $('#heavyHint').hidden = heavy() || qpw() > 1 || !q || nVerses > 12 || maxWeeks(q) < 2;
   if (q) $('#heavyHint').textContent = t.heavyHint(num(nVerses));
-  if (q && q[1] - q[0] >= 5) splitSelect('h1', q[0] + 2, q[1] - 3, halfEnd(q[0], q[1]), S.range.h1);
-  $('#splits').hidden = !q || !p;
-  if (p) {
-    const [f, t] = active();
-    splitSelect('s1', f, t - 2, p[0][1], S.range.s1);
-    splitSelect('s2', f + 1, t - 1, p[1][1], S.range.s2);
-  }
+  $('#splits').hidden = !p;
+  if (p) counts('#splits', p, (i) => names[i], t.pcLbl, 1);
   renderRangeUI('n');
   renderRangeUI('r');
 }
 
-// a select of every ayah where a portion may end; the first option keeps the automatic split
-function splitSelect(id, lo, hi, auto, cur) {
-  const el = $('#' + id);
-  let h = `<option value="">${esc(L().autoAt(ayahLbl(auto)))}</option>`;
-  for (let g = lo; g <= hi; g++) h += `<option value="${g}"${String(g) === String(cur || '') ? ' selected' : ''}>${esc(ayahLbl(g))}</option>`;
-  el.innerHTML = h;
+// number boxes for "how many verses", one per part except the last, which gets the rest
+function counts(sel, segs, name, label, min) {
+  const box = $(sel);
+  if (box.contains(document.activeElement)) return;
+  box.innerHTML = `<span class="lbl">${esc(label)}</span>` + segs.map((r, i) => {
+    const n = r[1] - r[0] + 1;
+    return i < segs.length - 1
+      ? `<label>${esc(name(i))} <input type="number" min="${min}" inputmode="numeric" data-i="${i}" value="${n}"></label>`
+      : `<span>${esc(name(i))}: ${esc(L().restN(num(n)))}</span>`;
+  }).join('');
+}
+
+// session start, session length and tasmeeʿ time: − / + in 15-minute steps, or type any time
+const hhmm = (m) => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
+const fromHHMM = (v) => { const m = /^(\d{1,2}):(\d{2})/.exec(v || ''); return m ? (+m[1] * 60 + +m[2]) % 1440 : null; };
+function renderTimers() {
+  const t = L(), len = sessLen(), preset = [60, 90, 120].includes(len) && !S.lenCustom;
+  if (document.activeElement !== $('#start')) $('#start').value = hhmm(Number.isInteger(S.start) ? S.start : 630);
+  if (document.activeElement !== $('#tAt')) $('#tAt').value = hhmm(tasmeeAt());
+  $('#len').innerHTML = [60, 90, 120].map((m) => `<option value="${m}"${preset && m === len ? ' selected' : ''}>${esc(t.lenOpt[m])}</option>`).join('')
+    + `<option value="c"${preset ? '' : ' selected'}>${esc(t.lenCustom)}</option>`;
+  $('#lenTimer').hidden = preset;
+  $('#lenOut').textContent = durTxt(len);
 }
 
 // ---- choosing a quarter: a list of all 240, or any range of ayat (it may cross sūrahs)
 let rangeUiFresh = true;
 const rangeOf = (p) => (p === 'n' ? quarter() : recentQ());
 function renderRangeUI(p) {
-  const r = rangeOf(p), k = rubExact(r);
+  const r = rangeOf(p), k = rubFirst(r, p === 'n' ? qpw() : 1);
   const pick = $('#' + p + 'Pick');
   if (rangeUiFresh || pick.dataset.k !== String(k)) { pick.innerHTML = rubOptions(k); pick.dataset.k = String(k); }
   const other = p === 'n' ? recentQ() : quarter();
@@ -2040,7 +2155,8 @@ function renderRangeUI(p) {
 }
 function setRange(p, f, t) {
   if (p === 'n') {
-    S.range = { from: String(f), to: String(t), s1: '', s2: '', h1: '' };
+    S.range = { from: String(f), to: String(t), s1: '', s2: '', wb: [] };
+    S.wk = 1;
     S.weekKey = WEEK;
   } else S.recent = { from: String(f), to: String(t) };
   save(); renderDynamic();
@@ -2064,11 +2180,11 @@ function customChanged(p, e) {
 
 function renderGlance() {
   const t = L(), R = [0, 1, 2, 3].map(revName);
-  const head = `<thead><tr><th></th>${t.short.map((x, d) => `<th class="${d === TODAY ? 'today' : ''}">${esc(x)}</th>`).join('')}</tr></thead>`;
+  const head = `<thead><tr><th></th>${t.short.map((_, d) => `<th class="${d === TODAY ? 'today' : ''}">${esc(dayShort(d))}</th>`).join('')}</tr></thead>`;
   const rows = [
-    [t.rowNew, heavy() ? t.gNewH(hw()) : t.gNew],
+    [t.rowNew, heavy() ? t.gNewH(lastWeek()) : t.gNew],
     [t.rowReview, [R[0], R[1], R[2], '—', '—', '—', t.gAll]],
-    [t.rowRecent, t.gRecent.map((x, d) => (d < 3 ? minsTxt(SESS[sessLen()][3]) : x))],
+    [t.rowRecent, t.gRecent.map((x, d) => (d < 3 ? minsTxt(sessSplit(sessLen())[3]) : x))],
     [t.rowListen, t.gListen(R[0], R[3])],
   ];
   $('#glance').innerHTML = head + '<tbody>' + rows.map(([h, cells]) =>
@@ -2080,19 +2196,23 @@ function renderBanner() {
   const show = !bannerDismissed && S.weekKey && S.weekKey !== WEEK && q;
   $('#banner').hidden = !show;
   if (!show) return;
-  const nextHalf = heavy() && hw() === 1 && q[1] - q[0] >= 5;
+  const nextHalf = heavy() && !lastWeek();
   $('#nbInputs').hidden = nextHalf;
   $('#nbHalf2').hidden = !nextHalf;
   $('#nbRepeat').hidden = !nextHalf;
-  if (nextHalf) { $('#bannerText').textContent = L().bannerHalf(rng([halfEnd(q[0], q[1]) + 1, q[1]])); return; }
+  if (nextHalf) {
+    $('#bannerText').textContent = L().bannerNext(wk() + 1, nWeeks(), rng(weekParts(q)[wk()]));
+    $('#nbHalf2').textContent = L().startNext(wk() + 1);
+    return;
+  }
   $('#bannerText').textContent = L().bannerText(rng(q));
   const pk = $('#nbPick');
   if (document.activeElement === pk) return;
   // suggest the quarter after this one (or before it, for those memorizing from the end of the muṣḥaf)
-  const rq = recentQ(), back = !!rq && rq[0] > q[0], k = rubExact(q);
+  const rq = recentQ(), back = !!rq && rq[0] > q[0], k = rubFirst(q, qpw()), step = qpw();
   bannerCont = null;
   let selK = -1;
-  if (k >= 0) selK = back ? Math.max(0, k - 1) : Math.min(239, k + 1);
+  if (k >= 0) selK = back ? Math.max(0, k - step) : Math.min(239, k + step);
   else if (!back && q[1] < TOTAL) bannerCont = [q[1] + 1, Math.min(TOTAL, q[1] + q[1] - q[0] + 1)];
   else selK = rubOf(back ? Math.max(1, q[0] - 1) : Math.min(TOTAL, q[1] + 1));
   const key = `${S.lang}|${q}|${selK}|${bannerCont}`;
@@ -2104,7 +2224,7 @@ let bannerCont = null;
 
 function renderHow() {
   const t = L(), a = active();
-  const items = heavy() ? [t.howHeavy(hw(), a ? rng(a) : ''), ...t.how.slice(1)] : t.how;
+  const items = heavy() ? [t.howHeavy(wk(), nWeeks(), a ? rng(a) : ''), ...t.how.slice(1)] : t.how;
   $('#howList').innerHTML = items.map((x) => `<li>${x}</li>`).join('');
 }
 
@@ -2125,7 +2245,6 @@ $('#agenda').addEventListener('click', (e) => {
   setDone(sel, c.dataset.id, c.getAttribute('aria-checked') !== 'true');
   renderStrip(); renderDay(); renderReward();
 });
-$('#start').addEventListener('change', (e) => { S.start = +e.target.value; save(); renderDay(); });
 $('#busyBtn').addEventListener('click', () => {
   const k = `${WEEK}:${sel}`;
   if (S.busy[k]) delete S.busy[k]; else S.busy[k] = true;
@@ -2133,22 +2252,87 @@ $('#busyBtn').addEventListener('click', () => {
   save(); renderStrip(); renderDay(); renderReward();
 });
 ['n', 'r'].forEach((p) => {
-  $('#' + p + 'Pick').addEventListener('change', (e) => { if (e.target.value !== '') setRange(p, ...rubRange(+e.target.value)); });
+  $('#' + p + 'Pick').addEventListener('change', (e) => { if (e.target.value !== '') setRange(p, ...rubSpan(+e.target.value, p === 'n' ? qpw() : 1)); });
   ['Sf', 'St'].forEach((id) => $('#' + p + id).addEventListener('change', (e) => customChanged(p, e)));
   ['Af', 'At'].forEach((id) => $('#' + p + id).addEventListener('input', (e) => customChanged(p, e)));
   ['Af', 'At'].forEach((id) => $('#' + p + id).addEventListener('blur', () => setTimeout(() => renderRangeUI(p), 0)));
 });
-['s1', 's2'].forEach((k) => $('#' + k).addEventListener('change', (e) => { S.range[k] = e.target.value; save(); renderDynamic(); }));
-$('#len').addEventListener('change', (e) => { S.len = +e.target.value; save(); renderDay(); renderGlance(); });
+// verses per part: parts 1 and 2 are typed, part 3 gets the rest
+$('#splits').addEventListener('change', (e) => {
+  const i = +e.target.dataset.i, n = parseInt(e.target.value, 10), p = parts(), a = active();
+  if (!p || !a || !(n >= 1)) { renderParts(); return; }
+  const [f, t] = a;
+  if (i === 0) {
+    const s1 = Math.min(Math.max(f, f + n - 1), t - 2);
+    S.range.s1 = String(s1);
+    S.range.s2 = p[1][1] > s1 && p[1][1] < t ? String(p[1][1]) : '';
+  } else {
+    S.range.s1 = String(p[0][1]);
+    S.range.s2 = String(Math.min(Math.max(p[0][1] + 1, p[1][0] + n - 1), t - 1));
+  }
+  e.target.blur(); save(); renderDynamic();
+});
+// verses per week of a long quarter
+$('#wkCounts').addEventListener('change', (e) => {
+  const i = +e.target.dataset.i, n = parseInt(e.target.value, 10), q = quarter();
+  if (!q || !(n >= 1)) { renderParts(); return; }
+  const segs = weekParts(q);
+  S.range.wb = segs.slice(0, -1).map((r, j) => String(j < i ? r[1] : j === i ? segs[i][0] + n - 1 : r[1]));
+  resetSplits(); e.target.blur(); save(); renderDynamic();
+});
+$('#wkSeg').addEventListener('click', (e) => { const b = e.target.closest('.segb'); if (!b) return; S.wk = +b.dataset.k; resetSplits(); save(); renderDynamic(); });
+$('#pace').addEventListener('change', (e) => {
+  const v = e.target.value, q = quarter(), k0 = q ? rubOf(q[0]) : -1, wasK = q ? rubFirst(q, qpw()) : -1;
+  if (v[0] === 'w') { S.weeks = +v[1]; S.qpw = 1; } else { S.weeks = 1; S.qpw = +v[1]; }
+  S.wk = 1; S.range.wb = []; resetSplits();
+  // a range that was whole quarters grows or shrinks with the new pace
+  if (q && wasK >= 0 && k0 === wasK) { const [f, t] = rubSpan(wasK, qpw()); S.range.from = String(f); S.range.to = String(t); }
+  save(); renderDynamic();
+});
+const step15 = (m, d) => (((Math.round(m / 15) * 15 + d) % 1440) + 1440) % 1440;
+$('#start').addEventListener('change', (e) => { const m = fromHHMM(e.target.value); if (m !== null) { S.start = m; save(); renderDay(); } });
+$('#startMinus').addEventListener('click', () => { S.start = step15(S.start ?? 630, -15); save(); renderTimers(); renderDay(); });
+$('#startPlus').addEventListener('click', () => { S.start = step15(S.start ?? 630, 15); save(); renderTimers(); renderDay(); });
+$('#len').addEventListener('change', (e) => {
+  if (e.target.value === 'c') S.lenCustom = true; else { S.lenCustom = false; S.len = +e.target.value; }
+  save(); renderTimers(); renderDay(); renderGlance();
+});
+const lenStep = (d) => { S.lenCustom = true; S.len = Math.min(600, Math.max(15, sessLen() + d)); save(); renderTimers(); renderDay(); renderGlance(); };
+$('#lenMinus').addEventListener('click', () => lenStep(-15));
+$('#lenPlus').addEventListener('click', () => lenStep(15));
+$('#tAt').addEventListener('change', (e) => { const m = fromHHMM(e.target.value); if (m !== null) { S.tAt = m; save(); renderDay(); renderStrip(); } });
+$('#tAtMinus').addEventListener('click', () => { S.tAt = step15(tasmeeAt(), -15); save(); renderTimers(); renderDay(); });
+$('#tAtPlus').addEventListener('click', () => { S.tAt = step15(tasmeeAt(), 15); save(); renderTimers(); renderDay(); });
+$('#sunSteps').addEventListener('change', (e) => {
+  const id = e.target.dataset.id;
+  if (!id) return;
+  S.sunOff = { ...(S.sunOff || {}), [id]: !e.target.checked };
+  save(); renderStrip(); renderDay(); renderReward();
+});
+// moving tasmeeʿ to another day moves the whole week, so this week's ticks move with it and the page reloads
+function rekeyWeek(a, b) {
+  if (a === b) return;
+  const mv = (o) => { if (o && o[a] !== undefined) { o[b] = o[a]; delete o[a]; } };
+  mv(S.progress); mv(S.partPick); mv(S.reward); mv(S.winW);
+  S.busy = Object.fromEntries(Object.entries(S.busy || {}).map(([k, v]) => [k.startsWith(a + ':') ? b + k.slice(a.length) : k, v]));
+  S.wins = (S.wins || []).map((k) => (k === a ? b : k));
+  if (S.weekKey === a) S.weekKey = b;
+}
+$('#tday').addEventListener('change', (e) => {
+  const td = +e.target.value;
+  rekeyWeek(WEEK, isoDate(weekStartFor(td)));
+  S.tday = td; save();
+  location.reload();
+});
 $('#nbOk').addEventListener('click', () => {
   const v = $('#nbPick').value;
-  const r = v === 'c' ? bannerCont : v !== '' ? rubRange(+v) : null;
+  const r = v === 'c' ? bannerCont : v !== '' ? rubSpan(+v, qpw()) : null;
   const q = quarter();
   if (!r) { $('#nbPick').focus(); return; }
   const [f, t] = r;
   if (q) S.recent = { from: String(q[0]), to: String(q[1]) };
-  S.range = { from: String(f), to: String(t), s1: '', s2: '', h1: '' };
-  S.size = 'normal'; S.hw = 1;
+  S.range = { from: String(f), to: String(t), s1: '', s2: '', wb: [] };
+  S.wk = 1;
   S.weekKey = WEEK;
   save(); renderStatic(); renderDynamic();
 });
@@ -2157,13 +2341,8 @@ $('#rewardBig').addEventListener('click', (e) => { const b = e.target.closest('.
 $('#rewardCustom').addEventListener('input', (e) => { S.reward = { [WEEK]: e.target.value }; save(); });
 $('#rewardCustom').addEventListener('change', () => renderReward());
 $('#quoteNext').addEventListener('click', () => { quoteShift += 1; renderQuote(); });
-const resetSplits = () => { S.range.s1 = ''; S.range.s2 = ''; $('#s1').value = ''; $('#s2').value = ''; };
-$('#sizeNormal').addEventListener('click', () => { S.size = 'normal'; S.hw = 1; resetSplits(); save(); renderDynamic(); });
-$('#sizeHeavy').addEventListener('click', () => { S.size = 'heavy'; S.hw = 1; resetSplits(); save(); renderDynamic(); });
-$('#hw1').addEventListener('click', () => { S.hw = 1; resetSplits(); save(); renderDynamic(); });
-$('#hw2').addEventListener('click', () => { S.hw = 2; resetSplits(); save(); renderDynamic(); });
-$('#h1').addEventListener('change', (e) => { S.range.h1 = e.target.value; resetSplits(); save(); renderDynamic(); });
-$('#nbHalf2').addEventListener('click', () => { S.hw = 2; resetSplits(); S.weekKey = WEEK; save(); renderStatic(); renderDynamic(); });
+const resetSplits = () => { S.range.s1 = ''; S.range.s2 = ''; };
+$('#nbHalf2').addEventListener('click', () => { S.wk = wk() + 1; resetSplits(); S.weekKey = WEEK; save(); renderStatic(); renderDynamic(); });
 $('#nbRepeat').addEventListener('click', () => { S.weekKey = WEEK; save(); renderDynamic(); });
 $('#nbLater').addEventListener('click', () => { bannerDismissed = true; renderBanner(); });
 
