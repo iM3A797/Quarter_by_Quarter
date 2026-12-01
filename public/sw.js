@@ -1,5 +1,5 @@
 // Network-first for the page, cache fallback so the plan opens offline.
-const C='qbq-v15';
+const C='qbq-v16';
 const CORE=['/','/manifest.webmanifest','/icons/icon-192.png','/css/app.css','/js/strings.js','/js/quran.js','/js/plan.js','/js/extras.js','/js/keep.js','/js/render.js','/js/events.js','/js/v2.js','/js/pages.js','/js/main.js','/js/sync.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(x=>new Request(x,{cache:'reload'})))));});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
