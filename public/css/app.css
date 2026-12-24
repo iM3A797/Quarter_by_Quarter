@@ -511,5 +511,6 @@ button.rc-w.on{outline:2px solid var(--accent);outline-offset:1px}
 .rm-unread{opacity:.4}
 .rm-rule{background:color-mix(in srgb,var(--gold) 20%,transparent)}
 .rm-rule.rm-ok{text-decoration:underline var(--gold) 2px;text-underline-offset:.35em}
-.rc-ai{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--gold-soft);font-size:14px}
+.rc-ai{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--gold-soft);font-size:15px}
+.rc-ai p{margin:0}.rc-ai p+p{margin-top:8px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rc-sum .bad{color:#ff9a8d}}

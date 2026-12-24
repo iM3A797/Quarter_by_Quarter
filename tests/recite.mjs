@@ -75,9 +75,10 @@ await Promise.all([...['en', 'ar'].map(async (lang) => {
   const page = await open(lang);
   await page.selectOption('#rcWhat', 'range'); await page.fill('[data-ra="1"]', '96'); await page.press('[data-ra="1"]', 'Tab');
   await record(page); await page.waitForTimeout(2600); await page.click('[data-rc="finish"]'); await page.waitForSelector('#rcPlay');
-  check(await page.locator('[data-rc="judge"]').count() === 0, `${lang}: no check is offered while there is no checker`);
+  check(await page.locator('[data-rc="judge"]').count() === 1, `${lang}: checking is offered`);
   await page.evaluate(standIn); await page.click('[data-rc="back"]'); await page.click('.rc-take'); await page.waitForSelector('[data-rc="judge"]');
-  check((await page.innerText('.rc-ai')).length > 100, `${lang}: says that it is a machine that can be wrong`);
+  const ai = await page.innerText('.rc-ai');
+  check(/ذكاء اصطناعي قد يخطئ/.test(ai) && /بالمشافهة/.test(ai) && (lang === 'ar' || /artificial intelligence, which can make mistakes/.test(ai)), `${lang}: says that it is a machine that can be wrong, always in Arabic too`);
   await page.click('[data-rc="judge"]'); await page.waitForSelector('[data-rc="fetch"]');
   check(/120|١٢٠/.test(await page.innerText('#rcBody')) && await page.locator('.rc-info .rc-ai').count() === 1, `${lang}: asks before a large download, with the notice`);
   await page.click('[data-rc="fetch"]'); await page.waitForSelector('#rcRes');

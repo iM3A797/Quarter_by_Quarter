@@ -5,7 +5,7 @@
 
 const RC_TXT = {
   en: {
-    title: 'Recite from memory', lede: 'Record what you memorized, then listen to yourself beside the ayat.',
+    title: 'Recite from memory', lede: 'Record what you memorized, then listen to yourself beside the ayat.', ledeJ: 'Record what you memorized, then have it checked, now or later: the words, and some of the tajwīd rules.',
     what: 'What will you recite?', other: 'Another quarter…', range: 'Choose the ayat…', from: 'From', to: 'To',
     show: 'Show the ayat while I recite', start: 'Start recording', opens: 'It starts with', priv: 'Recordings stay on this device. Nothing is sent anywhere.',
     opening: 'Starting the microphone…', allow: 'If your browser asks, allow the microphone.', cancel: 'Cancel',
@@ -18,9 +18,10 @@ const RC_TXT = {
     list: 'My recordings', none: 'No recordings yet.', open: 'Open', del: 'Delete', delSure: 'Tap again to delete', back: 'All recordings', send: 'Send to my teacher', size: (n) => `${n} MB on this device`,
     sendTxt: (r) => `My recitation: ${r}`, sheikh: (n) => `Listen to ${n}`, loading: 'Loading the ayat…', noText: 'Couldn’t load the ayat. Check the connection and try again.',
     judge: 'Check my recitation', again: 'Check again', judging: (p) => `Checking your recitation… ${p}%`, getting: (p) => `Downloading the checker… ${p}%`, judgeFail: 'Checking didn’t finish. Try again; the recording is safe.',
-    fetchQ: (mb) => `Checking needs a one-time download of ${mb} MB. Everything after that happens on this device, even without internet.`, fetchYes: 'Download and check', later: 'Later',
+    fetchQ: (mb) => `Checking needs a one-time download of ${mb} MB. Wi-Fi is best. Everything after that happens on this device, even without internet.`, fetchYes: 'Download and check', later: 'Later',
+    small: 'There isn’t enough free space on this device for the checker. Free some space, or delete old recordings, and try again.', by: 'It listens with the Quran Muaalem model', lic: 'license',
     nofit: 'What we heard doesn’t match these ayat. Check that you chose the right passage, and that the recording is clear.',
-    res: 'What we heard', resRead: (a, b) => `${a} of ${b} words read`, resNone: 'No words to review. May Allah keep it firm in your heart.', resWords: (n) => `Words to review: ${n}`, resRules: (n) => `Tajwīd places to review: ${n}`, resLeft: (n) => `Not reached: ${n} words`,
+    res: 'What we heard', resRead: (a, b) => `${a} of ${b} words read`, resNone: 'No words to review. May Allah keep it firm in your heart.', resWords: (n) => `Words to review: ${n}`, resRules: (n) => `Tajwīd places to review: ${n}`, resLeft: (n, raw) => `Not reached: ${n} ${raw === 1 ? 'word' : 'words'}`,
     st: { missing: 'We didn’t hear this word.', wrong: 'We heard something else here.', skipped: 'This ayah wasn’t read.', unclear: 'We couldn’t hear this word clearly.', unread: 'The recording stops before this word.' },
     note: { madd: (n, raw) => `The madd sounded short: about ${n} ${raw === 1 ? 'count' : 'counts'}.`, hold: 'The nasal sound was short or missing.', ikhfa: 'The nūn was said clearly instead of hidden.', echo: 'We didn’t hear the echo.' },
     mine: 'Hear yourself here', notWrong: 'This was right', tapMark: 'Tap a marked word to see what we heard.',
@@ -30,7 +31,7 @@ const RC_TXT = {
     withText: 'read with the text shown', rules: 'Show tajwīd rules', tapWord: 'Tap a coloured word to see its rule.', key: { madd: 'Madd', nasal: 'Ghunnah and ikhfāʾ', qalq: 'Qalqalah', merge: 'Idghām without ghunnah' }, today: 'Record today’s portion',
   },
   ar: {
-    title: 'سمّع من حفظك', lede: 'سجّل ما حفظته، ثم استمع لنفسك والآيات أمامك.',
+    title: 'سمّع من حفظك', lede: 'سجّل ما حفظته، ثم استمع لنفسك والآيات أمامك.', ledeJ: 'سجّل ما حفظته، ثم قيّم تلاوتك: الكلمات وأحكام من التجويد، الآن أو لاحقًا.',
     what: 'ماذا ستسمّع؟', other: 'ربع آخر…', range: 'اختيار الآيات…', from: 'من', to: 'إلى',
     show: 'أظهر الآيات أثناء التلاوة', start: 'ابدأ التسجيل', opens: 'تبدأ بـ', priv: 'التسجيلات تبقى على هذا الجهاز، ولا يُرسل شيء إلى أي مكان.',
     opening: 'جارٍ تشغيل الميكروفون…', allow: 'إن سألك المتصفح، فاسمح باستخدام الميكروفون.', cancel: 'إلغاء',
@@ -43,9 +44,10 @@ const RC_TXT = {
     list: 'تسجيلاتي', none: 'لا توجد تسجيلات بعد.', open: 'فتح', del: 'حذف', delSure: 'اضغط مرة أخرى للحذف', back: 'كل التسجيلات', send: 'إرسال لمحفّظي', size: (n) => `${n} ميجابايت على هذا الجهاز`,
     sendTxt: (r) => `تسميعي: ${r}`, sheikh: (n) => `استمع إلى ${n}`, loading: 'جارٍ تحميل الآيات…', noText: 'تعذّر تحميل الآيات. تأكد من الاتصال وحاول مرة أخرى.',
     judge: 'قيّم تلاوتي', again: 'أعد التقييم', judging: (p) => `جارٍ تقييم تلاوتك… ${p}٪`, getting: (p) => `جارٍ تنزيل المقيّم… ${p}٪`, judgeFail: 'لم يكتمل التقييم. حاول مرة أخرى؛ والتسجيل محفوظ.',
-    fetchQ: (mb) => `يحتاج التقييم إلى تنزيل ${mb} ميجابايت مرة واحدة. بعدها يتم كل شيء على هذا الجهاز، حتى بدون إنترنت.`, fetchYes: 'نزّل وقيّم', later: 'لاحقًا',
+    fetchQ: (mb) => `يحتاج التقييم إلى تنزيل ${mb} ميجابايت مرة واحدة، والأفضل عبر Wi-Fi. بعدها يتم كل شيء على هذا الجهاز، حتى بدون إنترنت.`, fetchYes: 'نزّل وقيّم', later: 'لاحقًا',
+    small: 'لا توجد مساحة كافية على هذا الجهاز لتنزيل المقيّم. وفّر مساحة أو احذف تسجيلات قديمة، ثم حاول مرة أخرى.', by: 'يستمع بنموذج «المعلم القرآني»', lic: 'الرخصة',
     nofit: 'ما سمعناه لا يشبه هذه الآيات. تأكد أنك اخترت الموضع الصحيح، وأن التسجيل واضح.',
-    res: 'ما سمعناه', resRead: (a, b) => `قرأت ${a} من ${b} كلمة`, resNone: 'لا توجد كلمات تحتاج مراجعة. ثبّته الله في قلبك.', resWords: (n) => `كلمات تحتاج مراجعة: ${n}`, resRules: (n) => `مواضع تجويد تحتاج مراجعة: ${n}`, resLeft: (n) => `لم تصل إليها: ${n} كلمة`,
+    res: 'ما سمعناه', resRead: (a, b) => `قرأت ${a} من ${b} كلمة`, resNone: 'لا توجد كلمات تحتاج مراجعة. ثبّته الله في قلبك.', resWords: (n) => `كلمات تحتاج مراجعة: ${n}`, resRules: (n) => `مواضع تجويد تحتاج مراجعة: ${n}`, resLeft: (n, raw) => `لم تصل إليها: ${raw === 1 ? 'كلمة واحدة' : raw === 2 ? 'كلمتان' : raw <= 10 ? `${n} كلمات` : `${n} كلمة`}`,
     st: { missing: 'لم نسمع هذه الكلمة.', wrong: 'سمعنا هنا شيئًا آخر.', skipped: 'لم تُقرأ هذه الآية.', unclear: 'لم نسمع هذه الكلمة بوضوح.', unread: 'انتهى التسجيل قبل هذه الكلمة.' },
     note: { madd: (n, raw) => `سمعنا المد قصيرًا: ${raw < 2 ? 'نحو حركة واحدة' : raw === 2 ? 'نحو حركتين' : `نحو ${n} حركات`}.`, hold: 'كانت الغنة قصيرة أو غير موجودة.', ikhfa: 'نُطقت النون واضحة بدل إخفائها.', echo: 'لم نسمع نبرة القلقلة.' },
     mine: 'اسمع تلاوتك هنا', notWrong: 'هذه صحيحة', tapMark: 'اضغط على كلمة معلَّمة لترى ما سمعناه.',
@@ -238,6 +240,10 @@ async function rcJudge(t, agreed) {
   if (RC.busy || !window.QBQ.hear) return;
   const st = window.QBQ.hearReady ? await window.QBQ.hearReady() : { ready: true, mb: 0 };
   if (!st.ready && !agreed) { RC.ask = st.mb; rcRender(); return; }
+  if (!st.ready) {
+    let free = Infinity; try { const e = await navigator.storage.estimate(); if (e.quota) free = e.quota - (e.usage || 0); } catch (e) { /* unknown: try */ }
+    if (free < st.mb * 1.2e6) { RC.ask = false; RC.msg = 'small'; rcRender(); return; }
+  }
   RC.ask = false; RC.msg = ''; RC.word = null; RC.busy = { id: t.id, p: 0, what: 'judging' };
   rcRender();
   try {
@@ -250,6 +256,7 @@ async function rcJudge(t, agreed) {
     await rcPut(t);
   } catch (e) { RC.msg = 'judgeFail'; }
   RC.busy = null;
+  if (window.QBQ.hearDone) window.QBQ.hearDone();
   rcRender();
 }
 // what is marked on one word: its state, and the rules missed in it
@@ -272,7 +279,7 @@ function rcResult(t, f) {
   const c = rcCount(t), read = res.total - c.words - c.left - c.unclear;
   const line = (s, cls) => `<li${cls ? ` class="${cls}"` : ''}>${esc(s)}</li>`;
   return `<div class="rc-info" id="rcRes"><h3>${esc(f.res)}</h3><ul class="rc-sum">${line(f.resRead(num(Math.max(0, read)), num(res.total)))}
-    ${c.words ? line(f.resWords(num(c.words)), 'bad') : c.left ? '' : line(f.resNone, 'good')}${c.rules ? line(f.resRules(num(c.rules)), 'rule') : ''}${c.left ? line(f.resLeft(num(c.left))) : ''}</ul>
+    ${c.words ? line(f.resWords(num(c.words)), 'bad') : c.left ? '' : line(f.resNone, 'good')}${c.rules ? line(f.resRules(num(c.rules)), 'rule') : ''}${c.left ? line(f.resLeft(num(c.left), c.left)) : ''}</ul>
     ${c.words || c.rules || c.unclear ? `<p class="hint">${esc(f.tapMark)}</p>` : ''}</div>`;
 }
 function rcWordInfo(t, f) {
@@ -323,13 +330,15 @@ function rcTick() {
 function rcRender() {
   const f = RX(), box = $('#rcBody'), R = RC.rec;
   $('#rcTitle').textContent = f.title;
-  $('#rcLede').textContent = f.lede;
+  $('#rcLede').textContent = window.QBQ.hear ? f.ledeJ : f.lede;
   window.QBQ.recording = !!R || !!RC.busy;          // no automatic reload while recording or checking
   if (R) box.innerHTML = rcRecView(R, f);
   else if (RC.open && (RC.takes || []).some((t) => t.id === RC.open)) box.innerHTML = rcTakeView(RC.takes.find((t) => t.id === RC.open), f);
   else box.innerHTML = rcHomeView(f);
   if (R) rcTick();
 }
+// the notice that this is a machine: in the app's language, and always in Arabic (the model's license asks for both)
+const rcNotice = (f) => `<div class="rc-ai">${S.lang === 'ar' ? '' : `<p>${esc(f.ai)}</p>`}<p lang="ar" dir="rtl">${esc(RC_TXT.ar.ai)}</p></div>`;
 const rcNote = (f) => `<p class="hint rc-msg" id="rcMsg" role="status">${RC.msg ? esc(f[RC.msg]) : ''}</p>`;
 function rcNeedText(then) { if (QTEXT) return true; loadQuran().then(rcRender, () => { const e = $('#rcAyat'); if (e) e.textContent = RX().noText; }); return false; }
 function rcHomeView(f) {
@@ -352,7 +361,7 @@ function rcHomeView(f) {
     <h3 class="rc-h">${esc(f.list)}</h3>
     ${takes.length ? `<ul class="rc-list">${takes.map((t) => `<li><button type="button" class="rc-take" data-rc="open" data-id="${t.id}"><strong>${esc(rng([t.from, t.to]))}</strong>
       <span>${esc(new Date(t.at).toLocaleDateString(S.lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }))}${SEP()}${rcTime(t.secs)}${t.text ? `${SEP()}${esc(f.withText)}` : ''}${t.result ? `${SEP()}${esc(t.result.fits && rcCount(t).words + rcCount(t).rules ? f.toReview(num(rcCount(t).words + rcCount(t).rules)) : f.checked)}` : ''}</span></button></li>`).join('')}</ul>
-      <p class="hint">${esc(f.size(num(Math.max(1, Math.round(mb)))))}</p>` : `<p class="hint">${esc(RC.takes ? f.none : '')}</p>`}`;
+      <p class="hint">${esc(f.size(num(Math.max(1, Math.round(mb)))))}</p>` : `<p class="hint">${esc(RC.takes ? f.none : '')}</p>`}${window.QBQ.hear ? rcNotice(f) : ''}`;
 }
 function rcRecView(R, f) {
   if (R.state === 'wait') return `<p class="rc-now" role="status"><span class="rc-dot live" aria-hidden="true"></span><strong>${esc(f.opening)}</strong></p><p class="hint">${esc(f.allow)}</p>
@@ -370,7 +379,7 @@ function rcRecView(R, f) {
 function rcTakeView(t, f) {
   const r = [t.from, t.to], ready = QTEXT ? true : rcNeedText(), can = !!window.QBQ.hear, marks = t.result && t.result.fits ? rcMarks(t) : null, busy = RC.busy && RC.busy.id === t.id;
   const judge = !can ? '' : busy ? `<p class="hint" id="rcBusy" role="status">${esc(f[RC.busy.what](num(RC.busy.p)))}</p>`
-    : RC.ask ? `<div class="rc-info"><p>${esc(f.fetchQ(num(RC.ask)))}</p><p class="rc-ai">${esc(f.ai)}</p><div class="keep-actions"><button type="button" class="toggle save" data-rc="fetch">${esc(f.fetchYes)}</button><button type="button" class="toggle" data-rc="later">${esc(f.later)}</button></div></div>`
+    : RC.ask ? `<div class="rc-info"><p>${esc(f.fetchQ(num(RC.ask)))}</p>${rcNotice(f)}<div class="keep-actions"><button type="button" class="toggle save" data-rc="fetch">${esc(f.fetchYes)}</button><button type="button" class="toggle" data-rc="later">${esc(f.later)}</button></div></div>`
     : `<button type="button" class="toggle save rc-judge" data-rc="judge">${esc(t.result ? f.again : f.judge)}</button>`;
   if (S.rcRules && !RC.tj) loadTajweed().then(rcRender, () => {});
   let info = '';
@@ -385,7 +394,7 @@ function rcTakeView(t, f) {
       <button type="button" class="toggle" data-rc="del">${esc(RC.arm === 'del' ? f.delSure : f.del)}</button></div>
     <label class="pl-teach"><input type="checkbox" id="rcRules"${S.rcRules ? ' checked' : ''}> ${esc(f.rules)}</label>
     ${key}${info}<div class="rc-ayat" id="rcAyat" lang="ar" dir="rtl">${ready ? rcText(r, S.rcRules, marks) : esc(f.loading)}</div>
-    ${can ? `<label class="pl-teach"><input type="checkbox" id="rcQasr"${S.rcQasr ? ' checked' : ''}> ${esc(f.qasr)}</label><p class="hint">${esc(f.scope)}</p><p class="rc-ai">${esc(f.ai)}</p>` : ''}
+    ${can ? `<label class="pl-teach"><input type="checkbox" id="rcQasr"${S.rcQasr ? ' checked' : ''}> ${esc(f.qasr)}</label><p class="hint">${esc(f.scope)}</p>${rcNotice(f)}<p class="hint"><a href="https://github.com/obadx/quran-muaalem" target="_blank" rel="noopener">${esc(f.by)}</a>${SEP()}<a href="/licenses/quran-muaalem.txt" target="_blank" rel="noopener">${esc(f.lic)}</a></p>` : ''}
     <audio id="rcSheikh" preload="none"></audio>`;
 }
 function renderRecite() { if (!RC.rec) rcRender(); }

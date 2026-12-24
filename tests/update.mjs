@@ -18,7 +18,7 @@ async function site() {
     const path = new URL(q.url, 'http://x').pathname, p = join(root, path === '/' ? 'index.html' : path);
     if (!existsSync(p) || statSync(p).isDirectory()) { r.writeHead(404); r.end(); return; }
     let body = readFileSync(p);
-    if (next && path === '/sw.js') body = String(body).replace(/qbq-v\d+/, 'qbq-next');
+    if (next && path === '/sw.js') body = String(body).replace(/qbq-v\d+/, 'qbq-vnext');
     if (next && path === '/') body = String(body).replace('<html', '<html data-next="1"');
     r.writeHead(200, { 'content-type': type(p), 'cache-control': 'no-cache' }); r.end(body);
   }).listen(0);
@@ -40,10 +40,13 @@ async function visit(s) {
 await Promise.all([
   (async () => {
     const s = await site(), page = await visit(s);
+    await page.evaluate(async () => { const c = await caches.open('qbq-audio'); await c.put('/saved.mp3', new Response('x')); });
     s.publish();
     check(!(await updated(page, 1500)), 'idle: nothing happens until the user comes back');
     await see(page, 'hidden'); await see(page, 'visible');
     check(await updated(page, 10000), 'idle: coming back to the open app brings the new version');
+    await page.waitForTimeout(500);
+    check(await page.evaluate(async () => { const k = await caches.keys(); return !!(await caches.match('/saved.mp3')) && !k.some((x) => /^qbq-v\d/.test(x)); }), 'an update clears the old version but keeps downloaded recitations');
     s.close();
   })(),
   ...[
@@ -54,7 +57,7 @@ await Promise.all([
     const s = await site(), page = await visit(s);
     await page.evaluate(start); s.publish();
     await see(page, 'hidden'); await see(page, 'visible');
-    await page.waitForFunction(async () => (await caches.keys()).join() === 'qbq-next', null, { timeout: 10000 }).catch(() => {});
+    await page.waitForFunction(async () => (await caches.keys()).includes('qbq-vnext'), null, { timeout: 10000 }).catch(() => {});
     check(!(await updated(page, 1500)), `${what} is not interrupted`);
     await page.evaluate(stop); await see(page, 'hidden');
     check(await updated(page, 10000), `${what}: the new version comes afterwards`);

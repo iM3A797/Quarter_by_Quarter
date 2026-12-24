@@ -12,7 +12,7 @@ A weekly plan for memorizing one quarter (rubʿ) of the Qur'an at a time, with d
   `keep.js` (name, week card, backup, history) → `render.js` (drawing the page) → `events.js` (buttons and fields) →
   `v2.js` (setup, map, streak, calendar, quizzes) → `share.js` (sharing, install steps) →
   `tajweed.js` (rule names) → `judge.js` (comparing what was heard with the ayat) →
-  `recite.js` (recording a recitation and showing the result; `rec-core.js` and `rec-worklet.js` turn the microphone into 16 kHz sound) → `pages.js` (the five pages) → `main.js` (start-up) → `update.js` (new versions). `sync.js` is an ES module: Google sign-in,
+  `hear.js` and `hear-worker.js` (the listening model, on the user's device) → `recite.js` (recording a recitation and showing the result; `rec-core.js` and `rec-worklet.js` turn the microphone into 16 kHz sound) → `pages.js` (the five pages) → `main.js` (start-up) → `update.js` (new versions). `sync.js` is an ES module: Google sign-in,
   cloud sync, halaqa and Qur'an buddy.
 - **`public/data/quran.json`** — the Qur'an text for the quizzes (see `public/data/README.md`).
 - **Cloud sync (optional)** — "Save my progress with Google" signs in with Firebase Auth and mirrors progress to Firestore at `users/{uid}`. Config is read from `/__/firebase/init.json`, which only Firebase Hosting serves, so on any other host the app silently stays local-only.
@@ -65,3 +65,13 @@ npx firebase-tools deploy --project quarter-by-quarter
 ```bash
 npx firebase-tools emulators:start --only hosting
 ```
+
+## Checking a recitation
+
+A recording is checked on the user's own device; it is never uploaded. The first check downloads, once, about 133 MB: the
+[Quran Muaalem](https://github.com/obadx/quran-muaalem) listening model from Hugging Face and Google's LiteRT.js runtime from
+jsDelivr. Both are pinned to exact files whose SHA-256 is checked before use (`public/js/hear-worker.js`).
+
+The model is under the Quran Muaalem License 1.0 (`public/licenses/quran-muaalem.txt`). It allows this use as long as the app
+always shows the AI notice (in every language of the app, and in Arabic), carries no advertisements, and gives people who
+can't pay a free way to use the feature. Keep those three if you change this feature.
