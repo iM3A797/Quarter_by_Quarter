@@ -9,7 +9,7 @@ const F_TXT = {
     stage: 'Test version · its data is kept apart from the main site',
     obTitle: ['Welcome', 'Where do you start?', 'What do you review?', 'Your times'],
     obLang: 'Language', obName: 'Your name (optional)', obNamePh: 'Your name',
-    obStartQ: 'The quarter you will memorize this week', obDir: 'Direction',
+    obStartQ: 'The quarter you will memorize this week', obStartA: 'The ayah you will start with', obDir: 'Direction',
     obDirF: 'From the start of the muṣḥaf', obDirB: 'From the end (Juz ʿAmma first)',
     obPace: 'Pace', obRevN: 'How many quarters you already know and want to keep strong',
     obRevNote: (k) => (k ? `We’ll fill them with the ${k} quarters before your starting point. You can change any of them later.` : 'You’re starting at the very beginning, so name your review quarters later in “Your quarters”.'),
@@ -19,7 +19,7 @@ const F_TXT = {
     mapTitle: 'My memorization map', mapOpen: 'Show all 240 quarters', mapHide: 'Hide the map',
     mapSum: (q, h, p) => `${q} quarters memorized · ${h} of 60 aḥzāb · ${p}%`,
     mapHint: 'Each square is one quarter; each row is one juzʾ. Tap a square to mark it memorized or not. Finished weeks are added on their own.',
-    mapLegend: ['Memorized', 'This week', 'Review'],
+    mapLegend: ['Memorized', 'This week', 'Review', 'Partly memorized'], mapSome: (n, raw) => `+${n} ${raw === 1 ? 'verse' : 'verses'} of unfinished quarters`,
     streak: (n) => `${n} days in a row`,
     ics: 'Add my times to the calendar', icsSaved: 'Calendar file saved. Open it to add the reminders.',
     icsSession: 'Qur’an memorizing session', icsTasmee: 'Tasmeeʿ', icsDesc: 'Quarter by Quarter',
@@ -46,9 +46,9 @@ const F_TXT = {
     hqInvite: 'Invite link', hqCopy: 'Copy link', hqCopied: 'Copied', hqShare: 'Share', hqShareText: (n) => `Join my halaqa “${n}” on Quarter by Quarter`,
     hqMembers: (n) => `${n} students`, hqNone: 'No students yet. Send them the invite link.', hqStudent: 'Student',
     hqTicked: (a, b) => `${a}/${b} this week`, hqTasmee: 'tasmeeʿ ✓', hqSeen: (d) => `last active ${d}`, hqWeek: (w, n) => `week ${w} of ${n}`,
-    bdTitle: 'Who is your Qur’an buddy?', bdLede: 'Memorize alongside a friend: you each see the other’s week, and can send a word of encouragement.',
+    bdTitle: 'Who are your Qur’an buddies?', bdLede: 'Memorize alongside friends: you and each buddy see one another’s week, and can send a word of encouragement. Your buddies don’t see each other.',
     bdSignIn: 'Sign in with Google (at the top) to invite a buddy.', bdSignInJoin: 'A friend invited you to be Qur’an buddies. Sign in with Google (at the top) to accept.',
-    bdInvite: 'Invite a buddy', bdWaiting: 'Send this link to your friend. Once they accept, you’ll see each other’s week here.', bdCancel: 'Cancel the invitation',
+    bdInvite: 'Invite a buddy', bdInviteMore: 'Invite another buddy', bdFull: (n) => `You have ${n} buddies and open invitations, the most possible. End one to invite someone else.`, bdInviteLink: 'Invitation link', bdOne: 'Each link is for one friend: make a new one for the next.', bdWaiting: 'Send this link to your friend. Once they accept, you’ll see each other’s week here.', bdCancel: 'Cancel the invitation',
     bdInviteQ: (n) => `${n} invited you to be Qur’an buddies: you’ll see each other’s weekly progress. Accept?`, bdAccept: 'Accept', bdNotNow: 'Not now',
     bdNotFound: 'This buddy link isn’t valid any more, or someone already accepted it.', bdYou: 'Your buddy', bdNoData: 'Your buddy hasn’t opened the app since you paired up.',
     bdCheer: (n) => `Encourage ${n}`, bdCheered: 'Encouragement sent', bdGotCheer: (n) => `${n} sent you encouragement. Keep going!`, bdEnd: 'End the buddy pairing',
@@ -59,7 +59,7 @@ const F_TXT = {
     stage: 'نسخة تجريبية — بياناتها منفصلة عن الموقع الأساسي',
     obTitle: ['أهلًا بك', 'من أين تبدأ؟', 'ماذا تراجع؟', 'مواعيدك'],
     obLang: 'اللغة', obName: 'الاسم (اختياري)', obNamePh: 'الاسم',
-    obStartQ: 'الربع الذي ستحفظه هذا الأسبوع', obDir: 'اتجاه الحفظ',
+    obStartQ: 'الربع الذي ستحفظه هذا الأسبوع', obStartA: 'الآية التي ستبدأ بها', obDir: 'اتجاه الحفظ',
     obDirF: 'من أول المصحف', obDirB: 'من آخر المصحف (جزء عمّ أولًا)',
     obPace: 'الوتيرة', obRevN: 'كم ربعًا تحفظه بالفعل وتريد تثبيته',
     obRevNote: (k) => (k ? `سنختار لها الأرباع الـ${k} السابقة لبدايتك، ويمكن تغيير أي منها لاحقًا.` : 'أنت تبدأ من البداية، فاختر أرباع المراجعة لاحقًا من «الأرباع».'),
@@ -69,7 +69,7 @@ const F_TXT = {
     mapTitle: 'خريطة حفظي', mapOpen: 'عرض الأرباع الـ٢٤٠', mapHide: 'إخفاء الخريطة',
     mapSum: (q, h, p) => `${q} ربعًا محفوظًا — ${h} من ٦٠ حزبًا — ${p}٪`,
     mapHint: 'كل مربع ربع، وكل سطر جزء. اضغط على مربع لتعليمه محفوظًا أو لا. الأسابيع المكتملة تُضاف وحدها.',
-    mapLegend: ['محفوظ', 'هذا الأسبوع', 'مراجعة'],
+    mapLegend: ['محفوظ', 'هذا الأسبوع', 'مراجعة', 'محفوظ جزء منه'], mapSome: (n, raw) => `+${L().amtN(raw, 'v')} من أرباع لم تكتمل`,
     streak: (n) => `${n} أيام متتالية`,
     ics: 'إضافة المواعيد إلى التقويم', icsSaved: 'تم حفظ ملف التقويم؛ افتحه لإضافة التذكيرات.',
     icsSession: 'جلسة حفظ القرآن', icsTasmee: 'التسميع', icsDesc: 'ربعًا ربعًا',
@@ -96,9 +96,9 @@ const F_TXT = {
     hqInvite: 'رابط الدعوة', hqCopy: 'نسخ الرابط', hqCopied: 'تم النسخ', hqShare: 'مشاركة', hqShareText: (n) => `انضم إلى حلقتي «${n}» على ربعًا ربعًا`,
     hqMembers: (n) => `${n} طالب`, hqNone: 'لا طلاب بعد. أرسل لهم رابط الدعوة.', hqStudent: 'طالب',
     hqTicked: (a, b) => `${a}/${b} هذا الأسبوع`, hqTasmee: 'التسميع ✓', hqSeen: (d) => `آخر نشاط ${d}`, hqWeek: (w, n) => `الأسبوع ${w} من ${n}`,
-    bdTitle: 'من هو صاحبك في القرآن؟', bdLede: 'احفظ مع صاحب: كل واحد منكما يرى أسبوع الآخر، ويمكنكما تشجيع بعضكما.',
+    bdTitle: 'من هم أصحابك في القرآن؟', bdLede: 'احفظ مع أصحابك: ترى أسبوع كل صاحب ويرى أسبوعك، ويمكنكما تشجيع بعضكما. ولا يرى أصحابك تقدّم بعضهم.',
     bdSignIn: 'سجّل الدخول بحساب Google (بالأعلى) لدعوة صاحب.', bdSignInJoin: 'صاحبك دعاك لتكونا صاحبين في القرآن. سجّل الدخول بحساب Google (بالأعلى) للقبول.',
-    bdInvite: 'ادعُ صاحبك', bdWaiting: 'أرسل هذا الرابط لصاحبك. عندما يقبل، سيرى كل منكما أسبوع الآخر هنا.', bdCancel: 'إلغاء الدعوة',
+    bdInvite: 'ادعُ صاحبك', bdInviteMore: 'ادعُ صاحبًا آخر', bdFull: (n) => `لديك ${n} من الأصحاب والدعوات المفتوحة، وهو الحد الأقصى. أنهِ واحدة لتدعو غيرها.`, bdInviteLink: 'رابط الدعوة', bdOne: 'كل رابط لصاحب واحد؛ أنشئ رابطًا جديدًا للتالي.', bdWaiting: 'أرسل هذا الرابط لصاحبك. عندما يقبل، سيرى كل منكما أسبوع الآخر هنا.', bdCancel: 'إلغاء الدعوة',
     bdInviteQ: (n) => `${n} يدعوك لتكونا صاحبين في القرآن: سيرى كل منكما تقدّم الآخر الأسبوعي. قبول؟`, bdAccept: 'قبول', bdNotNow: 'ليس الآن',
     bdNotFound: 'رابط الصاحب هذا لم يعد صالحًا، أو قبله شخص آخر.', bdYou: 'صاحبك', bdNoData: 'صاحبك لم يفتح التطبيق منذ ارتباطكما.',
     bdCheer: (n) => `شجّع ${n}`, bdCheered: 'تم إرسال التشجيع', bdGotCheer: (n) => `${n} أرسل لك تشجيعًا. استمر!`, bdEnd: 'إنهاء الصحبة',
@@ -119,22 +119,39 @@ function memSeed() {
 }
 const memHas = (k) => (S.mem || []).includes(k);
 function memAdd(ks) { if (!ks.length) return; const set = new Set(S.mem || []); ks.forEach((k) => set.add(k)); S.mem = [...set].sort((a, b) => a - b); }
+// what has been memorized as ranges of ayat, so slow and custom weeks add up to whole quarters
+function memAddRange(r) {
+  if (!r) return;
+  const out = [];
+  for (const x of [...(S.memR || []), [r[0], r[1]]].sort((a, b) => a[0] - b[0])) {
+    const last = out[out.length - 1];
+    if (last && x[0] <= last[1] + 1) last[1] = Math.max(last[1], x[1]); else out.push([x[0], x[1]]);
+  }
+  S.memR = out;
+  const ks = [];
+  for (let k = rubOf(r[0]); k < 240 && RUB_START[k] <= r[1]; k++) if (memVerses(k) === RUB_START[k + 1] - RUB_START[k]) ks.push(k);
+  memAdd(ks);
+}
+const memVerses = (k) => { const x = rubRange(k); return (S.memR || []).reduce((s, [f, t]) => s + Math.max(0, Math.min(t, x[1]) - Math.max(f, x[0]) + 1), 0); };
 function renderMap() {
   const f = FX(), n = (S.mem || []).length;
   $('#mapTitle').textContent = f.mapTitle;
-  $('#mapSum').textContent = f.mapSum(num(n), qty(n / 4), num(Math.round((n / 240) * 100)));
+  const some = {};
+  for (let k = 0; k < 240; k++) if (!memHas(k)) { const v = memVerses(k); if (v && v < RUB_START[k + 1] - RUB_START[k]) some[k] = v; }
+  const extra = Object.values(some).reduce((a, b) => a + b, 0);
+  $('#mapSum').textContent = f.mapSum(num(n), qty(n / 4), num(Math.round((n / 240) * 100))) + (extra ? `${SEP()}${f.mapSome(num(extra), extra)}` : '');
   $('#mapBar').style.setProperty('--p', n / 240);
   $('#mapOpen').textContent = $('#mapDet').open ? f.mapHide : f.mapOpen;
   if (!$('#mapDet').open) return;
   $('#mapHint').textContent = f.mapHint;
-  $('#mapLegend').innerHTML = f.mapLegend.map((x, i) => `<span><i class="qc ${['m', 'cur', 'rev'][i]}"></i>${esc(x)}</span>`).join('');
+  $('#mapLegend').innerHTML = f.mapLegend.map((x, i) => `<span><i class="qc ${['m', 'cur', 'rev', 'some'][i]}"></i>${esc(x)}</span>`).join('');
   const cur = new Set(quartersIn(quarter()).concat(quarter() ? [rubOf(quarter()[0])] : [])), rev = new Set([...Array(revN()).keys()].map(revQ).filter((k) => k >= 0));
   let h = '';
   for (let j = 0; j < 30; j++) {
     h += `<div class="qrow"><span class="qj">${num(j + 1)}</span>`;
     for (let k = j * 8; k < j * 8 + 8; k++) {
-      const cls = ['qc', memHas(k) ? 'm' : '', cur.has(k) ? 'cur' : '', rev.has(k) ? 'rev' : ''].join(' ');
-      h += `<button type="button" class="${cls}" data-k="${k}" aria-pressed="${memHas(k)}" title="${esc(rubLabel(k))}" aria-label="${esc(rubLabel(k))}"></button>`;
+      const cls = ['qc', memHas(k) ? 'm' : '', cur.has(k) ? 'cur' : '', rev.has(k) ? 'rev' : '', some[k] ? 'some' : ''].join(' ');
+      h += `<button type="button" class="${cls}" data-k="${k}"${some[k] ? ` style="--f:${Math.max(12, Math.round((some[k] / (RUB_START[k + 1] - RUB_START[k])) * 100))}%"` : ''} aria-pressed="${memHas(k)}" title="${esc(rubLabel(k))}" aria-label="${esc(rubLabel(k))}"></button>`;
     }
     h += '</div>';
   }
@@ -171,12 +188,13 @@ const OB = { step: 0, d: null };
 function obOpen() {
   const q = quarter(), k = q ? rubOf(q[0]) : 0;
   OB.step = 0;
-  OB.d = { name: myName(), k, dir: S.dir === 'back' ? 'back' : 'fwd', pace: paceVal(), revN: revN(), start: Number.isInteger(S.start) ? S.start : 630, len: sessLen(), tday: TDAY, tAt: tasmeeAt() };
+  const [su, ay] = q ? sa(q[0]) : [S.dir === 'back' ? 114 : 1, 1];
+  OB.d = { su, ay, amt: amount(), name: myName(), k, dir: S.dir === 'back' ? 'back' : 'fwd', pace: paceVal(), revN: revN(), start: Number.isInteger(S.start) ? S.start : 630, len: sessLen(), tday: TDAY, tAt: tasmeeAt() };
   $('#onboard').hidden = false;
   document.body.style.overflow = 'hidden';
   obRender();
 }
-function obClose() { $('#onboard').hidden = true; document.body.style.overflow = ''; }
+function obClose() { $('#onboard').hidden = true; if (!SHR.open) document.body.style.overflow = ''; }
 // the review quarters a new plan starts with: the ones just before the start (or just after it, from the end of the muṣḥaf)
 const obRevs = (d) => { const out = []; for (let i = 1; out.length < d.revN; i++) { const k = d.dir === 'back' ? d.k + i : d.k - i; if (k < 0 || k > 239) break; out.push(k); } return out; };
 function obRender() {
@@ -185,9 +203,14 @@ function obRender() {
   let body = '';
   if (OB.step === 0) body = `<div class="ob-f"><span class="ob-l">${esc(f.obLang)}</span><div class="seg" role="group"><button type="button" class="segb" data-lang="ar" aria-pressed="${S.lang === 'ar'}">عربي</button><button type="button" class="segb" data-lang="en" aria-pressed="${S.lang === 'en'}">English</button></div></div>
     <label class="ob-f"><span class="ob-l">${esc(f.obName)}</span><input type="text" id="obName" maxlength="30" autocomplete="given-name" placeholder="${esc(f.obNamePh)}" value="${esc(d.name)}"></label>`;
-  if (OB.step === 1) body = `<label class="ob-f"><span class="ob-l">${esc(f.obStartQ)}</span><select id="obK" class="qsel">${rubOptions(d.k, false)}</select></label>
-    <div class="ob-f"><span class="ob-l">${esc(f.obDir)}</span><div class="seg" role="group"><button type="button" class="segb" data-dir="fwd" aria-pressed="${d.dir === 'fwd'}">${esc(f.obDirF)}</button><button type="button" class="segb" data-dir="back" aria-pressed="${d.dir === 'back'}">${esc(f.obDirB)}</button></div></div>
-    <label class="ob-f"><span class="ob-l">${esc(f.obPace)}</span><select id="obPace">${['w4', 'w3', 'w2', 'q1', 'q2', 'q3', 'q4'].map((v) => `<option value="${v}"${v === d.pace ? ' selected' : ''}>${esc(t.paceOpt(v))}</option>`).join('')}</select></label>`;
+  const am = d.pace === 'v' || d.pace === 'p';
+  // the pace comes first: by verses or pages you start at an ayah, otherwise at a quarter
+  if (OB.step === 1) body = `<label class="ob-f"><span class="ob-l">${esc(f.obPace)}</span><select id="obPace">${PACES.map((v) => `<option value="${v}"${v === d.pace ? ' selected' : ''}>${esc(t.paceOpt(v))}</option>`).join('')}</select></label>
+    ${am ? `<div class="ob-f"><div class="size"><span class="timer"><button type="button" data-amt="-1" aria-label="−1">−</button><output>${esc(t.amtN(d.amt.n, d.pace))}</output><button type="button" data-amt="1" aria-label="+1">+</button></span>
+      <div class="seg" role="group">${['d', 'w'].map((x) => `<button type="button" class="segb" data-per="${x}" aria-pressed="${x === d.amt.per}">${esc(t.amtPer[x])}</button>`).join('')}</div></div></div>` : ''}
+    ${am ? `<div class="ob-f"><span class="ob-l">${esc(f.obStartA)}</span><div class="size"><select id="obSu">${surahOptions(d.su)}</select><input type="number" id="obAy" min="1" max="${SURAH_AYAT[d.su - 1]}" inputmode="numeric" value="${d.ay}" aria-label="Ayah"></div></div>`
+      : `<label class="ob-f"><span class="ob-l">${esc(f.obStartQ)}</span><select id="obK" class="qsel">${rubOptions(d.k, false)}</select></label>`}
+    <div class="ob-f"><span class="ob-l">${esc(f.obDir)}</span><div class="seg" role="group"><button type="button" class="segb" data-dir="fwd" aria-pressed="${d.dir === 'fwd'}">${esc(f.obDirF)}</button><button type="button" class="segb" data-dir="back" aria-pressed="${d.dir === 'back'}">${esc(f.obDirB)}</button></div></div>`;
   if (OB.step === 2) body = `<div class="ob-f"><span class="ob-l">${esc(f.obRevN)}</span><span class="timer"><button type="button" data-rev="-1" aria-label="−1">−</button><output>${num(d.revN)}</output><button type="button" data-rev="1" aria-label="+1">+</button></span></div>
     <p class="hint">${esc(f.obRevNote(obRevs(d).length ? num(obRevs(d).length) : 0))}</p>
     <ul class="ob-revs">${obRevs(d).map((k) => `<li>${esc(rubLabel(k))}</li>`).join('')}</ul>`;
@@ -203,7 +226,12 @@ function obRender() {
 function obRead() {
   const d = OB.d, v = (id) => { const el = document.getElementById(id); return el ? el.value : null; };
   if (v('obName') !== null) d.name = v('obName').trim();
-  if (v('obK') !== null) d.k = +v('obK');
+  if (v('obK') !== null) { d.k = +v('obK'); [d.su, d.ay] = sa(RUB_START[d.k]); }
+  if (v('obSu') !== null) {
+    const su = +v('obSu');
+    d.ay = su === d.su ? Math.min(SURAH_AYAT[su - 1], Math.max(1, parseInt(v('obAy'), 10) || 1)) : 1;
+    d.su = su; d.k = rubOf(gOf(d.su, d.ay));
+  }
   if (v('obPace') !== null) d.pace = v('obPace');
   if (v('obTday') !== null) d.tday = +v('obTday');
   if (v('obStartT') !== null && fromHHMM(v('obStartT')) !== null) d.start = fromHHMM(v('obStartT'));
@@ -212,8 +240,10 @@ function obRead() {
 function obFinish() {
   const d = OB.d;
   if (d.name) { S.names = namesFrom(d.name); S.name = S.names[S.lang] || d.name; }
-  if (d.pace[0] === 'w') { S.weeks = +d.pace[1]; S.qpw = 1; } else { S.weeks = 1; S.qpw = +d.pace[1]; }
-  const [f, t] = rubSpan(d.k, qpw());
+  const am = d.pace === 'v' || d.pace === 'p';
+  S.unit = am ? d.pace : 'q'; S.amt = d.amt; S.dir = d.dir;
+  if (am) { S.weeks = 1; S.qpw = 1; } else if (d.pace[0] === 'w') { S.weeks = +d.pace[1]; S.qpw = 1; } else { S.weeks = 1; S.qpw = +d.pace[1]; }
+  const [f, t] = am ? amtRange(gOf(d.su, d.ay), d.dir === 'back') : rubSpan(d.k, qpw());
   S.range = { from: String(f), to: String(t), s1: '', s2: '', wb: [] };
   S.wk = 1; S.dir = d.dir; S.revN = d.revN;
   const rv = obRevs(d);
@@ -231,7 +261,14 @@ function setupOnboarding() {
     obRead();
     const d = OB.d;
     if (b.dataset.lang) { S.lang = b.dataset.lang; if (d.name) S.names = namesFrom(d.name); save(); renderStatic(); renderDynamic(); obRender(); return; }
-    if (b.dataset.dir) { d.dir = b.dataset.dir; obRender(); return; }
+    if (b.dataset.dir) {
+      d.dir = b.dataset.dir;
+      // by verses: the natural first sūrah for each direction, unless another one was chosen
+      if (d.ay === 1 && d.su === (d.dir === 'back' ? 1 : 114) && (d.pace === 'v' || d.pace === 'p')) { d.su = d.dir === 'back' ? 114 : 1; d.k = rubOf(gOf(d.su, 1)); }
+      obRender(); return;
+    }
+    if (b.dataset.amt) { d.amt = { ...d.amt, n: Math.min(AMT_MAX[d.pace + d.amt.per], Math.max(1, d.amt.n + +b.dataset.amt)) }; obRender(); return; }
+    if (b.dataset.per) { d.amt = { per: b.dataset.per, n: Math.min(AMT_MAX[d.pace + b.dataset.per], d.amt.n) }; obRender(); return; }
     if (b.dataset.rev) { d.revN = Math.min(20, Math.max(1, d.revN + +b.dataset.rev)); obRender(); return; }
     if (b.dataset.len) { d.len = Math.min(600, Math.max(15, d.len + +b.dataset.len)); obRender(); return; }
     if (b.dataset.step) { const [id, st] = b.dataset.step.split(':'); const key = id === 'obStartT' ? 'start' : 'tAt'; d[key] = (((d[key] + +st) % 1440) + 1440) % 1440; obRender(); return; }
@@ -239,7 +276,7 @@ function setupOnboarding() {
     if (b.id === 'obBack') { OB.step = Math.max(0, OB.step - 1); obRender(); return; }
     if (b.id === 'obNext') { if (OB.step < 3) { OB.step++; obRender(); } else obFinish(); }
   });
-  $('#obBox').addEventListener('change', () => obRead());
+  $('#obBox').addEventListener('change', (e) => { obRead(); if (['obPace', 'obSu', 'obAy'].includes(e.target.id)) obRender(); });
   $('#obAgain').addEventListener('click', obOpen);
 }
 
@@ -394,7 +431,8 @@ function setupQuiz() {
 }
 
 function renderV2() {
-  if (typeof renderTabs === 'function') renderTabs();
+  renderTabs();
+  renderShare();
   $('#stageBar').hidden = !window.QBQ.staging;
   $('#stageBar').textContent = FX().stage;
   $('#obAgain').textContent = FX().obAgain;
@@ -412,10 +450,10 @@ function setupV2() {
     FX, num, week: WEEK,
     fmt: (a, b) => rng([+a, +b]),
     set(obj) { Object.assign(S, obj); save(); renderDynamic(); },
-    summary() {
+    summary(cheer) {
       const q = quarter(), st = weekStats(), nm = S.names || {};
       return { name: (nm.en || S.name || '').slice(0, 40), nameAr: (nm.ar || '').slice(0, 40), from: q ? q[0] : 0, to: q ? q[1] : 0, wk: wk(), weeks: nWeeks(),
-        done: st.done, total: st.total, tasmee: st.tasmee, streak: streak(), mem: (S.mem || []).length, week: WEEK, cheer: S.cheer || 0, t: Date.now() };
+        done: st.done, total: st.total, tasmee: st.tasmee, streak: streak(), mem: (S.mem || []).length, week: WEEK, cheer: cheer || 0, t: Date.now() };
     },
   });
   setupOnboarding();

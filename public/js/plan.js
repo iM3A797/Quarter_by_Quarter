@@ -81,16 +81,62 @@ function quarter() { const f = parseInt(S.range.from, 10), t = parseInt(S.range.
 function recentQ() { const f = parseInt(S.recent.from, 10), t = parseInt(S.recent.to, 10); return valid(f, t) ? [f, t] : null; }
 function autoSplits(f, t) {
   const n = t - f + 1;
+  // by pages: a third of the pages each day, when they divide evenly
+  if (unit() === 'p') {
+    const p = pageOf(f), m = pageOf(t) - p + 1;
+    if (m % 3 === 0) return [PAGE_START[p - 1 + m / 3] - 1, PAGE_START[p - 1 + (2 * m) / 3] - 1];
+  }
   return [f + Math.max(1, Math.round(n / 3)) - 1, f + Math.max(2, Math.round((2 * n) / 3)) - 1];
 }
 // Pace: a quarter can take 2–4 weeks (each week memorizes its own part), or a week can take 2–4 quarters.
-const qpw = () => Math.min(4, Math.max(1, parseInt(S.qpw, 10) || 1));
+// Or the pace is an amount you choose: some verses (even one) or some pages, each memorizing day or each week.
+const unit = () => (S.unit === 'v' || S.unit === 'p' ? S.unit : 'q');
+const byAmount = () => unit() !== 'q';
+const AMT_MAX = { vd: 50, vw: 100, pd: 10, pw: 20 };
+function amount() {
+  const a = S.amt || {}, per = a.per === 'w' ? 'w' : 'd';
+  return { per, n: Math.min(AMT_MAX[unit() + per] || 50, Math.max(1, parseInt(a.n, 10) || 1)) };
+}
+const amtWeek = () => { const a = amount(); return a.per === 'd' ? a.n * 3 : a.n; };
+const isBack = () => { const q = quarter(), r = recentQ(); return S.dir === 'back' || (!!q && !!r && r[0] > q[0]); };
+// one week's ayat starting at position g. From the end of the muṣḥaf, a week stays inside its sūrah,
+// and takes the whole sūrahs before it when they still fit.
+function amtRange(g, back = isBack()) {
+  const n = amtWeek();
+  if (unit() === 'p') return [g, PAGE_START[Math.min(604, pageOf(g) + n - 1)] - 1];
+  if (!back) return [g, Math.min(TOTAL, g + n - 1)];
+  const [s0, a0] = sa(g), end = gOf(s0, SURAH_AYAT[s0 - 1]);
+  let left = g + n - 1 - end, f = g;
+  if (left <= 0) return [g, g + n - 1];
+  for (let s = s0 - 1; a0 === 1 && s >= 1 && SURAH_AYAT[s - 1] <= left; s--) { f = gOf(s, 1); left -= SURAH_AYAT[s - 1]; }
+  return [f, end];
+}
+// the week after range q, or null when there is nothing left
+function amtNext(q) {
+  const back = isBack();
+  if (!back) return q[1] < TOTAL ? amtRange(q[1] + 1, false) : null;
+  if (unit() === 'p') { const p = pageOf(q[0]); return q[0] > 1 ? [PAGE_START[Math.max(1, p - amtWeek()) - 1], q[0] - 1] : null; }
+  const [s, a] = sa(q[1]);
+  if (a < SURAH_AYAT[s - 1]) return amtRange(q[1] + 1, true);
+  const first = sa(q[0])[0];
+  return first > 1 ? amtRange(gOf(first - 1, 1), true) : null;
+}
+// how many quarters a range is worth (a fraction for a small one)
+function rubCredit(r) {
+  let sum = 0;
+  if (r) for (let k = rubOf(r[0]); k < 240 && RUB_START[k] <= r[1]; k++) { const x = rubRange(k); sum += (Math.min(r[1], x[1]) - Math.max(r[0], x[0]) + 1) / (x[1] - x[0] + 1); }
+  return sum;
+}
+const qpw = () => (byAmount() ? 1 : Math.min(4, Math.max(1, parseInt(S.qpw, 10) || 1)));
 const maxWeeks = (q) => (q ? Math.max(1, Math.min(4, Math.floor((q[1] - q[0] + 1) / 3))) : 4);
-const nWeeks = () => (qpw() > 1 ? 1 : Math.min(maxWeeks(quarter()), Math.max(1, parseInt(S.weeks, 10) || 1)));
+const nWeeks = () => (byAmount() || qpw() > 1 ? 1 : Math.min(maxWeeks(quarter()), Math.max(1, parseInt(S.weeks, 10) || 1)));
 const wk = () => Math.min(nWeeks(), Math.max(1, parseInt(S.wk, 10) || 1));
 const heavy = () => nWeeks() > 1;
 const lastWeek = () => wk() === nWeeks();
-const paceVal = () => (heavy() ? 'w' + nWeeks() : 'q' + qpw());
+const PACES = ['v', 'p', 'w4', 'w3', 'w2', 'q1', 'q2', 'q3', 'q4'];
+const portioned = () => heavy() || byAmount();              // days are called portions, not thirds of a quarter
+const wholeQ = () => lastWeek() && !byAmount();             // this week ends with the whole quarter
+const paceVal = () => (byAmount() ? unit() : heavy() ? 'w' + nWeeks() : 'q' + qpw());
 // where each week's part ends (all but the last week); S.range.wb holds the ones you changed, kept while every week has 3+ verses
 function weekEnds(f, t) {
   const n = nWeeks(), len = t - f + 1, wb = S.range.wb || [], ends = [];
@@ -112,7 +158,8 @@ function parts() {
   const q = active();
   if (!q) return null;
   const [f, t] = q;
-  if (t - f < 2) return null;
+  // one or two ayat for the whole week: the same ones again on the following days
+  if (t - f < 2) return [[f, f], [t, t], [f, t]];
   let [a, b] = autoSplits(f, t);
   const s1 = parseInt(S.range.s1, 10), s2 = parseInt(S.range.s2, 10);
   if (s1 >= f && s1 < t - 1) a = s1;
@@ -201,17 +248,20 @@ function isBusy(d) { return !!S.busy[`${WEEK}:${d}`]; }
 
 function blocks(d) {
   const t = L(), B = t.b, p = parts(), q = quarter(), rq = recentQ();
-  const names = heavy() ? t.portionN : t.partN;
+  const names = portioned() ? t.portionN : t.partN;
   const partTxt = (i) => (p ? `${names[i]}${SEP()}${rng(p[i])}` : names[i]);
-  const half = heavy() && !lastWeek();             // before the last week of a long quarter: everything is about this week's part
+  const half = !wholeQ();             // before the last week of a long quarter: everything is about this week's part
   const a = active();
   const qTxt = half ? (a ? rng(a) : t.newQuarter) : q ? rng(q) : t.newQuarter;
+  const amtify = (x) => (!byAmount() ? x : S.lang === 'ar'
+    ? x.replace(/ربع الأسبوع الماضي/g, 'جزء الأسبوع الماضي').replace(/ثلث اليوم/g, 'ورد اليوم')
+    : x.replace(/([Ll])ast week’s quarter/g, '$1ast week’s part').replace(/([Tt])oday’s (new )?third/g, '$1oday’s $2portion'));
   const halfify = (x) => (!half || typeof x !== 'string' ? x : S.lang === 'ar'
-    ? x.replace(/الربع الجديد/g, 'جزء هذا الأسبوع')
-    : x.replace(/the whole new quarter/g, 'all of this week’s part').replace(/the new quarter/g, 'this week’s part').replace(/The new quarter/g, 'This week’s part'));
+    ? amtify(x).replace(/الربع الجديد/g, 'جزء هذا الأسبوع')
+    : amtify(x).replace(/the whole new quarter/g, 'all of this week’s part').replace(/the new quarter/g, 'this week’s part').replace(/The new quarter/g, 'This week’s part'));
   const mk = (id, type, pair, extra = {}) => {
     const [title, det] = pair;
-    const o = { id, type, title, det: halfify(typeof det === 'function' ? det(extra.arg) : det), ...extra };
+    const o = { id, type, title: halfify(title), det: halfify(typeof det === 'function' ? det(extra.arg) : det), ...extra };
     if (type === 'listen' && !o.sub && S.reciter) o.sub = X().withReciter(reciterName());
     return o;
   };
@@ -224,7 +274,7 @@ function blocks(d) {
     ];
     const [mNew, mBreak, mRev, mRecap] = sessSplit(sessLen());
     return [
-      mk('new', 'new', heavy() ? B.newH[pickedPart(d)] : B.new[pickedPart(d)], { min: mNew, sub: partTxt(pickedPart(d)), arg: lastWeek() }),
+      mk('new', 'new', portioned() ? B.newH[pickedPart(d)] : B.new[pickedPart(d)], { min: mNew, sub: partTxt(pickedPart(d)), arg: wholeQ() }),
       ...(mBreak ? [mk('break', 'rest', B.midBreak, { min: mBreak, optional: true })] : []),
       mk('review', 'review', ri.length > 1 ? B.reviewMany : B.review, { min: mRev, sub: revList(ri) }),
       rq ? mk('close', 'close', B.recap, { min: mRecap, sub: rng(rq) }) : mk('close', 'close', B.recapNoRecent, { min: mRecap }),

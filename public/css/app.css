@@ -339,6 +339,7 @@ ul.rules span{color:var(--muted);font-size:14px}
 .qc{height:18px;border-radius:4px;border:1px solid var(--line);background:var(--bg);padding:0;cursor:pointer}
 .qrow .qc:nth-child(6){margin-inline-start:4px}
 .qc.rev{background:var(--slate-soft);border-color:var(--slate)}
+.qc.some{background:linear-gradient(to top,color-mix(in srgb,var(--accent) 55%,var(--bg)) var(--f,45%),var(--bg) 0)}
 .qc.m{background:var(--accent);border-color:var(--accent)}
 .qc.cur{box-shadow:0 0 0 2px var(--gold)}
 .hq-group{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg)}
@@ -421,7 +422,7 @@ body[data-tab="listen"] [data-page]:not([data-page="listen"]),
 body[data-tab="quiz"] [data-page]:not([data-page="quiz"]),
 body[data-tab="more"] [data-page]:not([data-page="more"]){display:none!important}
 #quartersCard{order:1}#glanceCard{order:2}#mapCard{order:3}
-#bdCard{order:1}#hqCard{order:2}#keep{order:3}#methodCard{order:4}#lifeCard{order:5}
+#bdCard{order:1}#hqCard{order:2}#shareCard{order:3}#keep{order:4}#methodCard{order:5}#lifeCard{order:6}
 #dayCard{order:1}#reward{order:2}#diary{order:3}
 .how{margin-top:16px}
 .tabs{position:fixed;inset-inline:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px -16px rgba(0,0,0,.4)}
@@ -441,3 +442,22 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 body:not([data-tab="today"]) .lede,body:not([data-tab="today"]) .hello{display:none}
 body[data-tab="more"] .acct:not([hidden]){display:flex}
 body:not([data-tab="today"]):not([data-tab="more"]) .acct{display:none}
+
+/* ---- sharing and installing */
+.top-btns{display:flex;gap:8px;flex:none}
+#shareBtn{display:inline-flex;align-items:center;gap:6px}
+.sh-ic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex:none}
+.ob-top{z-index:30}
+.ob-box:focus{outline:none}
+.ob-box .keep-actions{margin-top:0}
+.ob-box .seg,.ob-box>.toggle{align-self:flex-start}
+a.toggle{text-decoration:none;color:inherit}
+.sh-h3{margin:0;padding-top:14px;border-top:1px solid var(--line);font-size:16px}
+.sh-steps{margin:0;padding-inline-start:1.4em;display:flex;flex-direction:column;gap:8px;font-size:14.5px}
+.sh-steps li::marker{color:var(--accent);font-weight:600}
+.sh-steps .sh-ic{color:var(--accent)}
+.sh-url{user-select:all;overflow-wrap:anywhere;color:var(--ink)}
+.bd-one{align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.bd-one+.bd-one{padding-top:12px;border-top:1px solid var(--line)}
+.bd-one p{margin:0}
+.bd-one .keep-actions,.bd-one .hq-del{margin-top:0}

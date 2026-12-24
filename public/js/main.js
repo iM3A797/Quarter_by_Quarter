@@ -13,7 +13,9 @@ setupKeep();
 setupPlayer();
 setupV2();
 setupPages();
+setupShare();
 renderStatic();
 renderDynamic();
 // new here: a short setup; people who already have a plan are not asked
 if (!S.onboarded) { if (quarter() || (S.history || []).length) { S.onboarded = true; save(false); } else obOpen(); }
+openSharedLink();

@@ -37,7 +37,7 @@ service cloud.firestore {
         && request.resource.data.t is number;
     }
     match /groups/{gid} {
-      allow read: if signedIn();
+      allow get: if signedIn();                 // only by its code; codes can never be listed
       allow create: if signedIn() && validGroup();
       allow update: if signedIn() && resource.data.owner == request.auth.uid && validGroup();
       allow delete: if signedIn() && resource.data.owner == request.auth.uid;
@@ -48,7 +48,7 @@ service cloud.firestore {
       }
     }
     match /staging_groups/{gid} {
-      allow read: if signedIn();
+      allow get: if signedIn();                 // only by its code; codes can never be listed
       allow create: if signedIn() && validGroup();
       allow update: if signedIn() && resource.data.owner == request.auth.uid && validGroup();
       allow delete: if signedIn() && resource.data.owner == request.auth.uid;
@@ -74,7 +74,7 @@ service cloud.firestore {
     }
     function inPair(p) { return signedIn() && (request.auth.uid == p.data.a || request.auth.uid == p.data.b); }
     match /pairs/{pid} {
-      allow read: if signedIn();
+      allow get: if signedIn();                 // only by its code; codes can never be listed
       allow create: if signedIn() && validPair();
       allow update: if signedIn() && acceptPair();
       allow delete: if inPair(resource);
@@ -85,7 +85,7 @@ service cloud.firestore {
       }
     }
     match /staging_pairs/{pid} {
-      allow read: if signedIn();
+      allow get: if signedIn();                 // only by its code; codes can never be listed
       allow create: if signedIn() && validPair();
       allow update: if signedIn() && acceptPair();
       allow delete: if inPair(resource);

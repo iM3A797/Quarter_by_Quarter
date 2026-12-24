@@ -8,7 +8,7 @@
 <meta property="og:title" content="ربعًا ربعًا · Quarter by Quarter">
 <meta property="og:description" content="جدول أسبوعي لحفظ القرآن ربعًا ربعًا: حفظ ومراجعة وتسميع، واستماع لكبار القرّاء، واختبارات قصيرة. A weekly Qur'an memorization plan.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="/icons/icon-512.png">
+<meta property="og:image" content="https://quarter-by-quarter.web.app/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#2c6a5c">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -36,7 +36,10 @@
       <div class="hello" id="hello"></div>
       <div class="acct" id="acct" hidden></div>
     </div>
-    <button class="lang" id="langBtn" type="button"></button>
+    <div class="top-btns">
+      <button class="lang" id="shareBtn" type="button"><svg class="sh-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"/></svg><span id="shareBtnTxt"></span></button>
+      <button class="lang" id="langBtn" type="button"></button>
+    </div>
   </header>
   <nav class="tabs" id="tabs"></nav>
 
@@ -198,6 +201,7 @@
           <details class="custom" id="nCustom">
             <summary data-t="customRange"></summary>
             <div class="custom-range">
+              <span class="pair" id="nPgBox" hidden><label for="nPg" data-t="pageW"></label><input type="number" id="nPg" min="1" max="604" inputmode="numeric"></span>
               <span class="pair"><span data-t="fromW"></span><select id="nSf" aria-label="Sūrah"></select><input type="number" id="nAf" min="1" inputmode="numeric" aria-label="Ayah"></span>
               <span class="pair"><span data-t="toW"></span><select id="nSt" aria-label="Sūrah"></select><input type="number" id="nAt" min="1" inputmode="numeric" aria-label="Ayah"></span>
             </div>
@@ -205,6 +209,13 @@
           <div class="size">
             <label class="size-lbl" for="pace" data-t="paceLbl"></label>
             <select id="pace"></select>
+          </div>
+          <div class="heavy" id="amtBox" hidden>
+            <div class="size">
+              <span class="timer" role="group"><button type="button" id="amtMinus" aria-label="−1">−</button><output id="amtOut"></output><button type="button" id="amtPlus" aria-label="+1">+</button></span>
+              <div class="seg" role="group" id="amtPer"></div>
+            </div>
+            <p class="hint" id="amtNote"></p>
           </div>
           <p class="hint warn" id="heavyHint" hidden></p>
           <div class="heavy" id="heavyBox" hidden>
@@ -248,6 +259,12 @@
           <div class="map-legend" id="mapLegend"></div>
           <div class="qmap" id="qmap"></div>
         </details>
+      </section>
+
+      <section class="card" id="shareCard" data-page="more">
+        <h2 id="shareTitle"></h2>
+        <p class="hint" id="shareLede"></p>
+        <div class="keep-actions"><button type="button" class="toggle save" id="shareOpen"></button><button type="button" class="toggle" id="installOpen"></button></div>
       </section>
 
       <section class="card" id="bdCard" data-page="more" hidden>
@@ -302,8 +319,9 @@
   </div>
   <p class="foot" data-t="foot"></p>
   <p class="foot"><button type="button" class="linkbtn" id="obAgain"></button></p>
+  <div class="ob ob-top" id="shareDlg" hidden role="dialog" aria-modal="true" aria-labelledby="shareH"><div class="ob-box" id="shareBox" tabindex="-1"></div></div>
   <div class="ob" id="onboard" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle"><div class="ob-box" id="obBox"></div></div>
-  <p class="foot ver" dir="ltr">v2.1 · 2026.12.02</p>
+  <p class="foot ver" dir="ltr">v2.2 · 2026.12.24</p>
 </div>
 
 <script src="/js/strings.js"></script>
@@ -314,6 +332,7 @@
 <script src="/js/render.js"></script>
 <script src="/js/events.js"></script>
 <script src="/js/v2.js"></script>
+<script src="/js/share.js"></script>
 <script src="/js/pages.js"></script>
 <script src="/js/main.js"></script>
 

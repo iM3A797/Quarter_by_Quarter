@@ -24,7 +24,7 @@ const K_TXT = {
     badFile: 'That file isn’t a Quarter by Quarter backup.', noSave: 'Saving isn’t available here. Take a screenshot of the card instead.',
     pastTitle: 'Past weeks', pastEmpty: 'Finished weeks will appear here, starting next week.', saveImgShort: 'Save image',
     cardEyebrow: 'QUARTER BY QUARTER', cardWeek: (n) => (n ? `${n}’s week` : 'My week'),
-    cardQuarter: 'This week’s quarter', cardTicked: 'Ticked', cardTasmee: 'Tasmeeʿ', cardVerses: 'Verses in diary',
+    cardQuarter: 'This week’s quarter', cardPart: 'This week’s part', cardTicked: 'Ticked', cardTasmee: 'Tasmeeʿ', cardVerses: 'Verses in diary',
     done: 'Done', notYet: 'Not yet', cardReward: 'This week’s reward', cardNoReward: 'No reward chosen',
     cardQuarters: (q) => `Quarters completed with this plan: ${q}`, longWeek: (w, n) => `Long quarter · week ${w} of ${n}`,
     cardQuote: 'The deeds most loved by Allah are the most consistent, even if small.', cardSrc: 'Al-Bukhārī & Muslim',
@@ -49,7 +49,7 @@ const K_TXT = {
     badFile: 'هذا الملف ليس نسخة احتياطية من «ربعًا ربعًا».', noSave: 'الحفظ غير متاح هنا؛ يمكن تصوير البطاقة بدلًا من ذلك.',
     pastTitle: 'الأسابيع السابقة', pastEmpty: 'ستظهر الأسابيع المكتملة هنا بدءًا من الأسبوع القادم.', saveImgShort: 'حفظ الصورة',
     cardEyebrow: 'ربعًا ربعًا', cardWeek: (n) => (n ? `أسبوع ${n}` : 'أسبوعي'),
-    cardQuarter: 'ربع هذا الأسبوع', cardTicked: 'المنجز', cardTasmee: 'التسميع', cardVerses: 'آيات في الدفتر',
+    cardQuarter: 'ربع هذا الأسبوع', cardPart: 'جزء هذا الأسبوع', cardTicked: 'المنجز', cardTasmee: 'التسميع', cardVerses: 'آيات في الدفتر',
     done: 'تم', notYet: 'لم يتم', cardReward: 'مكافأة الأسبوع', cardNoReward: 'لم تُختر مكافأة',
     cardQuarters: (q) => `الأرباع المكتملة بهذا الجدول: ${q}`, longWeek: (w, n) => `ربع طويل — الأسبوع ${num(w)} من ${num(n)}`,
     cardQuote: '', cardSrc: 'متفق عليه',
@@ -112,7 +112,7 @@ function snapshot(key) {
     tasmee: !!(prog[6] || {}).sunTasmee,
     success: (S.wins || []).includes(key),
     reward: (((S.reward || {})[key]) || '').trim(),
-    range: active(), heavy: heavy(), hw: wk(), weeks: nWeeks(),
+    range: active(), heavy: heavy(), hw: wk(), weeks: nWeeks(), unit: unit(),
     verses: (S.diary || []).filter((e) => e.date >= key && e.date <= end).length,
     quarters: quartersTotal(),
   };
@@ -182,7 +182,7 @@ async function drawWeekCard(sn) {
 
   // quarter
   g.fillStyle = CARD.muted; g.font = sans(500, 25);
-  g.fillText(K.cardQuarter, X(90), 352);
+  g.fillText(sn.unit && sn.unit !== 'q' ? K.cardPart : K.cardQuarter, X(90), 352);
   g.fillStyle = CARD.accent; g.font = sans(600, 42);
   g.fillText(sn.range ? rng(sn.range) : '—', X(90), 404);
   if (sn.heavy) { g.textAlign = side('right'); g.fillStyle = CARD.gold; g.font = sans(600, 24); g.fillText(K.longWeek(sn.hw, sn.weeks || 2), X(W - 90), 404); g.textAlign = side('left'); }

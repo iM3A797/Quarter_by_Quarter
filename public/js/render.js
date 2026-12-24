@@ -36,7 +36,7 @@ function renderStatic() {
   renderTimers();
   $('#tday').innerHTML = T[S.lang].days.map((n, i) => `<option value="${i}"${i === TDAY ? ' selected' : ''}>${esc(n)}</option>`).join('');
   $('#sunSteps').innerHTML = SUN_STEPS.map(([id]) => `<label><input type="checkbox" data-id="${id}"${sunOn(id) ? ' checked' : ''}> ${esc(t.b[id][0])}</label>`).join('');
-  $('#pace').innerHTML = ['w4', 'w3', 'w2', 'q1', 'q2', 'q3', 'q4'].map((v) => `<option value="${v}">${esc(t.paceOpt(v))}</option>`).join('');
+  $('#pace').innerHTML = PACES.map((v) => `<option value="${v}">${esc(t.paceOpt(v))}</option>`).join('');
   // suggestions for the review names: every quarter of the Qur'an
   $('#qList').innerHTML = RUB_START.slice(0, 240).map((_, k) => `<option value="${esc(rng(rubRange(k)))}" label="${esc(`${rubName(k)} «${RUB_HEAD[k]}»`)}"></option>`).join('');
 
@@ -102,7 +102,7 @@ function renderDay() {
 
   $('#dayControls').hidden = !isSession;
   if (isSession) {
-    const pn = heavy() ? t.portionN : t.partN, pp = parts(), pk = pickedPart(d);
+    const pn = portioned() ? t.portionN : t.partN, pp = parts(), pk = pickedPart(d);
     $('#partPickLbl').textContent = KX().partPickLbl;
     $('#partPick').innerHTML = pn.map((nm, i) => `<option value="${i}"${i === pk ? ' selected' : ''}>${esc(nm)}${pp ? `${SEP()}${esc(span(pp[i]))}` : ''}${i === d ? ` (${esc(KX().planned)})` : ''}</option>`).join('');
     $('#behindNote').hidden = pk === d;
@@ -138,7 +138,7 @@ function renderDay() {
 
 function renderParts() {
   const t = L(), p = parts(), q = quarter(), n = nWeeks();
-  const names = heavy() ? t.portionN : t.partN;
+  const names = portioned() ? t.portionN : t.partN;
   $('#parts').innerHTML = (p ? p.map((r, i) => `<span class="part">${esc(names[i])}${SEP()}${span(r)}</span>`) : names.map((x) => `<span class="part">${esc(x)}</span>`)).join('');
   const pace = $('#pace');
   [...pace.options].forEach((o) => { o.disabled = o.value[0] === 'w' && !!q && +o.value[1] > maxWeeks(q); });
@@ -149,13 +149,27 @@ function renderParts() {
     counts('#wkCounts', weekParts(q), (i) => t.weekN(i + 1), t.wcLbl, 3);
     $('#heavyNote').textContent = t.heavyNote(n);
   }
-  $('[data-t="newQwhen"]').textContent = heavy() ? t.newQwhenHeavy(n) : t.newQwhen;
-  $('[data-t="splitHint"]').textContent = heavy() ? t.splitHintH : t.splitHint;
+  const amt = amount(), am = byAmount();
+  $('[data-t="lede"]').textContent = am ? t.ledeAmt : t.lede;
+  $('#nPick').parentElement.hidden = am;
+  $('#nCustom summary').textContent = am ? t.amtStart : t.customRange;
+  $('#nPgBox').hidden = unit() !== 'p';
+  if (q && document.activeElement !== $('#nPg')) $('#nPg').value = pageOf(q[0]);
+  $('#amtBox').hidden = !am;
+  if (am) {
+    $('#amtOut').textContent = t.amtN(amt.n, unit());
+    $('#amtPer').innerHTML = ['d', 'w'].map((x) => `<button type="button" class="segb" data-per="${x}" aria-pressed="${x === amt.per}">${esc(t.amtPer[x])}</button>`).join('');
+    const wks = q ? Math.round(1 / rubCredit(q)) : 0;
+    $('#amtNote').textContent = q ? `${t.amtThis(rng(q), pageOf(q[0]) === pageOf(q[1]) ? num(pageOf(q[0])) : `${num(pageOf(q[0]))}–${num(pageOf(q[1]))}`)}${wks >= 2 ? ` ${t.amtWks(wks)}` : ''}` : '';
+  }
+  $('[data-t="newQwhen"]').textContent = am ? t.amtTxt(amt.n, unit(), amt.per) : heavy() ? t.newQwhenHeavy(n) : t.newQwhen;
+  $('[data-t="splitHint"]').textContent = am ? t.splitHintA : heavy() ? t.splitHintH : t.splitHint;
   const nVerses = q ? q[1] - q[0] + 1 : 0;
-  $('#heavyHint').hidden = heavy() || qpw() > 1 || !q || nVerses > 12 || maxWeeks(q) < 2;
+  $('#heavyHint').hidden = am || heavy() || qpw() > 1 || !q || nVerses > 12 || maxWeeks(q) < 2;
   if (q) $('#heavyHint').textContent = t.heavyHint(num(nVerses));
-  $('#splits').hidden = !p;
-  if (p) counts('#splits', p, (i) => names[i], t.pcLbl, 1);
+  const few = !q || active()[1] - active()[0] < 2;  // one or two ayat: nothing to divide
+  $('#splits').hidden = !p || few;
+  if (p && !few) counts('#splits', p, (i) => names[i], t.pcLbl, 1);
   renderRangeUI('n');
   renderRangeUI('r');
 }
@@ -205,7 +219,7 @@ function renderRangeUI(p) {
   put('At', null, at);
   $('#' + p + 'Af').max = SURAH_AYAT[sf - 1];
   $('#' + p + 'At').max = SURAH_AYAT[st - 1];
-  if (r && k === -1) $('#' + p + 'Custom').open = true;
+  if ((r && k === -1) || (p === 'n' && byAmount())) $('#' + p + 'Custom').open = true;
   if (p === 'r') rangeUiFresh = false;
 }
 function setRange(p, f, t) {
@@ -220,6 +234,9 @@ function customChanged(p, e) {
   const v = (id) => $('#' + p + id);
   let sf = +v('Sf').value, st = +v('St').value;
   if (e && e.target === v('Sf') && st < sf) { st = sf; v('St').value = String(st); }
+  // by verses or pages: choosing where to start is enough, the end follows the amount
+  const starts = p === 'n' && byAmount() && e && (e.target === v('Sf') || e.target === v('Af'));
+  if (starts && e.target === v('Sf')) v('Af').value = '1';
   v('Af').max = SURAH_AYAT[sf - 1];
   v('At').max = SURAH_AYAT[st - 1];
   const af = parseInt(v('Af').value, 10), at = parseInt(v('At').value, 10);
@@ -227,6 +244,7 @@ function customChanged(p, e) {
   const good = ok(sf, af) && ok(st, at) && gOf(st, at) >= gOf(sf, af);
   v('Af').setAttribute('aria-invalid', String(!!v('Af').value && !ok(sf, af)));
   v('At').setAttribute('aria-invalid', String(!!v('At').value && (!ok(st, at) || (good === false && ok(sf, af)))));
+  if (starts) { if (ok(sf, af)) setRange(p, ...amtRange(gOf(sf, af))); return; }
   if (!good) return;
   const f = gOf(sf, af), t = gOf(st, at), cur = rangeOf(p);
   if (cur && cur[0] === f && cur[1] === t) return;
@@ -236,7 +254,7 @@ function customChanged(p, e) {
 function renderGlance() {
   const t = L();
   const rows = [
-    [t.rowNew, heavy() ? t.gNewH(lastWeek()) : t.gNew],
+    [t.rowNew, portioned() ? t.gNewH(wholeQ()) : t.gNew],
     [t.rowReview, [...[0, 1, 2].map((d) => revList(revsOf(d))), '—', '—', '—', t.gAll(num(revN()))]],
     [t.rowRecent, t.gRecent.map((x, d) => (d < 3 ? minsTxt(sessSplit(sessLen())[3]) : x))],
     [t.rowListen, t.gListen(revName(0), revName(revN() - 1))],
@@ -266,14 +284,15 @@ function renderBanner() {
     $('#nbHalf2').textContent = L().startNext(wk() + 1);
     return;
   }
-  $('#bannerText').textContent = L().bannerText(rng(q));
+  $('#bannerText').textContent = (byAmount() ? L().bannerAmt : L().bannerText)(rng(q));
   const pk = $('#nbPick');
   if (document.activeElement === pk) return;
   // suggest the quarter after this one (or before it, for those memorizing from the end of the muṣḥaf)
-  const rq = recentQ(), back = S.dir === 'back' || (!!rq && rq[0] > q[0]), k = rubFirst(q, qpw()), step = qpw();
+  const back = isBack(), k = rubFirst(q, qpw()), step = qpw();
   bannerCont = null;
   let selK = -1;
-  if (k >= 0) selK = back ? Math.max(0, k - step) : Math.min(239, k + step);
+  if (byAmount()) bannerCont = amtNext(q);
+  else if (k >= 0) selK = back ? Math.max(0, k - step) : Math.min(239, k + step);
   else if (!back && q[1] < TOTAL) bannerCont = [q[1] + 1, Math.min(TOTAL, q[1] + q[1] - q[0] + 1)];
   else selK = rubOf(back ? Math.max(1, q[0] - 1) : Math.min(TOTAL, q[1] + 1));
   const key = `${S.lang}|${q}|${selK}|${bannerCont}`;
@@ -285,7 +304,7 @@ let bannerCont = null;
 
 function renderHow() {
   const t = L(), a = active();
-  const items = heavy() ? [t.howHeavy(wk(), nWeeks(), a ? rng(a) : ''), ...t.how.slice(1)] : t.how;
+  const items = byAmount() ? [t.howAmt(t.amtTxt(amount().n, unit(), amount().per), a ? rng(a) : ''), ...t.how.slice(1)] : heavy() ? [t.howHeavy(wk(), nWeeks(), a ? rng(a) : ''), ...t.how.slice(1)] : t.how;
   $('#howList').innerHTML = items.map((x) => `<li>${x}</li>`).join('');
 }
 

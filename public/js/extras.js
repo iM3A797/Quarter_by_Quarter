@@ -119,14 +119,14 @@ function renderReward() {
   S.wins = Array.isArray(S.wins) ? S.wins : [];
   const had = S.wins.includes(WEEK);
   S.winW = S.winW || {};
-  const w = heavy() ? 1 / nWeeks() : qpw();
-  if (st.success && (!had || Math.abs((S.winW[WEEK] ?? 1) - w) > 1e-6)) { if (!had) { S.wins.push(WEEK); if (lastWeek()) memAdd(quartersIn(quarter())); } S.winW[WEEK] = w; save(); }
+  const w = byAmount() ? rubCredit(quarter()) : heavy() ? 1 / nWeeks() : qpw();
+  if (st.success && (!had || Math.abs((S.winW[WEEK] ?? 1) - w) > 1e-6)) { if (!had) { S.wins.push(WEEK); if (lastWeek()) memAddRange(quarter()); } S.winW[WEEK] = w; save(); }
   if (!st.success && had) { S.wins = S.wins.filter((x) => x !== WEEK); delete S.winW[WEEK]; save(); }
 
   const reward = ((S.reward || {})[WEEK] || '').trim();
   const n = S.wins.reduce((sum, k) => sum + (S.winW[k] ?? 1), 0);
   const left = n % 4 === 0 ? 4 : 4 - (n % 4);
-  const hizbNow = st.success && n > 0 && n % 4 === 0;
+  const hizbNow = st.success && Math.floor(n / 4 + 1e-6) > Math.floor((n - w) / 4 + 1e-6); // this week completed a ḥizb
 
   const card = $('#reward');
   card.classList.toggle('won', st.success);
@@ -181,7 +181,7 @@ const X_TXT = {
     teacherNote: 'Teaching the Quran is a continuing charity for your teacher. A short duʿāʾ for them is added after every Sunday tasmeeʿ.',
     withReciter: (n) => `with ${n}`,
     plTitle: 'Listen now', plVoice: (n) => `Recited by ${n}`, plPick: 'Recited by al-Ḥuṣarī. Tap “Listen with him” on any sheikh to change the voice.',
-    plQ: 'This week’s quarter', plP: 'Today’s portion', plR: 'Last week’s quarter', plRev: (n) => `Review ${n}`,
+    plQ: 'This week’s quarter', plP: 'Today’s portion', plR: 'Last week’s quarter', plQa: 'This week’s part', plRa: 'Last week’s part', plRev: (n) => `Review ${n}`,
     plNone: 'Choose this week’s quarter first, then it can be played here.', plBasmala: 'Basmala', plWhole: 'whole sūrah',
     plFull: (a) => `This sūrah plays as one full recording in this sheikh’s voice: move ahead to ayah ${a}.`,
     plTeach: 'Teaching (muʿallim) version', plPlay: 'Play', plPause: 'Pause', plPrev: 'Previous ayah', plNext: 'Next ayah', plErr: 'This ayah didn’t load; moving on.',
@@ -217,7 +217,7 @@ const X_TXT = {
     teacherNote: 'تعليم القرآن صدقة جارية للمعلّم، ويُضاف دعاء قصير له بعد تسميع كل أحد.',
     withReciter: (n) => `بصوت ${n}`,
     plTitle: 'استمع الآن', plVoice: (n) => `بصوت ${n}`, plPick: 'بصوت الحصري. اضغط «الاستماع له» عند أي شيخ لتغيير الصوت.',
-    plQ: 'ربع هذا الأسبوع', plP: 'ورد اليوم', plR: 'ربع الأسبوع الماضي', plRev: (n) => `المراجعة ${n}`,
+    plQ: 'ربع هذا الأسبوع', plP: 'ورد اليوم', plR: 'ربع الأسبوع الماضي', plQa: 'جزء هذا الأسبوع', plRa: 'جزء الأسبوع الماضي', plRev: (n) => `المراجعة ${n}`,
     plNone: 'اختر ربع هذا الأسبوع أولًا ليمكن تشغيله هنا.', plBasmala: 'البسملة', plWhole: 'السورة كاملة',
     plFull: (a) => `هذه السورة تُشغَّل تسجيلًا كاملًا بصوت الشيخ: تقدّم إلى الآية ${a}.`,
     plTeach: 'المصحف المعلّم', plPlay: 'تشغيل', plPause: 'إيقاف مؤقت', plPrev: 'الآية السابقة', plNext: 'الآية التالية', plErr: 'لم تُحمَّل هذه الآية؛ ننتقل للتالية.',
@@ -317,9 +317,9 @@ const AUDIO_CACHE = 'qbq-audio';
 const plReps = () => Math.max(1, parseInt(S.plRep, 10) || 1);
 function plChoices() {
   const x = X(), out = [], q = quarter(), rq = recentQ(), p = parts();
-  if (q) out.push(['q', `${x.plQ}${SEP()}${rng(q)}`, q]);
+  if (q) out.push(['q', `${byAmount() ? x.plQa : x.plQ}${SEP()}${rng(q)}`, q]);
   if (p && SESSION_DAYS.includes(TODAY)) { const r = p[pickedPart(TODAY)]; out.push(['p', `${x.plP}${SEP()}${rng(r)}`, r]); }
-  if (rq) out.push(['r', `${x.plR}${SEP()}${rng(rq)}`, rq]);
+  if (rq) out.push(['r', `${byAmount() ? x.plRa : x.plR}${SEP()}${rng(rq)}`, rq]);
   for (let i = 0; i < revN(); i++) if (revQ(i) >= 0) { const r = rubRange(revQ(i)); out.push(['v' + i, `${x.plRev(num(i + 1))}${SEP()}${rng(r)}`, r]); }
   return out;
 }

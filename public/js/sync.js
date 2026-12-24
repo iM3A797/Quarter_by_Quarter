@@ -151,6 +151,7 @@ function renderHalaqa() {
   if (!card) return;
   card.hidden = !fb || !authKnown;
   if (card.hidden) return;
+  hqWatch();                                     // the list may just have arrived from the cloud
   const f = window.QBQ.FX(), S = window.QBQ.get(), ar = document.documentElement.lang === 'ar';
   const num = window.QBQ.num;
   document.getElementById('hqTitle').textContent = f.hqTitle;
@@ -233,10 +234,12 @@ async function hqAction(b) {
 }
 document.getElementById('hqBody').addEventListener('click', (e) => { const b = e.target.closest('[data-hq]'); if (b) hqAction(b); });
 window.QBQ.renderHalaqa = renderHalaqa;
-// ---- Qur'an buddy: two friends who see each other's week. pairs/{id} = { a, b, aName, t } (b is empty until the friend accepts);
+// ---- Qur'an buddies: pairs of friends who see each other's week. You can have several; each is its own pair, so buddies
+// don't see one another. pairs/{id} = { a, b, aName, t } (b is empty until the friend accepts);
 // pairs/{id}/members/{uid} = each one's summary, readable by the two of them only
 const PC = () => (window.QBQ.staging ? 'staging_pairs' : 'pairs');
-const BD = { pending: null, inviter: '', pendingErr: false, pair: null, other: null, unsubPair: null, unsubOther: null, otherUid: '', cheered: false, armed: false, copied: false };
+const BD_MAX = 10;
+const BD = { pending: null, inviter: '', pendingErr: false, w: {}, cheered: new Set(), armed: '', copied: '' }; // w: id → { pair, other, otherUid, unsubs }
 {
   const p = new URLSearchParams(location.search), j = p.get('buddy');
   if (j && /^[a-z0-9]{6,24}$/.test(j)) {
@@ -246,120 +249,140 @@ const BD = { pending: null, inviter: '', pendingErr: false, pair: null, other: n
   }
   try { BD.pending = sessionStorage.getItem('qbq.buddy') || null; } catch (e) { BD.pending = j || null; }
 }
-const bdDonePending = () => { BD.pending = null; try { sessionStorage.removeItem('qbq.buddy'); } catch (e) { /* private mode */ } };
+const bdList = () => window.QBQ.get().buddies || [];
+const bdDrop = (id) => window.QBQ.set({ buddies: bdList().filter((b) => b.id !== id) });
+const bdDonePending = () => { BD.pending = null; BD.inviter = ''; BD.pendingErr = false; try { sessionStorage.removeItem('qbq.buddy'); } catch (e) { /* private mode */ } };
 const bdLink = (id) => `${location.origin}/?buddy=${id}`;
-async function bdPushSummary() {
-  const S = window.QBQ.get();
-  if (!fb || !user || !S.buddy || !BD.pair) return;
-  try { await fb.fsM.setDoc(fb.fsM.doc(fb.db, PC(), S.buddy.id, 'members', user.uid), window.QBQ.summary()); } catch (e) { /* retried on the next save */ }
+async function bdPushOne(id) {
+  const w = BD.w[id];
+  if (!fb || !user || !w || !w.pair) return;
+  // encouragement goes only to the buddy it was meant for
+  try { await fb.fsM.setDoc(fb.fsM.doc(fb.db, PC(), id, 'members', user.uid), window.QBQ.summary((window.QBQ.get().cheers || {})[id])); } catch (e) { /* retried on the next save */ }
+}
+const bdPushSummary = () => Promise.all(Object.keys(BD.w).map(bdPushOne));
+function bdUnwatch(id) {
+  const w = BD.w[id];
+  if (!w) return;
+  delete BD.w[id];
+  if (w.unsubPair) w.unsubPair();
+  if (w.unsubOther) w.unsubOther();
 }
 function bdWatch() {
-  const S = window.QBQ.get(), id = user && S.buddy ? S.buddy.id : null;
-  if (BD.unsubPair && BD.watching !== id) { BD.unsubPair(); BD.unsubPair = null; BD.pair = null; }
-  if (!id) { if (BD.unsubOther) { BD.unsubOther(); BD.unsubOther = null; } BD.other = null; BD.otherUid = ''; BD.watching = null; return; }
-  if (BD.unsubPair) return;
-  BD.watching = id;
-  BD.unsubPair = fb.fsM.onSnapshot(fb.fsM.doc(fb.db, PC(), id), (snap) => {
-    if (!snap.exists()) { // the pairing was ended by the other side
-      if (BD.unsubOther) { BD.unsubOther(); BD.unsubOther = null; }
-      BD.pair = null; BD.other = null; BD.otherUid = '';
-      if (BD.unsubPair) { BD.unsubPair(); BD.unsubPair = null; }
-      BD.watching = null;
-      window.QBQ.set({ buddy: null });
-      return;
-    }
-    BD.pair = snap.data();
-    const other = BD.pair.a === user.uid ? BD.pair.b : BD.pair.a;
-    if (other && other !== BD.otherUid) {
-      if (BD.unsubOther) BD.unsubOther();
-      BD.otherUid = other;
-      BD.unsubOther = fb.fsM.onSnapshot(fb.fsM.doc(fb.db, PC(), id, 'members', other), (m) => { BD.other = m.exists() ? m.data() : null; renderBuddy(); }, () => { BD.other = null; renderBuddy(); });
-    }
-    bdPushSummary();
-    renderBuddy();
-  }, () => renderBuddy());
+  const want = user ? bdList().map((b) => b.id) : [];
+  Object.keys(BD.w).filter((id) => !want.includes(id)).forEach(bdUnwatch);
+  want.filter((id) => !BD.w[id]).forEach((id) => {
+    const w = BD.w[id] = { pair: null, other: null, otherUid: '', unsubPair: null, unsubOther: null };
+    w.unsubPair = fb.fsM.onSnapshot(fb.fsM.doc(fb.db, PC(), id), (snap) => {
+      if (BD.w[id] !== w) return;
+      if (!snap.exists()) {
+        if (snap.metadata.fromCache) return;      // offline and not known yet: not the same as ended
+        bdUnwatch(id); bdDrop(id);                // the other side ended it
+        return;
+      }
+      const first = !w.pair;
+      w.pair = snap.data();
+      const other = w.pair.a === user.uid ? w.pair.b : w.pair.a;
+      if (other && other !== w.otherUid) {
+        if (w.unsubOther) w.unsubOther();
+        w.otherUid = other;
+        w.unsubOther = fb.fsM.onSnapshot(fb.fsM.doc(fb.db, PC(), id, 'members', other), (m) => { w.other = m.exists() ? m.data() : null; renderBuddy(); }, () => { w.other = null; renderBuddy(); });
+        bdPushOne(id);
+      } else if (first) bdPushOne(id);
+      renderBuddy();
+    }, () => renderBuddy());
+  });
 }
 async function bdLoadPending() {
   if (!BD.pending || !user || BD.inviter || BD.pendingErr) return;
+  if (bdList().some((b) => b.id === BD.pending)) { bdDonePending(); renderBuddy(); return; } // already your buddy, or your own link
   try {
     const d = await fb.fsM.getDoc(fb.fsM.doc(fb.db, PC(), BD.pending));
-    if (d.exists() && !d.data().b && d.data().a !== user.uid) BD.inviter = d.data().aName || '…';
-    else if (d.exists() && d.data().a === user.uid) bdDonePending(); // opened your own link
+    if (d.exists() && d.data().a === user.uid) bdDonePending();
+    else if (d.exists() && !d.data().b) BD.inviter = d.data().aName || '…';
     else BD.pendingErr = true;
   } catch (e) { BD.pendingErr = true; }
   renderBuddy();
+}
+function bdCardHtml(id, f, ar, num) {
+  const w = BD.w[id] || {}, m = w.other;
+  if (!w.pair) return `<div class="bd-one"><p class="hint">…</p></div>`; // still loading
+  if (!w.pair.b) return `<div class="bd-one"><p>${esc(f.bdWaiting)}</p><div class="hq-link"><input type="text" readonly value="${esc(bdLink(id))}" aria-label="${esc(f.bdInviteLink)}">
+    <button type="button" class="toggle" data-bd="copy" data-id="${id}">${esc(BD.copied === id ? f.hqCopied : f.hqCopy)}</button>
+    ${navigator.share ? `<button type="button" class="toggle" data-bd="share" data-id="${id}">${esc(f.hqShare)}</button>` : ''}</div>
+    <p class="hint">${esc(f.bdOne)}</p>
+    <button type="button" class="linkbtn hq-del" data-bd="end" data-id="${id}">${esc(BD.armed === id ? f.hqSure : f.bdCancel)}</button></div>`;
+  const end = `<button type="button" class="linkbtn hq-del" data-bd="end" data-id="${id}">${esc(BD.armed === id ? f.hqSure : f.bdEnd)}</button>`;
+  if (!m) return `<div class="bd-one"><p class="hint">${esc(f.bdNoData)}</p>${end}</div>`;
+  const nm = (ar ? m.nameAr || m.name : m.name || m.nameAr) || f.bdYou, cur = m.week === window.QBQ.week, sep = ar ? ' — ' : ' · ';
+  const range = m.from && m.to ? window.QBQ.fmt(m.from, m.to) : '—';
+  const stats = cur ? `${f.hqTicked(num(m.done || 0), num(m.total || 0))}${m.tasmee ? `${sep}${f.hqTasmee}` : ''}` : f.hqSeen(new Date(m.t || 0).toLocaleDateString(ar ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }));
+  const sub = [range, m.weeks > 1 ? f.hqWeek(num(m.wk), num(m.weeks)) : '', f.hqMem(num(m.mem || 0)), m.streak > 1 ? f.hqStreak(num(m.streak)) : ''].filter(Boolean).join(sep);
+  return `<div class="bd-one"><div class="hq-m${cur && m.total && m.done / m.total >= 0.8 ? ' good' : ''}"><div class="qh"><strong>${esc(nm)}</strong><span>${esc(stats)}</span></div>
+      <div class="hq-sub">${esc(sub)}</div>
+      <div class="hq-bar"><span style="--p:${cur && m.total ? Math.min(1, m.done / m.total) : 0}"></span></div></div>
+    ${m.cheer && Date.now() - m.cheer < 2 * 864e5 ? `<p class="bd-cheer">${esc(f.bdGotCheer(nm))}</p>` : ''}
+    <div class="keep-actions"><button type="button" class="toggle save" data-bd="cheer" data-id="${id}"${BD.cheered.has(id) ? ' disabled' : ''}>${esc(BD.cheered.has(id) ? f.bdCheered : f.bdCheer(nm))}</button></div>${end}</div>`;
 }
 function renderBuddy() {
   const card = document.getElementById('bdCard');
   if (!card) return;
   card.hidden = !fb || !authKnown;
   if (card.hidden) return;
-  const f = window.QBQ.FX(), S = window.QBQ.get(), ar = document.documentElement.lang === 'ar', num = window.QBQ.num;
+  bdWatch();                                     // the list may just have arrived from the cloud
+  const f = window.QBQ.FX(), ar = document.documentElement.lang === 'ar', num = window.QBQ.num, list = bdList();
   document.getElementById('bdTitle').textContent = f.bdTitle;
   document.getElementById('bdLede').textContent = f.bdLede;
   let h = '';
   if (!user) h = `<p class="hint">${esc(BD.pending ? f.bdSignInJoin : f.bdSignIn)}</p>`;
   else {
-    if (BD.pending && !S.buddy) {
-      if (BD.pendingErr) h += `<p class="hq-note">${esc(f.bdNotFound)}</p>`;
-      else if (BD.inviter) h += `<div class="hq-join"><p>${esc(f.bdInviteQ(BD.inviter))}</p><div class="keep-actions"><button type="button" class="toggle save" data-bd="accept">${esc(f.bdAccept)}</button><button type="button" class="toggle" data-bd="nojoin">${esc(f.bdNotNow)}</button></div></div>`;
-    }
-    if (!S.buddy) {
-      if (!BD.pending || BD.pendingErr) h += `<button type="button" class="toggle save" data-bd="invite">${esc(f.bdInvite)}</button>`;
-    } else if (!BD.pair || !BD.pair.b) {
-      h += `<p>${esc(f.bdWaiting)}</p><div class="hq-link"><input type="text" readonly value="${esc(bdLink(S.buddy.id))}" aria-label="${esc(f.bdInvite)}">
-        <button type="button" class="toggle" data-bd="copy">${esc(BD.copied ? f.hqCopied : f.hqCopy)}</button>
-        ${navigator.share ? `<button type="button" class="toggle" data-bd="share">${esc(f.hqShare)}</button>` : ''}</div>
-        <button type="button" class="linkbtn hq-del" data-bd="end">${esc(BD.armed ? f.hqSure : f.bdCancel)}</button>`;
-    } else {
-      const m = BD.other;
-      if (!m) h += `<p class="hint">${esc(f.bdNoData)}</p>`;
-      else {
-        const nm = (ar ? m.nameAr || m.name : m.name || m.nameAr) || f.bdYou, cur = m.week === window.QBQ.week;
-        const range = m.from && m.to ? window.QBQ.fmt(m.from, m.to) : '—';
-        const stats = cur ? `${f.hqTicked(num(m.done || 0), num(m.total || 0))}${m.tasmee ? ` · ${f.hqTasmee}` : ''}` : f.hqSeen(new Date(m.t || 0).toLocaleDateString(ar ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }));
-        h += `<div class="hq-m${cur && m.total && m.done / m.total >= 0.8 ? ' good' : ''}"><div class="qh"><strong>${esc(f.bdYou)}: ${esc(nm)}</strong><span>${esc(stats)}</span></div>
-          <div class="hq-sub">${esc(range)}${m.weeks > 1 ? ` · ${esc(f.hqWeek(num(m.wk), num(m.weeks)))}` : ''} · ${esc(f.hqMem(num(m.mem || 0)))}${m.streak > 1 ? ` · ${esc(f.hqStreak(num(m.streak)))}` : ''}</div>
-          <div class="hq-bar"><span style="--p:${m.total ? Math.min(1, m.done / m.total) : 0}"></span></div></div>`;
-        if (m.cheer && Date.now() - m.cheer < 2 * 864e5) h += `<p class="bd-cheer">${esc(f.bdGotCheer(nm))}</p>`;
-        h += `<div class="keep-actions"><button type="button" class="toggle save" data-bd="cheer"${BD.cheered ? ' disabled' : ''}>${esc(BD.cheered ? f.bdCheered : f.bdCheer(nm))}</button></div>`;
-      }
-      h += `<button type="button" class="linkbtn hq-del" data-bd="end">${esc(BD.armed ? f.hqSure : f.bdEnd)}</button>`;
-    }
+    const full = list.length >= BD_MAX;
+    if (BD.pending && BD.pendingErr) h += `<p class="hq-note">${esc(f.bdNotFound)}</p>`;
+    else if (BD.pending && BD.inviter) h += `<div class="hq-join"><p>${esc(f.bdInviteQ(BD.inviter))}</p><div class="keep-actions">${full ? '' : `<button type="button" class="toggle save" data-bd="accept">${esc(f.bdAccept)}</button>`}<button type="button" class="toggle" data-bd="nojoin">${esc(f.bdNotNow)}</button></div></div>`;
+    // friends first, then the invitations still waiting
+    const on = (id) => !!(BD.w[id] && BD.w[id].pair && BD.w[id].pair.b);
+    h += [...list.filter((b) => on(b.id)), ...list.filter((b) => !on(b.id))].map((b) => bdCardHtml(b.id, f, ar, num)).join('');
+    h += full ? `<p class="hint">${esc(f.bdFull(num(BD_MAX)))}</p>` : `<button type="button" class="toggle${list.length ? '' : ' save'}" data-bd="invite">${esc(list.length ? f.bdInviteMore : f.bdInvite)}</button>`;
   }
   document.getElementById('bdBody').innerHTML = h;
 }
 async function bdAction(b) {
-  const act = b.dataset.bd, S = window.QBQ.get(), f = window.QBQ.FX();
+  const act = b.dataset.bd, id = b.dataset.id, f = window.QBQ.FX();
   if (!fb || !user) return;
+  if (!navigator.onLine && (act === 'invite' || act === 'accept')) { alert(f.hqErr); return; }
   const { fsM, db } = fb;
   try {
     if (act === 'invite') {
-      const id = hqId();
-      await fsM.setDoc(fsM.doc(db, PC(), id), { a: user.uid, b: null, aName: (window.QBQ.summary().nameAr && document.documentElement.lang === 'ar' ? window.QBQ.summary().nameAr : window.QBQ.summary().name) || user.displayName || '', t: Date.now() });
-      window.QBQ.set({ buddy: { id } });
+      if (bdList().length >= BD_MAX) return;
+      b.disabled = true;
+      const nid = hqId(), s = window.QBQ.summary();
+      const aName = ((document.documentElement.lang === 'ar' && s.nameAr) || s.name || user.displayName || '').slice(0, 40);
+      await fsM.setDoc(fsM.doc(db, PC(), nid), { a: user.uid, b: null, aName, t: Date.now() });
+      window.QBQ.set({ buddies: [...bdList(), { id: nid }] });
     } else if (act === 'accept') {
-      await fsM.updateDoc(fsM.doc(db, PC(), BD.pending), { b: user.uid, t: Date.now() });
-      window.QBQ.set({ buddy: { id: BD.pending } });
+      const pid = BD.pending;
+      if (!pid || bdList().length >= BD_MAX) return;
+      b.disabled = true;
+      await fsM.updateDoc(fsM.doc(db, PC(), pid), { b: user.uid, t: Date.now() });
       bdDonePending();
+      window.QBQ.set({ buddies: [...bdList(), { id: pid }] });
     } else if (act === 'nojoin') {
       bdDonePending();
     } else if (act === 'end') {
-      if (!BD.armed) { BD.armed = true; setTimeout(() => { BD.armed = false; renderBuddy(); }, 4000); renderBuddy(); return; }
-      BD.armed = false;
-      const id = S.buddy.id;
-      await fsM.deleteDoc(fsM.doc(db, PC(), id, 'members', user.uid)).catch(() => {});
-      await fsM.deleteDoc(fsM.doc(db, PC(), id)).catch(() => {});
-      window.QBQ.set({ buddy: null });
+      if (BD.armed !== id) { BD.armed = id; setTimeout(() => { if (BD.armed === id) { BD.armed = ''; renderBuddy(); } }, 4000); renderBuddy(); return; }
+      BD.armed = '';
+      bdUnwatch(id);
+      bdDrop(id);                                 // gone here at once; the friend's side follows
+      fsM.deleteDoc(fsM.doc(db, PC(), id, 'members', user.uid)).catch(() => {});
+      fsM.deleteDoc(fsM.doc(db, PC(), id)).catch(() => {});
     } else if (act === 'cheer') {
-      window.QBQ.set({ cheer: Date.now() });   // goes out with the next summary
-      BD.cheered = true;
-      await bdPushSummary();
+      BD.cheered.add(id);
+      window.QBQ.set({ cheers: { ...(window.QBQ.get().cheers || {}), [id]: Date.now() } });
+      await bdPushOne(id);
     } else if (act === 'copy') {
-      await navigator.clipboard.writeText(bdLink(S.buddy.id));
-      BD.copied = true; setTimeout(() => { BD.copied = false; renderBuddy(); }, 2000);
+      await navigator.clipboard.writeText(bdLink(id));
+      BD.copied = id; setTimeout(() => { BD.copied = ''; renderBuddy(); }, 2000);
     } else if (act === 'share') {
-      await navigator.share({ text: f.bdShareText, url: bdLink(S.buddy.id) }).catch(() => {});
+      await navigator.share({ text: f.bdShareText, url: bdLink(id) }).catch(() => {});
     }
   } catch (e) { alert(f.hqErr); }
   bdWatch(); renderBuddy();

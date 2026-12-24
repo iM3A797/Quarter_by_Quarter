@@ -21,6 +21,7 @@ for (const G of ['groups', 'staging_groups']) {
   await t('cannot create a halaqa owned by someone else', assertFails(setDoc(doc(sara, G, 'x1'), { owner: 'teacher', name: 'x', t: 1 })));
   await t('cannot add extra fields to a halaqa', assertFails(setDoc(doc(teacher, G, 'x2'), { owner: 'teacher', name: 'x', t: 1, admin: true })));
   await t('signed-out people cannot read a halaqa', assertFails(getDoc(doc(anon, G, 'abc123'))));
+  await t('nobody can list the halaqas (codes stay secret)', assertFails(getDocs(collection(sara, G))));
   await t('a student with the code can read its name', assertSucceeds(getDoc(doc(sara, G, 'abc123'))));
   await t('a student cannot rename it', assertFails(updateDoc(doc(sara, G, 'abc123'), { name: 'mine' })));
   await t('a student joins (writes own summary)', assertSucceeds(setDoc(doc(sara, G, 'abc123', 'members', 'sara'), sum())));
@@ -44,6 +45,8 @@ for (const PR of ['pairs', 'staging_pairs']) {
   const eve = env.authenticatedContext('eve').firestore();
   console.log(`--- ${PR}`);
   await t('invite a buddy', assertSucceeds(setDoc(doc(mo, PR, 'p1'), { a: 'mo', b: null, aName: 'Mo', t: 1 })));
+  await t('nobody can list open invitations', assertFails(getDocs(collection(eve, PR))));
+  await t('an invitation opens by its code', assertSucceeds(getDoc(doc(ali, PR, 'p1'))));
   await t('cannot invite as someone else', assertFails(setDoc(doc(ali, PR, 'p2'), { a: 'mo', b: null, aName: 'x', t: 1 })));
   await t('cannot create an already-accepted pair', assertFails(setDoc(doc(ali, PR, 'p3'), { a: 'ali', b: 'eve', aName: 'x', t: 1 })));
   await t('cannot accept your own invite', assertFails(updateDoc(doc(mo, PR, 'p1'), { b: 'mo', t: 2 })));

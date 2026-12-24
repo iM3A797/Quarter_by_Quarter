@@ -39,13 +39,18 @@ jobs:
           distribution: temurin
           java-version: 21
       - name: Install
-        run: npm install --no-save firebase-tools@13.29.1 @firebase/rules-unit-testing@3.0.4 firebase@10.14.1
+        run: npm install --no-save firebase-tools@13.29.1 @firebase/rules-unit-testing@3.0.4 firebase@10.14.1 firebase11@npm:firebase@11.0.2 playwright@1.49.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
       - name: Run rules test
         run: npx firebase emulators:exec --project demo-qbq --only firestore "node tests/rules.test.mjs firestore.rules"
+      # several people at once: buddies and a halaqa, app and rules together
+      - name: Run buddies test
+        run: npx firebase emulators:exec --project demo-qbq --only firestore "node tests/buddies.e2e.mjs"
 
   hosting-live:
     if: github.ref == 'refs/heads/main'
-    needs: smoke-test
+    needs: [smoke-test, rules-test]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,7 +63,7 @@ jobs:
 
   hosting-staging:
     if: github.ref == 'refs/heads/staging'
-    needs: smoke-test
+    needs: [smoke-test, rules-test]
     runs-on: ubuntu-latest
     outputs:
       url: ${{ steps.deploy.outputs.details_url }}
