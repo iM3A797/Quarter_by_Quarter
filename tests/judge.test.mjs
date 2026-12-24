@@ -72,6 +72,11 @@ check(other / all < 0.002, `and other words marked by mistake: ${other} of ${all
   check(r.notes.map((n) => n.code).join() === 'b,k', `the rules that were missed are named (${r.notes.map((n) => n.code + n.i)})`);
   r = J.judge(timed(ws.flatMap((w, i) => (i === 10 ? [say(w, { b: 2 }), 1] : [say(w)]))), a);
   check(!r.notes.length, 'stopping on a word before its hamzah: no madd is asked for');
+  const M = passage(262, 262), mw = M[0].text.split(' '), sep = mw.filter((w) => w.includes('b')).length;
+  r = J.judge(timed(mw.map((w) => say(w, { b: 2 }))), M);
+  check(r.qasr && !r.notes.some((n) => n.code === 'b'), `short in all ${sep} places: a way of reading, not a mistake`);
+  let odd = 0; r = J.judge(timed(mw.map((w) => say(w, w.includes('b') && ++odd === 2 ? { b: 2 } : {}))), M);
+  check(!r.qasr && r.notes.filter((n) => n.code === 'b').length === 1, 'short in one place and long in the others: that place is noted');
   r = J.judge(timed(ws.map((w) => say(w, { b: 2 }))), a, { munfasil: 2 });
   check(!r.notes.length, 'a reader who shortens the separated madd by choice is not corrected');
 }

@@ -105,6 +105,15 @@ await Promise.all([...['en', 'ar'].map(async (lang) => {
   await page.click('.rc-take'); await page.waitForSelector('#rcPlay');
   check(await secs(page) >= 5, 'a recording cut short is kept');
 })(),
+(async () => {                                  // the checker stops working (a phone with too little memory, no connection)
+  const page = await open('en');
+  await page.context().route('**/js/hear-worker.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'onmessage = ({ data: q }) => { if (q.ask === "ready") postMessage({ id: q.id, done: { ready: true, mb: 133 } }); else throw new Error("out of memory"); };' }));
+  await record(page); await page.waitForTimeout(2600); await page.click('[data-rc="finish"]'); await page.waitForSelector('[data-rc="judge"]');
+  await page.click('[data-rc="judge"]');
+  check(await page.waitForFunction(() => /didn’t finish/.test(document.querySelector('#rcMsg').textContent)).then(() => true, () => false), 'a check that fails says so');
+  check(await page.locator('[data-rc="judge"]').count() === 1 && await secs(page) > 2, 'and the recording is safe, ready to try again');
+  check(await page.evaluate(() => window.QBQ.recording === false), 'and the app can update again');
+})(),
 (async () => {                                  // a browser whose audio thread never starts
   const page = await open('en', true, () => { AudioWorklet.prototype.addModule = () => new Promise(() => {}); });
   await page.click('[data-rc="start"]'); await page.waitForSelector('.rc-now');

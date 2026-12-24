@@ -24,6 +24,7 @@ const files = async () => (list ||= [...((await LiteRt.supportsFeature('relaxedS
 const STORE = 'qbq-hear-v1';                       // one cache for each version of the files
 const RATE = 16000, FRAME = 0.04;                  // samples a second; seconds in one of the model's steps
 const LETTERS = [...'\0\0ءبتثجحخدذرزسشصضطظعغفقكلمنهوياۦۥَُِ۪ـٲڇں۾ؙۜ'];
+const FATHA = LETTERS.indexOf('َ');                 // then ḍammah and kasrah
 const PHONEMES = 4, LEVELS = 11;                   // which of the model's outputs are the sounds, and how many come first
 
 async function stored() {
@@ -94,7 +95,12 @@ async function listen(M, frames, say) {
     const lg = await res[PHONEMES].data(), V = res[PHONEMES].shape[2];
     for (let t = 0; t < STEPS && at < most; t++, at++) {
       let best = 0; for (let v = 1; v < V; v++) if (lg[t * V + v] > lg[t * V + best]) best = v;
-      if (best !== prev && best > 1) out.push({ c: LETTERS[best], t: at * FRAME });
+      if (best !== prev && best > 1) {
+        const h = { c: LETTERS[best], t: at * FRAME };
+        // for a short vowel: how likely the model found each of the three (fatḥah, ḍammah, kasrah)
+        if (best >= FATHA && best <= FATHA + 2) { let sum = 0; for (let v = 0; v < V; v++) sum += Math.exp(lg[t * V + v] - lg[t * V + best]); h.v = [0, 1, 2].map((d) => +(Math.exp(lg[t * V + FATHA + d] - lg[t * V + best]) / sum).toFixed(3)); }
+        out.push(h);
+      }
       prev = best;
     }
     res.slice(0, LEVELS + 1).forEach((o) => o.delete());
@@ -114,6 +120,6 @@ onmessage = async ({ data: q }) => {
     const n = q.pieces.reduce((s, p) => s + p.length, 0), pad = RATE / 2, wav = new Float32Array(n + 2 * pad); let k = pad;
     for (const p of q.pieces) { for (let i = 0; i < p.length; i++) wav[k + i] = p[i] / 32768; k += p.length; }
     const heard = await listen(M, await spectrum(M, wav), say);
-    postMessage({ id: q.id, done: heard.map((h) => ({ c: h.c, t: Math.max(0, h.t - pad / RATE) })) });
+    postMessage({ id: q.id, done: heard.map((h) => ({ ...h, t: Math.max(0, h.t - pad / RATE) })) });
   } catch (e) { postMessage({ id: q.id, error: String((e && e.message) || e) }); }
 };

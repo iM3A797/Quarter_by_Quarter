@@ -1,0 +1,60 @@
+# Checking a recitation: how it works and how good it is
+
+The user records a passage from memory; the app says which words were left out or changed, which ayat were skipped, and
+where some tajwīd rules were missed. Everything happens on the user's device.
+
+## The parts
+
+| Part | File |
+|---|---|
+| Microphone → 16 kHz sound, written to the device every five seconds | `rec-core.js`, `rec-worklet.js`, `recite.js` |
+| Sound → what was heard, letter by letter with its length (the Quran Muaalem model, in a background worker) | `hear.js`, `hear-worker.js` |
+| How every word of the Qur'an should sound, and its rules | `data/sounds.json`, `data/tajweed.json` (built by `tools/`) |
+| Comparing the two | `judge.js` |
+| Marks on the ayat, the reader's voice at a word, the sheikh, removing a mark | `recite.js` |
+
+## What it says, and what it leaves unsaid
+
+A wrong "you made a mistake" about the Qur'an is worse than a missed one, so a kind of note is shown only where it was
+measured to be right almost every time.
+
+- **Shown:** words left out or changed, skipped ayat; madd before a hamzah read too short, ghunnah cut short, ikhfāʾ, iqlāb and
+  qalqalah left out.
+- **Not shown:** natural madd (right only 22% of the time on learners) and changed letters (8% together with vowels).
+  The app says so and sends the reader to a teacher.
+- A reader who shortens the separated madd in every place reads by a known way of Ḥafṣ, so nothing is marked.
+- The first and last word of a recording are often cut, so they are never called wrong.
+
+## Measurements (December 2026)
+
+Real sound: 18 reciters from everyayah.com, the passages and mistakes put together from word timings of Quran.com. "Left out" and
+"changed" words were cut out of, or replaced in, the sound itself.
+
+| | Quran Muaalem + `judge.js` | Tilawa 3.0 | Tilawa 2.5 |
+|---|---|---|---|
+| Correct recitation, 61 minutes, 2631 words: words wrongly marked | **0** | 1 | 1 |
+| Same: rule notes | **8** | 64 | 99 |
+| Words left out, found | **38 of 40** | 32 | 33 |
+| Words changed, found | **36 of 43** (6 more "unclear") | 26 | 32 |
+| Ayat skipped, found | **28 of 28** | 28 | 28 |
+
+Through a simulated poor phone (narrow band, echo, noise, heavy compression) the first column stays the same: 0 wrongly
+marked words, 37 of 40, 37 of 43 and 28 of 28.
+
+Real learners: 159 people from 5 to 68 years old reciting part of 5:109, against what experts wrote down
+([qdat_bench](https://huggingface.co/datasets/obadx/qdat_bench)). `tests/judge.test.mjs` repeats this on every change.
+
+| | Right when it is said | Found |
+|---|---|---|
+| Words wrongly marked | 0 of 1272 | |
+| Separated madd too short | 34 of 35 | 87% |
+| Ghunnah cut short | 22 of 22 | 79% |
+| Ikhfāʾ left out | 44 of 44 | 92% |
+| Qalqalah left out | 24 of 25 | 47% |
+
+## Limits
+
+- Only Ḥafṣ ʿan ʿĀṣim. Fast recitation (ḥadr) was not measured.
+- The rules were measured on learners in one ayah only. Iqlāb, connected and necessary madd were not measured on learners at all.
+- Speed and memory on real phones are not measured yet. On a desktop processor with one thread it takes about a sixth of the
+  recording's length.

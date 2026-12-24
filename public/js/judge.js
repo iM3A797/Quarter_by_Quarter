@@ -160,6 +160,7 @@ const JUDGE = (() => {
       const t1 = B[a.last].t1, t0 = B[b.first].t0;
       return t1 !== undefined && t0 !== undefined && t0 - t1 > PAUSE;
     };
+    let sep = 0;                                   // separated madds that were heard
     A.forEach((a, k) => {
       if (!a.code) return;
       const w = words[a.w], b = at(k), lastOfWord = k === w.to - 1, firstOfWord = k === w.from;
@@ -167,6 +168,7 @@ const JUDGE = (() => {
       const joins = (lastOfWord && 'bklm'.includes(a.code)) || (firstOfWord && 'hj'.includes(a.code));
       if (joins && stop(firstOfWord ? a.w - 1 : a.w)) return;
       if (a.code === 'b' && opts.munfasil === 2) return;
+      if (a.code === 'b' && b.c === a.c) sep++;
       let say = false;
       if ('bc'.includes(a.code)) say = b.c === a.c && b.n < 3;
       if (a.code === 'd') say = b.c === a.c && b.n < 4;
@@ -176,10 +178,14 @@ const JUDGE = (() => {
       if ('qr'.includes(a.code)) say = b.c === a.c && !b.q && (a.code === 'q' || a.w === l || stop(a.w));
       if (say) notes.push({ g: w.g, i: w.i, code: a.code, held: b.n, t: b.t0 });
     });
+    // Reading the separated madd short everywhere is a known way of Ḥafṣ (by the way of aṭ-Ṭayyibah), not a mistake: on
+    // correct recitations, reciters do it in every place or in none. Only a mixture is worth a note.
+    const short = notes.filter((x) => x.code === 'b').length, qasr = sep >= 2 && short / sep >= 0.75;
+    if (qasr) for (let x = notes.length - 1; x >= 0; x--) if (notes[x].code === 'b') notes.splice(x, 1);
     const time = (j, k) => (j >= 0 ? B[j][k] : undefined);
     // did the reader recite these ayat at all?
     const fits = f >= 0 && agree >= 3 && ok.slice(f, l + 1).filter(Boolean).length >= (l - f + 1) * 0.4;
-    return { fits, words: words.map((w) => ({ g: w.g, i: w.i, state: w.state, t0: time(w.first, 't0'), t1: time(w.last, 't1') })), notes, skipped };
+    return { fits, qasr, words: words.map((w) => ({ g: w.g, i: w.i, state: w.state, t0: time(w.first, 't0'), t1: time(w.last, 't1') })), notes, skipped };
   }
   return { judge, heardGroups, rightGroups };
 })();

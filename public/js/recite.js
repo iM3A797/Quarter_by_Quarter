@@ -20,6 +20,7 @@ const RC_TXT = {
     judge: 'Check my recitation', again: 'Check again', judging: (p) => `Checking your recitation… ${p}%`, getting: (p) => `Downloading the checker… ${p}%`, judgeFail: 'Checking didn’t finish. Try again; the recording is safe.',
     fetchQ: (mb) => `Checking needs a one-time download of ${mb} MB. Wi-Fi is best. Everything after that happens on this device, even without internet.`, fetchYes: 'Download and check', later: 'Later',
     small: 'There isn’t enough free space on this device for the checker. Free some space, or delete old recordings, and try again.', by: 'It listens with the Quran Muaalem model', lic: 'license',
+    resQasr: 'You read the separated madd short (two counts) throughout. That is a known way of Ḥafṣ, by the way of aṭ-Ṭayyibah; by the way of ash-Shāṭibiyyah it is four or five counts.',
     nofit: 'What we heard doesn’t match these ayat. Check that you chose the right passage, and that the recording is clear.',
     res: 'What we heard', resRead: (a, b) => `${a} of ${b} words read`, resNone: 'No words to review. May Allah keep it firm in your heart.', resWords: (n) => `Words to review: ${n}`, resRules: (n) => `Tajwīd places to review: ${n}`, resLeft: (n, raw) => `Not reached: ${n} ${raw === 1 ? 'word' : 'words'}`,
     st: { missing: 'We didn’t hear this word.', wrong: 'We heard something else here.', skipped: 'This ayah wasn’t read.', unclear: 'We couldn’t hear this word clearly.', unread: 'The recording stops before this word.' },
@@ -46,6 +47,7 @@ const RC_TXT = {
     judge: 'قيّم تلاوتي', again: 'أعد التقييم', judging: (p) => `جارٍ تقييم تلاوتك… ${p}٪`, getting: (p) => `جارٍ تنزيل المقيّم… ${p}٪`, judgeFail: 'لم يكتمل التقييم. حاول مرة أخرى؛ والتسجيل محفوظ.',
     fetchQ: (mb) => `يحتاج التقييم إلى تنزيل ${mb} ميجابايت مرة واحدة، والأفضل عبر Wi-Fi. بعدها يتم كل شيء على هذا الجهاز، حتى بدون إنترنت.`, fetchYes: 'نزّل وقيّم', later: 'لاحقًا',
     small: 'لا توجد مساحة كافية على هذا الجهاز لتنزيل المقيّم. وفّر مساحة أو احذف تسجيلات قديمة، ثم حاول مرة أخرى.', by: 'يستمع بنموذج «المعلم القرآني»', lic: 'الرخصة',
+    resQasr: 'قرأت المد المنفصل بالقصر (حركتين) في كل المواضع، وهو وجه معروف لحفص من طريق الطيبة. أما من طريق الشاطبية فيُمد أربع حركات أو خمسًا.',
     nofit: 'ما سمعناه لا يشبه هذه الآيات. تأكد أنك اخترت الموضع الصحيح، وأن التسجيل واضح.',
     res: 'ما سمعناه', resRead: (a, b) => `قرأت ${a} من ${b} كلمة`, resNone: 'لا توجد كلمات تحتاج مراجعة. ثبّته الله في قلبك.', resWords: (n) => `كلمات تحتاج مراجعة: ${n}`, resRules: (n) => `مواضع تجويد تحتاج مراجعة: ${n}`, resLeft: (n, raw) => `لم تصل إليها: ${raw === 1 ? 'كلمة واحدة' : raw === 2 ? 'كلمتان' : raw <= 10 ? `${n} كلمات` : `${n} كلمة`}`,
     st: { missing: 'لم نسمع هذه الكلمة.', wrong: 'سمعنا هنا شيئًا آخر.', skipped: 'لم تُقرأ هذه الآية.', unclear: 'لم نسمع هذه الكلمة بوضوح.', unread: 'انتهى التسجيل قبل هذه الكلمة.' },
@@ -251,7 +253,7 @@ async function rcJudge(t, agreed) {
     const heard = await window.QBQ.hear(pieces, (what, p) => { RC.busy.what = what; RC.busy.p = Math.round(p * 100); const e = $('#rcBusy'); if (e) e.textContent = RX()[what](num(RC.busy.p)); });
     const ayat = []; for (let g = t.from; g <= t.to; g++) ayat.push({ g, text: snd.ayat[g - 1] });
     const r = JUDGE.judge(heard, ayat, { munfasil: S.rcQasr ? 2 : 4 });
-    t.result = { v: 1, at: Date.now(), fits: r.fits, off: [], notes: r.notes.map((n) => ({ ...n, t: +(n.t || 0).toFixed(2) })), words: r.words.filter((w) => w.state !== 'ok').map((w) => [w.g, w.i, w.state]),
+    t.result = { v: 1, at: Date.now(), fits: r.fits, qasr: r.qasr, off: [], notes: r.notes.map((n) => ({ ...n, t: +(n.t || 0).toFixed(2) })), words: r.words.filter((w) => w.state !== 'ok').map((w) => [w.g, w.i, w.state]),
       times: r.words.filter((w) => w.t0 !== undefined).map((w) => [w.g, w.i, +w.t0.toFixed(2)]), total: r.words.length };
     await rcPut(t);
   } catch (e) { RC.msg = 'judgeFail'; }
@@ -279,7 +281,7 @@ function rcResult(t, f) {
   const c = rcCount(t), read = res.total - c.words - c.left - c.unclear;
   const line = (s, cls) => `<li${cls ? ` class="${cls}"` : ''}>${esc(s)}</li>`;
   return `<div class="rc-info" id="rcRes"><h3>${esc(f.res)}</h3><ul class="rc-sum">${line(f.resRead(num(Math.max(0, read)), num(res.total)))}
-    ${c.words ? line(f.resWords(num(c.words)), 'bad') : c.left ? '' : line(f.resNone, 'good')}${c.rules ? line(f.resRules(num(c.rules)), 'rule') : ''}${c.left ? line(f.resLeft(num(c.left), c.left)) : ''}</ul>
+    ${c.words ? line(f.resWords(num(c.words)), 'bad') : c.left ? '' : line(f.resNone, 'good')}${c.rules ? line(f.resRules(num(c.rules)), 'rule') : ''}${c.left ? line(f.resLeft(num(c.left), c.left)) : ''}${res.qasr ? line(f.resQasr) : ''}</ul>
     ${c.words || c.rules || c.unclear ? `<p class="hint">${esc(f.tapMark)}</p>` : ''}</div>`;
 }
 function rcWordInfo(t, f) {
