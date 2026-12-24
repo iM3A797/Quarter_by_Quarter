@@ -102,8 +102,10 @@ const omar = await person('omar', 'Omar', hq);
 await omar.click('[data-hq="join"]');
 check(await sees(mo, '#hqBody .hq-m strong', 'Omar'), 'the teacher sees a student who joined');
 // an account from before several buddies keeps its buddy
-const old = await person('zed', 'Zed', 'http://localhost/', { buddy: { id: 'aaaaaaaaaa' } });
-check(await old.evaluate(() => { const s = window.QBQ.get(); return s.buddy === undefined; }), 'the old single buddy is converted');
+const pair = await sara.evaluate(() => window.QBQ.get().buddies[0].id);
+const old = await person('sara', 'Sara', 'http://localhost/', { buddy: { id: pair }, _t: Date.now() + 60000 });
+await sees(old, '#bdBody strong', 'Mo');
+check(await names(old) === 'Mo' && await old.evaluate(() => window.QBQ.get().buddy === undefined), 'a buddy saved by an older version is still there');
 const errs = [mo, ali, sara, eve, mo2, omar, old].flatMap((p) => p.errors);
 check(!errs.length, `no page errors ${errs.join(' | ')}`);
 await browser.close();
