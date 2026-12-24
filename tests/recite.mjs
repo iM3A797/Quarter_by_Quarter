@@ -32,7 +32,7 @@ const record = async (page) => {
   await page.waitForSelector('#rcClock', { timeout: 15000 }).catch(async (e) => { console.log('the microphone did not start:', await page.innerText('#rcBody'), await page.evaluate(() => RC.rec && `${RC.rec.state} ${RC.rec.ctx && RC.rec.ctx.state} stream ${!!RC.rec.stream}`)); throw e; });
 };
 // a stand-in for the listening model: the chosen ayat as they sound, with mistakes put in: 3:93 word 3 left out, word 9 (حَرَّمَ)
-// said as another word, 3:94 not read, and the madd of بَنِيٓ إِسۡرَٰٓءِيلَ in 3:93 cut to two counts
+// said as another word, the kasrah of word 14 (قَبۡلِ) said as a fatḥah, 3:94 not read, and the madd of بَنِيٓ إِسۡرَٰٓءِيلَ in 3:93 cut to two counts
 const standIn = async () => {
   const snd = (await (await fetch('/data/sounds.json')).json()).ayat, LEN = { a: 2, b: 4, c: 4, d: 6, e: 4, g: 4, h: 4, j: 4, k: 3, l: 3, m: 3 };
   const say = (w, o = {}) => { let x = ''; for (const m of w.matchAll(/(([^a-z])\2?)([a-z]?)/g)) x += m[2].repeat(o[m[3]] || LEN[m[3]] || m[1].length) + ('qr'.includes(m[3] || '-') ? 'ڇ' : ''); return x; };
@@ -41,7 +41,7 @@ const standIn = async () => {
     window.fetched = true; window.gotSound = pieces.reduce((n, p) => n + p.length, 0); on('getting', 0.5); on('judging', 0.4);
     await new Promise((r) => setTimeout(r, 300));
     const out = []; let t = 0;
-    for (const g of [386, 388, 389]) { snd[g - 1].split(' ').forEach((w, i) => { if (g === 386 && i === 2) return; for (const c of g === 386 && i === 8 ? 'كِتَاابِن' : say(w, g === 386 && i === 4 ? { b: 2 } : {})) { out.push({ c, t }); t += 0.02; } }); t += 0.6; }
+    for (const g of [386, 388, 389]) { snd[g - 1].split(' ').forEach((w, i) => { if (g === 386 && i === 2) return; for (const c0 of g === 386 && i === 8 ? 'كِتَاابِن' : say(w, g === 386 && i === 4 ? { b: 2 } : {})) { const c = g === 386 && i === 13 && c0 === 'ِ' ? 'َ' : c0, v = ['َ', 'ُ', 'ِ'].map((z) => (z === c ? 0.999 : 0)); out.push('َُِ'.includes(c) ? { c, t, v } : { c, t }); t += 0.02; } }); t += 0.6; }
     return out;
   };
 };
@@ -86,8 +86,9 @@ await Promise.all([...['en', 'ar'].map(async (lang) => {
   check(await at('.rm-missing') === '386:2', `${lang}: the word left out is marked (${await at('.rm-missing')})`);
   check(await at('.rm-wrong') === '386:8', `${lang}: the changed word is marked (${await at('.rm-wrong')})`);
   check((await at('.rm-skipped')).split(',').every((x) => x.startsWith('387:')) && await page.locator('.rm-skipped').count() > 5, `${lang}: the ayah that was not read is marked`);
-  check(await at('.rm-rule') === '386:4', `${lang}: the short madd is marked (${await at('.rm-rule')})`);
-  await page.click('.rm-rule'); check(/about 2 counts|نحو حركتين/.test(await page.innerText('#rcWordInfo')), `${lang}: and says how long it sounded`);
+  check(await at('.rm-rule') === '386:4,386:13', `${lang}: the changed vowel and the short madd are marked (${await at('.rm-rule')})`);
+  await page.click('.rm-rule >> nth=1'); check(/heard a fatḥah here instead of the kasrah|سمعنا هنا فتحة بدل الكسرة/.test(await page.innerText('#rcWordInfo')), `${lang}: and says which vowel`);
+  await page.click('.rm-rule >> nth=0'); check(/about 2 counts|نحو حركتين/.test(await page.innerText('#rcWordInfo')), `${lang}: and says how long it sounded`);
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/result_${lang}.png`, fullPage: true });
   const before = await page.innerText('.rc-sum .bad');
   await page.click('.rm-missing'); await page.click('[data-rc="mine"]'); check(await page.$eval('#rcPlay', (a) => !a.paused), `${lang}: plays my own voice at the word`);

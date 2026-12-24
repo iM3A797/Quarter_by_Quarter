@@ -22,11 +22,11 @@ const RC_TXT = {
     small: 'There isn’t enough free space on this device for the checker. Free some space, or delete old recordings, and try again.', by: 'It listens with the Quran Muaalem model', lic: 'license',
     resQasr: 'You read the separated madd short (two counts) throughout. That is a known way of Ḥafṣ, by the way of aṭ-Ṭayyibah; by the way of ash-Shāṭibiyyah it is four or five counts.',
     nofit: 'What we heard doesn’t match these ayat. Check that you chose the right passage, and that the recording is clear.',
-    res: 'What we heard', resRead: (a, b) => `${a} of ${b} words read`, resNone: 'No words to review. May Allah keep it firm in your heart.', resWords: (n) => `Words to review: ${n}`, resRules: (n) => `Tajwīd places to review: ${n}`, resLeft: (n, raw) => `Not reached: ${n} ${raw === 1 ? 'word' : 'words'}`,
+    res: 'What we heard', resRead: (a, b) => `${a} of ${b} words read`, resNone: 'No words to review. May Allah keep it firm in your heart.', resWords: (n) => `Words to review: ${n}`, resRules: (n) => `Tajwīd places to review: ${n}`, resVowels: (n) => `Vowels to review: ${n}`, vowels: ['fatḥah', 'ḍammah', 'kasrah'], vowel: (a, b) => `We heard a ${a} here instead of the ${b}. Listen to yourself and make sure.`, resLeft: (n, raw) => `Not reached: ${n} ${raw === 1 ? 'word' : 'words'}`,
     st: { missing: 'We didn’t hear this word.', wrong: 'We heard something else here.', skipped: 'This ayah wasn’t read.', unclear: 'We couldn’t hear this word clearly.', unread: 'The recording stops before this word.' },
     note: { madd: (n, raw) => `The madd sounded short: about ${n} ${raw === 1 ? 'count' : 'counts'}.`, hold: 'The nasal sound was short or missing.', ikhfa: 'The nūn was said clearly instead of hidden.', echo: 'We didn’t hear the echo.' },
     mine: 'Hear yourself here', notWrong: 'This was right', tapMark: 'Tap a marked word to see what we heard.',
-    scope: 'We check the words, and in tajwīd: the madd before a hamzah, ghunnah, ikhfāʾ, iqlāb and qalqalah. We don’t judge vowels, the exits of the letters or anything else: that is for your teacher.',
+    scope: 'We check the words, a vowel that clearly changed, and in tajwīd: the madd before a hamzah, ghunnah, ikhfāʾ, iqlāb and qalqalah. We don’t judge the exits of the letters, shaddah, sukūn or anything else: that is for your teacher.',
     ai: 'This check is made by artificial intelligence, which can make mistakes. It is only an aid and must not be relied upon. It does not replace a proficient, authorized teacher, because the Qur’an is only received by word of mouth.',
     qasr: 'I read the separated madd short (two counts)', checked: 'Checked', toReview: (n) => `${n} to review`,
     withText: 'read with the text shown', rules: 'Show tajwīd rules', tapWord: 'Tap a coloured word to see its rule.', key: { madd: 'Madd', nasal: 'Ghunnah and ikhfāʾ', qalq: 'Qalqalah', merge: 'Idghām without ghunnah' }, today: 'Record today’s portion',
@@ -49,11 +49,11 @@ const RC_TXT = {
     small: 'لا توجد مساحة كافية على هذا الجهاز لتنزيل المقيّم. وفّر مساحة أو احذف تسجيلات قديمة، ثم حاول مرة أخرى.', by: 'يستمع بنموذج «المعلم القرآني»', lic: 'الرخصة',
     resQasr: 'قرأت المد المنفصل بالقصر (حركتين) في كل المواضع، وهو وجه معروف لحفص من طريق الطيبة. أما من طريق الشاطبية فيُمد أربع حركات أو خمسًا.',
     nofit: 'ما سمعناه لا يشبه هذه الآيات. تأكد أنك اخترت الموضع الصحيح، وأن التسجيل واضح.',
-    res: 'ما سمعناه', resRead: (a, b) => `قرأت ${a} من ${b} كلمة`, resNone: 'لا توجد كلمات تحتاج مراجعة. ثبّته الله في قلبك.', resWords: (n) => `كلمات تحتاج مراجعة: ${n}`, resRules: (n) => `مواضع تجويد تحتاج مراجعة: ${n}`, resLeft: (n, raw) => `لم تصل إليها: ${raw === 1 ? 'كلمة واحدة' : raw === 2 ? 'كلمتان' : raw <= 10 ? `${n} كلمات` : `${n} كلمة`}`,
+    res: 'ما سمعناه', resRead: (a, b) => `قرأت ${a} من ${b} كلمة`, resNone: 'لا توجد كلمات تحتاج مراجعة. ثبّته الله في قلبك.', resWords: (n) => `كلمات تحتاج مراجعة: ${n}`, resRules: (n) => `مواضع تجويد تحتاج مراجعة: ${n}`, resVowels: (n) => `حركات تحتاج مراجعة: ${n}`, vowels: ['فتحة', 'ضمة', 'كسرة'], vowel: (a, b) => `سمعنا هنا ${a} بدل ال${b}. استمع لنفسك وتأكد.`, resLeft: (n, raw) => `لم تصل إليها: ${raw === 1 ? 'كلمة واحدة' : raw === 2 ? 'كلمتان' : raw <= 10 ? `${n} كلمات` : `${n} كلمة`}`,
     st: { missing: 'لم نسمع هذه الكلمة.', wrong: 'سمعنا هنا شيئًا آخر.', skipped: 'لم تُقرأ هذه الآية.', unclear: 'لم نسمع هذه الكلمة بوضوح.', unread: 'انتهى التسجيل قبل هذه الكلمة.' },
     note: { madd: (n, raw) => `سمعنا المد قصيرًا: ${raw < 2 ? 'نحو حركة واحدة' : raw === 2 ? 'نحو حركتين' : `نحو ${n} حركات`}.`, hold: 'كانت الغنة قصيرة أو غير موجودة.', ikhfa: 'نُطقت النون واضحة بدل إخفائها.', echo: 'لم نسمع نبرة القلقلة.' },
     mine: 'اسمع تلاوتك هنا', notWrong: 'هذه صحيحة', tapMark: 'اضغط على كلمة معلَّمة لترى ما سمعناه.',
-    scope: 'نراجع الكلمات، ومن التجويد: المد الذي بعده همزة، والغنة، والإخفاء، والإقلاب، والقلقلة. ولا نحكم على التشكيل ولا مخارج الحروف ولا غير ذلك؛ فهذا لمحفّظك.',
+    scope: 'نراجع الكلمات، والحركة إذا تغيّرت بوضوح، ومن التجويد: المد الذي بعده همزة، والغنة، والإخفاء، والإقلاب، والقلقلة. ولا نحكم على مخارج الحروف ولا الشدة والسكون ولا غير ذلك؛ فهذا لمحفّظك.',
     ai: 'هذا التقييم من نموذج ذكاء اصطناعي قد يخطئ؛ فهو للإعانة فقط ولا يُعتمد عليه، وليس بديلًا عن معلّمٍ مُتقِنٍ مُجاز؛ لأن القرآن لا يُؤخذ إلا بالمشافهة.',
     qasr: 'أقرأ المد المنفصل بالقصر (حركتين)', checked: 'تم تقييمها', toReview: (n) => `${n} للمراجعة`,
     withText: 'والآيات ظاهرة', rules: 'أظهر أحكام التجويد', tapWord: 'اضغط على كلمة ملوّنة لترى حكمها.', key: { madd: 'المدود', nasal: 'الغنة والإخفاء', qalq: 'القلقلة', merge: 'الإدغام بغير غنة' }, today: 'سجّل ورد اليوم',
@@ -272,8 +272,9 @@ function rcMarks(t) {
 const RC_WORD = ['missing', 'wrong', 'skipped'];
 function rcCount(t) {
   const m = [...rcMarks(t).values()];
-  return { words: m.filter((x) => RC_WORD.includes(x.s)).length, rules: m.reduce((n, x) => n + x.n.length, 0), left: m.filter((x) => x.s === 'unread').length, unclear: m.filter((x) => x.s === 'unclear').length };
+  return { words: m.filter((x) => RC_WORD.includes(x.s)).length, rules: m.reduce((n, x) => n + x.n.filter((z) => z.code !== 'v').length, 0), vowels: m.reduce((n, x) => n + x.n.filter((z) => z.code === 'v').length, 0), left: m.filter((x) => x.s === 'unread').length, unclear: m.filter((x) => x.s === 'unclear').length };
 }
+const rcTotal = (t) => { const c = rcCount(t); return c.words + c.rules + c.vowels; };
 const rcNoteText = (f, n) => ('bcd'.includes(n.code) ? f.note.madd(num(Math.max(1, n.held)), Math.max(1, n.held)) : n.code === 'k' ? f.note.ikhfa : 'qr'.includes(n.code) ? f.note.echo : f.note.hold);
 function rcResult(t, f) {
   const res = t.result;
@@ -281,14 +282,14 @@ function rcResult(t, f) {
   const c = rcCount(t), read = res.total - c.words - c.left - c.unclear;
   const line = (s, cls) => `<li${cls ? ` class="${cls}"` : ''}>${esc(s)}</li>`;
   return `<div class="rc-info" id="rcRes"><h3>${esc(f.res)}</h3><ul class="rc-sum">${line(f.resRead(num(Math.max(0, read)), num(res.total)))}
-    ${c.words ? line(f.resWords(num(c.words)), 'bad') : c.left ? '' : line(f.resNone, 'good')}${c.rules ? line(f.resRules(num(c.rules)), 'rule') : ''}${c.left ? line(f.resLeft(num(c.left), c.left)) : ''}${res.qasr ? line(f.resQasr) : ''}</ul>
-    ${c.words || c.rules || c.unclear ? `<p class="hint">${esc(f.tapMark)}</p>` : ''}</div>`;
+    ${c.words ? line(f.resWords(num(c.words)), 'bad') : c.left ? '' : line(f.resNone, 'good')}${c.vowels ? line(f.resVowels(num(c.vowels)), 'rule') : ''}${c.rules ? line(f.resRules(num(c.rules)), 'rule') : ''}${c.left ? line(f.resLeft(num(c.left), c.left)) : ''}${res.qasr ? line(f.resQasr) : ''}</ul>
+    ${c.words || c.rules || c.vowels || c.unclear ? `<p class="hint">${esc(f.tapMark)}</p>` : ''}</div>`;
 }
 function rcWordInfo(t, f) {
   const [g, i] = RC.word.split(':').map(Number), x = TJ_TXT[S.lang === 'ar' ? 'ar' : 'en'], m = t.result ? rcMarks(t).get(RC.word) : null;
   let body = '';
   if (m && m.s !== 'ok') body += `<p>${esc(f.st[m.s])}</p>`;
-  if (m) for (const n of m.n) body += `<p><b>${esc(x[n.code][0])}</b> ${esc(rcNoteText(f, n))} ${esc(x[n.code][1])}</p>`;
+  if (m) for (const n of m.n) body += n.code === 'v' ? `<p>${esc(f.vowel(f.vowels[n.got], f.vowels[n.want]))}</p>` : `<p><b>${esc(x[n.code][0])}</b> ${esc(rcNoteText(f, n))} ${esc(x[n.code][1])}</p>`;
   else if (RC.tj) body += [...tjShown(RC.tj.ayat[g - 1].split(' ')[i])].map((c) => `<p><b>${esc(x[c][0])}</b> ${esc(x[c][1])}</p>`).join('');
   const heardAt = t.result && t.result.times.filter((z) => z[0] < g || (z[0] === g && z[1] <= i)).at(-1);
   return `<div class="rc-info" id="rcWordInfo"><strong lang="ar" dir="rtl">${esc(words(g)[i])}</strong>${body}<div class="keep-actions">
@@ -362,7 +363,7 @@ function rcHomeView(f) {
     ${rcNote(f)}<p class="hint">${esc(f.priv)}</p>
     <h3 class="rc-h">${esc(f.list)}</h3>
     ${takes.length ? `<ul class="rc-list">${takes.map((t) => `<li><button type="button" class="rc-take" data-rc="open" data-id="${t.id}"><strong>${esc(rng([t.from, t.to]))}</strong>
-      <span>${esc(new Date(t.at).toLocaleDateString(S.lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }))}${SEP()}${rcTime(t.secs)}${t.text ? `${SEP()}${esc(f.withText)}` : ''}${t.result ? `${SEP()}${esc(t.result.fits && rcCount(t).words + rcCount(t).rules ? f.toReview(num(rcCount(t).words + rcCount(t).rules)) : f.checked)}` : ''}</span></button></li>`).join('')}</ul>
+      <span>${esc(new Date(t.at).toLocaleDateString(S.lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }))}${SEP()}${rcTime(t.secs)}${t.text ? `${SEP()}${esc(f.withText)}` : ''}${t.result ? `${SEP()}${esc(t.result.fits && rcTotal(t) ? f.toReview(num(rcTotal(t))) : f.checked)}` : ''}</span></button></li>`).join('')}</ul>
       <p class="hint">${esc(f.size(num(Math.max(1, Math.round(mb)))))}</p>` : `<p class="hint">${esc(RC.takes ? f.none : '')}</p>`}${window.QBQ.hear ? rcNotice(f) : ''}`;
 }
 function rcRecView(R, f) {

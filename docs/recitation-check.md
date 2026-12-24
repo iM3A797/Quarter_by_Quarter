@@ -18,9 +18,10 @@ where some tajwīd rules were missed. Everything happens on the user's device.
 A wrong "you made a mistake" about the Qur'an is worse than a missed one, so a kind of note is shown only where it was
 measured to be right almost every time.
 
-- **Shown:** words left out or changed, skipped ayat; madd before a hamzah read too short, ghunnah cut short, ikhfāʾ, iqlāb and
+- **Shown:** words left out or changed, skipped ayat; a short vowel that clearly became another; madd before a hamzah read too short, ghunnah cut short, ikhfāʾ, iqlāb and
   qalqalah left out.
-- **Not shown:** natural madd (right only 22% of the time on learners) and changed letters (8% together with vowels).
+- **Not shown:** natural madd (right only 22% of the time on learners), changed letters (too many false ones), shaddah and sukūn,
+  and vowels after a throat letter (ع غ ح خ pull the vowel after them, and the model hears it as another).
   The app says so and sends the reader to a teacher.
 - A reader who shortens the separated madd in every place reads by a known way of Ḥafṣ, so nothing is marked.
 - The first and last word of a recording are often cut, so they are never called wrong.
@@ -33,10 +34,11 @@ Real sound: 18 reciters from everyayah.com, the passages and mistakes put togeth
 | | Quran Muaalem + `judge.js` | Tilawa 3.0 | Tilawa 2.5 |
 |---|---|---|---|
 | Correct recitation, 61 minutes, 2631 words: words wrongly marked | **0** | 1 | 1 |
-| Same: rule notes | **8** | 64 | 99 |
+| Same: notes on rules and vowels | **9** | 64 | 99 |
 | Words left out, found | **38 of 40** | 32 | 33 |
 | Words changed, found | **36 of 43** (6 more "unclear") | 26 | 32 |
 | Ayat skipped, found | **28 of 28** | 28 | 28 |
+| A vowel changed, found | **15 of 20** | 16 | 13 |
 
 Through a simulated poor phone (narrow band, echo, noise, heavy compression) the first column stays the same: 0 wrongly
 marked words, 37 of 40, 37 of 43 and 28 of 28.
@@ -51,6 +53,9 @@ Real learners: 159 people from 5 to 68 years old reciting part of 5:109, against
 | Ghunnah cut short | 22 of 22 | 79% |
 | Ikhfāʾ left out | 44 of 44 | 92% |
 | Qalqalah left out | 24 of 25 | 47% |
+
+Those are the model's published results. The app's own listener on the same 159 recordings: no word wrongly marked, 117 of 118
+rule notes right, and one vowel wrongly questioned.
 
 ## Limits
 

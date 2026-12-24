@@ -13,16 +13,17 @@ const JUDGE = (() => {
   const weight = (c) => (VOWEL.includes(c) ? 0.5 : LONG.includes(c) ? 0.4 : 1);
   const swap = (a, b) => (a === b ? 0 : VOWEL.includes(a) && VOWEL.includes(b) ? 0.4 : LONG.includes(a) && LONG.includes(b) ? 0.4 : near[a + b] ? 0.6 : (weight(a) + weight(b)) * 0.75);
 
-  // what was heard: "ننن" is one sound held for three; ڇ marks an echo on the sound before it
+  // what was heard: "ننن" is one sound held for three; ڇ marks an echo on the sound before it; v is how likely the model
+  // found each short vowel (fatḥah, ḍammah, kasrah)
   function heardGroups(h) {
     const out = [];
     const list = typeof h === 'string' ? [...h].map((c) => ({ c })) : h;
-    for (const { c: c0, t } of list) {
+    for (const { c: c0, t, v } of list) {
       const c = c0 in FOLD ? FOLD[c0] : c0;
       if (!c || c === ' ') continue;
       const last = out[out.length - 1];
       if (c === 'ڇ') { if (last) last.q = true; continue; }
-      if (last && last.c === c) { last.n++; last.t1 = t; } else out.push({ c, n: 1, q: false, t0: t, t1: t });
+      if (last && last.c === c) { last.n++; last.t1 = t; } else out.push({ c, n: 1, q: false, t0: t, t1: t, v });
     }
     return out;
   }
@@ -108,6 +109,9 @@ const JUDGE = (() => {
   }
 
   const PAUSE = 0.45;                             // seconds of silence between two words that count as stopping
+  // A changed vowel is reported only when the model is sure of what it heard, sure it was not the right one, and heard the
+  // letters around it. Throat letters pull the vowel after them (عِلم sounds near عَلم), so those are left alone.
+  const SURE = 0.98, NOT = 0.01, THROAT = 'عغحخ';
   function judge(heard, ayat, opts = {}) {
     const B = heardGroups(heard), { words, groups: A } = rightGroups(ayat), { pairs, used, agree } = align(A, B), notes = [];
     settle(A, words, pairs);
@@ -161,10 +165,12 @@ const JUDGE = (() => {
       return t1 !== undefined && t0 !== undefined && t0 - t1 > PAUSE;
     };
     let sep = 0;                                   // separated madds that were heard
+    // the recording may end in the middle of its last word: a sound is judged there only if a later letter was heard
+    const cut = (k) => { const w = words[l]; if (A[k].w !== l) return false; for (let d = k + 1; d < w.to; d++) if (weight(A[d].c) === 1) { let any = false; for (let e = d; e < w.to; e++) if (weight(A[e].c) === 1 && at(e)) any = true; return !any; } return false; };
     A.forEach((a, k) => {
       if (!a.code) return;
       const w = words[a.w], b = at(k), lastOfWord = k === w.to - 1, firstOfWord = k === w.from;
-      if (w.state !== 'ok' || !b || a.w < f || a.w > l || (a.w === l && lastOfWord && a.code !== 'r')) return;
+      if (w.state !== 'ok' || !b || a.w < f || a.w > l || (a.w === l && lastOfWord && a.code !== 'r') || cut(k)) return;
       const joins = (lastOfWord && 'bklm'.includes(a.code)) || (firstOfWord && 'hj'.includes(a.code));
       if (joins && stop(firstOfWord ? a.w - 1 : a.w)) return;
       if (a.code === 'b' && opts.munfasil === 2) return;
@@ -178,6 +184,12 @@ const JUDGE = (() => {
       if ('qr'.includes(a.code)) say = b.c === a.c && !b.q && (a.code === 'q' || a.w === l || stop(a.w));
       if (say) notes.push({ g: w.g, i: w.i, code: a.code, held: b.n, t: b.t0 });
     });
+    for (let k = 1; k < A.length - 1; k++) {
+      const p = pairs[k], b = at(k), w = words[A[k].w];
+      if (!b || !b.v || b.c === A[k].c || !VOWEL.includes(A[k].c) || !VOWEL.includes(b.c) || w.state !== 'ok' || THROAT.includes(A[k - 1].c)) continue;
+      if (pairs[k - 1] !== p - 1 || pairs[k + 1] !== p + 1 || B[p - 1].c !== A[k - 1].c || B[p + 1].c !== A[k + 1].c) continue;
+      if (b.v[VOWEL.indexOf(b.c)] >= SURE && b.v[VOWEL.indexOf(A[k].c)] <= NOT) notes.push({ g: w.g, i: w.i, code: 'v', want: VOWEL.indexOf(A[k].c), got: VOWEL.indexOf(b.c), held: 1, t: b.t0 });
+    }
     // Reading the separated madd short everywhere is a known way of Ḥafṣ (by the way of aṭ-Ṭayyibah), not a mistake: on
     // correct recitations, reciters do it in every place or in none. Only a mixture is worth a note.
     const short = notes.filter((x) => x.code === 'b').length, qasr = sep >= 2 && short / sep >= 0.75;

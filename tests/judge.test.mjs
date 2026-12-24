@@ -25,6 +25,19 @@ for (const [k, name, recall] of [['b', 'separated madd cut short', 0.8], ['g', '
   check(right / real >= recall, `learners: ${name}: finds ${right} of ${real}`);
 }
 
+{ // the same people through the app's own listener
+  let hurt = 0, vowels = 0, realV = 0; const D = {};
+  for (const r of L.learners) {
+    const t = J.judge(r.wrote, ay), p = J.judge(r.app.map(([c, at, v]) => ({ c, t: at, v })), ay), T = new Set(t.notes.map((x) => x.code)), P = new Set(p.notes.map((x) => x.code));
+    for (const k of new Set([...T, ...P])) { const c = (D[k] ||= [0, 0, 0]); c[0] += T.has(k); c[1] += P.has(k); c[2] += T.has(k) && P.has(k); }
+    p.words.forEach((w, i) => { if (['wrong', 'missing', 'skipped'].includes(w.state) && t.words[i].state === 'ok') hurt++; }); vowels += p.notes.filter((x) => x.code === 'v').length;
+  }
+  delete D.v;
+  check(hurt === 0, `learners, app's listener: words wrongly marked ${hurt}`);
+  check(vowels <= 1, `learners, app's listener: vowels wrongly questioned ${vowels}`);
+  check(Object.values(D).every(([, said, right]) => right / said >= 0.9), `learners, app's listener: rules said and right ${JSON.stringify(D)}`);
+}
+
 // ---- whole passages, "recited" by writing the ayat as the model would hear them, with its usual slips and planted mistakes
 const LEN = { a: 2, b: 4, c: 4, d: 6, e: 4, g: 4, h: 4, j: 4, k: 3, l: 3, m: 3 };
 let seed = 11; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff, pick = (a) => a[Math.floor(rnd() * a.length)];
@@ -65,6 +78,11 @@ check(other / all < 0.002, `and other words marked by mistake: ${other} of ${all
   check(!bad(r).length && r.words.at(-1).state === 'unread', 'stopping early leaves the rest unread, not wrong');
   r = J.judge(timed(passage(5673, 5700).flatMap((a) => [...a.text.split(' ').map((x) => say(x)), 0.9])), P); check(!r.fits, 'reciting something else is noticed');
   check(J.judge(timed(good), P).fits, 'and reciting these ayat fits');
+  { const m = passage(5246, 5246), h = m[0].text.split(' ').slice(0, 2).map((x) => say(x)); r = J.judge(timed([...h, 'سسَمَاا']), m); check(!r.notes.length && !bad(r).length, 'a recording that ends in the middle of a madd: nothing is said about it'); }
+  // a changed vowel: ٱلطَّعَامِ said with a fatḥah at its end
+  const vow = (sure) => { const h = timed(good); let n = 0; for (const x of h) { if ('َُِ'.includes(x.c)) x.v = [...'َُِ'].map((c) => (c === x.c ? 0.999 : 0)); } const k = h.findIndex((x, q) => x.c === 'ِ' && h[q - 1].c === 'م' && h[q + 1].c === 'ك' && !n++); h[k] = { ...h[k], c: 'َ', v: [sure, 0, 1 - sure] }; return h; };
+  r = J.judge(vow(0.995), P); check(r.notes.length === 1 && r.notes[0].code === 'v' && r.notes[0].i === 1 && r.notes[0].want === 2 && r.notes[0].got === 0, 'a changed vowel is noted when it was heard clearly');
+  check(!J.judge(vow(0.8), P).notes.length, 'and left alone when it was not');
   r = J.judge('', P); check(!bad(r).length && r.words.every((w) => w.state === 'unread'), 'silence is not a mistake');
   // short madd and missing ghunnah on purpose, and the same words when the reader stops between them
   const a = passage(778, 778), ws = a[0].text.split(' ');
