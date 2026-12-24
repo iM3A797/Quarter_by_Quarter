@@ -8,6 +8,7 @@ const RC_TXT = {
     title: 'Recite from memory', lede: 'Record what you memorized, then listen to yourself beside the ayat.',
     what: 'What will you recite?', other: 'Another quarter…', range: 'Choose the ayat…', from: 'From', to: 'To',
     show: 'Show the ayat while I recite', start: 'Start recording', opens: 'It starts with', priv: 'Recordings stay on this device. Nothing is sent anywhere.',
+    opening: 'Starting the microphone…', allow: 'If your browser asks, allow the microphone.', cancel: 'Cancel',
     rec: 'Recording', paused: 'Paused', pause: 'Pause', resume: 'Continue', done: 'Finish', drop: 'Discard', sure: 'Tap again to discard',
     noMic: 'This browser can’t record. Open the app in Safari on iPhone, or Chrome on Android.',
     denied: 'The microphone is blocked. Allow it for this site in your browser’s settings, then try again.',
@@ -22,6 +23,7 @@ const RC_TXT = {
     title: 'سمّع من حفظك', lede: 'سجّل ما حفظته، ثم استمع لنفسك والآيات أمامك.',
     what: 'ماذا ستسمّع؟', other: 'ربع آخر…', range: 'اختيار الآيات…', from: 'من', to: 'إلى',
     show: 'أظهر الآيات أثناء التلاوة', start: 'ابدأ التسجيل', opens: 'تبدأ بـ', priv: 'التسجيلات تبقى على هذا الجهاز، ولا يُرسل شيء إلى أي مكان.',
+    opening: 'جارٍ تشغيل الميكروفون…', allow: 'إن سألك المتصفح، فاسمح باستخدام الميكروفون.', cancel: 'إلغاء',
     rec: 'جارٍ التسجيل', paused: 'متوقف مؤقتًا', pause: 'إيقاف مؤقت', resume: 'متابعة', done: 'إنهاء', drop: 'حذف', sure: 'اضغط مرة أخرى للحذف',
     noMic: 'هذا المتصفح لا يدعم التسجيل. افتح التطبيق في Safari على الآيفون، أو Chrome على الأندرويد.',
     denied: 'الميكروفون غير مسموح به. اسمح به لهذا الموقع من إعدادات المتصفح، ثم حاول مرة أخرى.',
@@ -91,7 +93,7 @@ async function rcStart() {
   const f = RX(), r = rcRange();
   if (!r || RC.rec) return;
   const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx || !window.AudioWorkletNode || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { RC.msg = 'noMic'; rcRender(); return; }
+  if (!Ctx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { RC.msg = 'noMic'; rcRender(); return; }
   plStop(); plShow();
   const take = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, at: Date.now(), from: r[0], to: r[1], secs: 0, live: true, text: !!S.rcShow };
   const R = RC.rec = { take, ctx: null, stream: null, node: null, buf: [], held: 0, n: 0, samples: 0, level: 0, quiet: 0, state: 'wait', writes: Promise.resolve(), lock: null };
@@ -99,19 +101,22 @@ async function rcStart() {
   try {
     R.ctx = new Ctx();                            // made and started inside the tap: iPhones insist on it
     R.ctx.resume();
+    rcRender();
     R.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    await R.ctx.audioWorklet.addModule('/js/rec-worklet.js');
+    if (R.state === 'end') { rcRelease(R); return; }  // cancelled while the browser was asking
+    R.node = await rcNode(R);
     await rcPut(take);
+    if (R.state === 'end') { rcRelease(R); await rcDelete(take.id); return; }
   } catch (e) {
-    rcRelease(R); RC.rec = null;
+    rcRelease(R);
+    if (R.state === 'end') return;
+    RC.rec = null;
     RC.msg = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'denied' : e && e.name === 'QuotaExceededError' ? 'noRoom' : 'noMic';
     rcRender(); return;
   }
   const src = R.ctx.createMediaStreamSource(R.stream), mute = R.ctx.createGain();
-  R.node = new AudioWorkletNode(R.ctx, 'rec-worklet', { numberOfInputs: 1, numberOfOutputs: 1 });
   mute.gain.value = 0;
   src.connect(R.node); R.node.connect(mute); mute.connect(R.ctx.destination);
-  R.node.port.onmessage = (e) => rcSound(R, e.data);
   const cut = () => { if (R.state === 'on') { RC.msg = 'cut'; rcPause(true); } };
   R.ctx.onstatechange = () => { if (R.ctx.state !== 'running' && R.ctx.state !== 'closed') cut(); };
   R.stream.getAudioTracks().forEach((t) => { t.onended = () => { if (RC.rec === R) { RC.msg = 'lost'; rcFinish(); } }; });
@@ -119,6 +124,25 @@ async function rcStart() {
   rcLock(R);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   rcRender();
+}
+// The sound is collected on the audio thread. Where that thread doesn't start within a few seconds, the page does it.
+async function rcNode(R) {
+  const w = R.ctx.audioWorklet;
+  if (w && window.AudioWorkletNode) {
+    try {
+      const load = w.addModule('/js/rec-core.js').then(() => w.addModule('/js/rec-worklet.js'));
+      await Promise.race([load, new Promise((_, no) => setTimeout(() => no(new Error('worklet')), 4000))]);
+      const n = new AudioWorkletNode(R.ctx, 'rec-worklet', { numberOfInputs: 1, numberOfOutputs: 1 });
+      n.port.onmessage = (e) => rcSound(R, e.data);
+      R.tell = (what) => n.port.postMessage(what);
+      return n;
+    } catch (e) { /* below */ }
+  }
+  if (!window.RecCore) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/js/rec-core.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  const core = new window.RecCore(R.ctx.sampleRate, (m) => rcSound(R, m)), n = R.ctx.createScriptProcessor(4096, 1, 1);
+  n.onaudioprocess = (e) => core.push([e.inputBuffer.getChannelData(0)]);
+  R.tell = (what) => core.tell(what);
+  return n;
 }
 function rcSound(R, m) {
   if (m.end) { if (R.ended) R.ended(); return; }
@@ -143,7 +167,7 @@ function rcPause(on) {
   const R = RC.rec;
   if (!R || (R.state !== 'on' && R.state !== 'pause')) return;
   R.state = on ? 'pause' : 'on';
-  R.node.port.postMessage(on ? 'pause' : 'resume');
+  R.tell(on ? 'pause' : 'resume');
   if (!on) { RC.msg = ''; R.quiet = 0; R.ctx.resume(); rcLock(R); }
   rcRender();
 }
@@ -154,9 +178,10 @@ function rcRelease(R) {
 }
 async function rcFinish(drop) {
   const R = RC.rec;
-  if (!R || R.state === 'end' || R.state === 'wait') return;
+  if (!R || R.state === 'end') return;
+  if (R.state === 'wait') { R.state = 'end'; RC.rec = null; rcRender(); return; }
   R.state = 'end';
-  await new Promise((ok) => { R.ended = ok; R.node.port.postMessage('stop'); setTimeout(ok, 1200); });
+  await new Promise((ok) => { R.ended = ok; R.tell('stop'); setTimeout(ok, 1200); });
   rcWrite(R);
   rcRelease(R);
   await R.writes;
@@ -247,6 +272,8 @@ function rcHomeView(f) {
       <p class="hint">${esc(f.size(num(Math.max(1, Math.round(mb)))))}</p>` : `<p class="hint">${esc(RC.takes ? f.none : '')}</p>`}`;
 }
 function rcRecView(R, f) {
+  if (R.state === 'wait') return `<p class="rc-now" role="status"><span class="rc-dot live" aria-hidden="true"></span><strong>${esc(f.opening)}</strong></p><p class="hint">${esc(f.allow)}</p>
+    <div class="keep-actions"><button type="button" class="toggle" data-rc="finish">${esc(f.cancel)}</button></div>`;
   const on = R.state === 'on', r = [R.take.from, R.take.to];
   const text = S.rcShow ? `<div class="rc-ayat" id="rcAyat" lang="ar" dir="rtl">${QTEXT ? rcText(r) : (rcNeedText(), esc(f.loading))}</div>`
     : QTEXT ? `<p class="hint">${esc(f.opens)}</p><p class="rc-opens" lang="ar" dir="rtl">${esc(clip(words(r[0]), 4))}</p>` : '';
