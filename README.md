@@ -11,7 +11,8 @@ A weekly plan for memorizing one quarter (rubʿ) of the Qur'an at a time, with d
   `plan.js` (state, dates, pace, the weekly plan) → `extras.js` (quotes, reward, sheikhs and player, diary) →
   `keep.js` (name, week card, backup, history) → `render.js` (drawing the page) → `events.js` (buttons and fields) →
   `v2.js` (setup, map, streak, calendar, quizzes) → `share.js` (sharing, install steps) →
-  `tajweed.js` (rule names) → `recite.js` (recording a recitation; `rec-core.js` and `rec-worklet.js` turn the microphone into 16 kHz sound) → `pages.js` (the five pages) → `main.js` (start-up) → `update.js` (new versions). `sync.js` is an ES module: Google sign-in,
+  `tajweed.js` (rule names) → `judge.js` (comparing what was heard with the ayat) →
+  `recite.js` (recording a recitation and showing the result; `rec-core.js` and `rec-worklet.js` turn the microphone into 16 kHz sound) → `pages.js` (the five pages) → `main.js` (start-up) → `update.js` (new versions). `sync.js` is an ES module: Google sign-in,
   cloud sync, halaqa and Qur'an buddy.
 - **`public/data/quran.json`** — the Qur'an text for the quizzes (see `public/data/README.md`).
 - **Cloud sync (optional)** — "Save my progress with Google" signs in with Firebase Auth and mirrors progress to Firestore at `users/{uid}`. Config is read from `/__/firebase/init.json`, which only Firebase Hosting serves, so on any other host the app silently stays local-only.
@@ -31,7 +32,8 @@ Authentication → Settings → Authorized domains.
 
 Before any deploy, `tests/smoke.mjs` opens the app in a headless browser (English and Arabic, phone size) and stops
 the deploy on any failure. `tests/update.mjs` checks that an app left open picks up a new version; `tests/recite.mjs` and
-`tests/resampler.test.mjs` record through a simulated microphone. `tests/rules.test.mjs` and `tests/buddies.e2e.mjs` run in the Firestore emulator: the security
+`tests/resampler.test.mjs` record through a simulated microphone; `tests/judge.test.mjs` measures the judging of a recitation on 159 real learners
+and on planted mistakes. `tests/rules.test.mjs` and `tests/buddies.e2e.mjs` run in the Firestore emulator: the security
 rules, and several people using buddies and a halaqa together in real browsers. Run it locally with `node tests/smoke.mjs` (needs `playwright`).
 
 ## Deploying

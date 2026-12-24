@@ -500,3 +500,16 @@ button.rc-w.on{outline:2px solid var(--accent);outline-offset:1px}
 .rc-back{margin:10px 0 0;padding:4px 0}
 .rc-play{width:100%;margin-top:10px}
 @media (prefers-reduced-motion: reduce){.rc-dot.live{animation:none}}
+.rc-judge{margin-top:12px;padding:10px 18px;font-size:15px}
+.rc-info h3{margin:0;font-size:14px}
+.rc-info .keep-actions .toggle{margin-top:0}
+.rc-sum{margin:6px 0 0;padding-inline-start:1.2em}
+.rc-sum .bad{color:#b3372c;font-weight:600}.rc-sum .rule{color:var(--gold);font-weight:600}.rc-sum .good{color:var(--accent);font-weight:600}
+.rm-missing,.rm-wrong,.rm-skipped{background:color-mix(in srgb,#c0392b 14%,transparent);text-decoration:underline #c0392b 2px;text-underline-offset:.35em}
+.rm-missing,.rm-skipped{text-decoration-style:dashed}
+.rm-unclear{text-decoration:underline dotted var(--muted) 2px;text-underline-offset:.35em}
+.rm-unread{opacity:.4}
+.rm-rule{background:color-mix(in srgb,var(--gold) 20%,transparent)}
+.rm-rule.rm-ok{text-decoration:underline var(--gold) 2px;text-underline-offset:.35em}
+.rc-ai{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--gold-soft);font-size:14px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rc-sum .bad{color:#ff9a8d}}

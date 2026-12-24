@@ -31,6 +31,20 @@ const record = async (page) => {
   await page.click('[data-rc="start"]');
   await page.waitForSelector('#rcClock', { timeout: 15000 }).catch(async (e) => { console.log('the microphone did not start:', await page.innerText('#rcBody'), await page.evaluate(() => RC.rec && `${RC.rec.state} ${RC.rec.ctx && RC.rec.ctx.state} stream ${!!RC.rec.stream}`)); throw e; });
 };
+// a stand-in for the listening model: the chosen ayat as they sound, with mistakes put in: 3:93 word 3 left out, word 9 (حَرَّمَ)
+// said as another word, 3:94 not read, and the madd of بَنِيٓ إِسۡرَٰٓءِيلَ in 3:93 cut to two counts
+const standIn = async () => {
+  const snd = (await (await fetch('/data/sounds.json')).json()).ayat, LEN = { a: 2, b: 4, c: 4, d: 6, e: 4, g: 4, h: 4, j: 4, k: 3, l: 3, m: 3 };
+  const say = (w, o = {}) => { let x = ''; for (const m of w.matchAll(/(([^a-z])\2?)([a-z]?)/g)) x += m[2].repeat(o[m[3]] || LEN[m[3]] || m[1].length) + ('qr'.includes(m[3] || '-') ? 'ڇ' : ''); return x; };
+  window.QBQ.hearReady = async () => ({ ready: !!window.fetched, mb: 120 });
+  window.QBQ.hear = async (pieces, on) => {
+    window.fetched = true; window.gotSound = pieces.reduce((n, p) => n + p.length, 0); on('getting', 0.5); on('judging', 0.4);
+    await new Promise((r) => setTimeout(r, 300));
+    const out = []; let t = 0;
+    for (const g of [386, 388, 389]) { snd[g - 1].split(' ').forEach((w, i) => { if (g === 386 && i === 2) return; for (const c of g === 386 && i === 8 ? 'كِتَاابِن' : say(w, g === 386 && i === 4 ? { b: 2 } : {})) { out.push({ c, t }); t += 0.02; } }); t += 0.6; }
+    return out;
+  };
+};
 const secs = (page) => page.$eval('#rcPlay', (a) => new Promise((ok) => { if (a.duration) ok(a.duration); else a.onloadedmetadata = () => ok(a.duration); }));
 await Promise.all([...['en', 'ar'].map(async (lang) => {
   const page = await open(lang);
@@ -56,6 +70,31 @@ await Promise.all([...['en', 'ar'].map(async (lang) => {
   await page.click('[data-rc="del"]'); await page.waitForSelector('[data-rc="start"]');
   check(await page.locator('.rc-take').count() === 0, `${lang}: deleted`);
   check(!page.errors.length, `${lang}: no page errors ${page.errors.join(' | ')}`);
+}),
+...['en', 'ar'].map(async (lang) => {              // checking a recording
+  const page = await open(lang);
+  await page.selectOption('#rcWhat', 'range'); await page.fill('[data-ra="1"]', '96'); await page.press('[data-ra="1"]', 'Tab');
+  await record(page); await page.waitForTimeout(2600); await page.click('[data-rc="finish"]'); await page.waitForSelector('#rcPlay');
+  check(await page.locator('[data-rc="judge"]').count() === 0, `${lang}: no check is offered while there is no checker`);
+  await page.evaluate(standIn); await page.click('[data-rc="back"]'); await page.click('.rc-take'); await page.waitForSelector('[data-rc="judge"]');
+  check((await page.innerText('.rc-ai')).length > 100, `${lang}: says that it is a machine that can be wrong`);
+  await page.click('[data-rc="judge"]'); await page.waitForSelector('[data-rc="fetch"]');
+  check(/120|١٢٠/.test(await page.innerText('#rcBody')) && await page.locator('.rc-info .rc-ai').count() === 1, `${lang}: asks before a large download, with the notice`);
+  await page.click('[data-rc="fetch"]'); await page.waitForSelector('#rcRes');
+  const at = (c) => page.$$eval(c, (e) => e.map((x) => x.dataset.w).join());
+  check(await at('.rm-missing') === '386:2', `${lang}: the word left out is marked (${await at('.rm-missing')})`);
+  check(await at('.rm-wrong') === '386:8', `${lang}: the changed word is marked (${await at('.rm-wrong')})`);
+  check((await at('.rm-skipped')).split(',').every((x) => x.startsWith('387:')) && await page.locator('.rm-skipped').count() > 5, `${lang}: the ayah that was not read is marked`);
+  check(await at('.rm-rule') === '386:4', `${lang}: the short madd is marked (${await at('.rm-rule')})`);
+  await page.click('.rm-rule'); check(/about 2 counts|نحو حركتين/.test(await page.innerText('#rcWordInfo')), `${lang}: and says how long it sounded`);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/result_${lang}.png`, fullPage: true });
+  const before = await page.innerText('.rc-sum .bad');
+  await page.click('.rm-missing'); await page.click('[data-rc="mine"]'); check(await page.$eval('#rcPlay', (a) => !a.paused), `${lang}: plays my own voice at the word`);
+  await page.click('[data-rc="right"]'); await page.waitForFunction((b) => document.querySelector('.rc-sum .bad').textContent !== b, before);
+  check(await page.locator('.rm-missing').count() === 0, `${lang}: a mark I disagree with can be removed`);
+  await page.reload(); await page.click('#tabs [data-p="quiz"]'); await page.waitForSelector('.rc-take');
+  check(/to review|للمراجعة/.test(await page.innerText('.rc-take')), `${lang}: the result is kept with the recording`);
+  check(!page.errors.length, `${lang}: checking: no page errors ${page.errors.join(' | ')}`);
 }),
 (async () => {                                  // the app is closed in the middle of a recording
   const page = await open('en');
