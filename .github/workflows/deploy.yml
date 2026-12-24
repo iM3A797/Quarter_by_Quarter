@@ -25,6 +25,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run smoke test
         run: node tests/smoke.mjs
+      - name: Run update test
+        run: node tests/update.mjs
 
   # Checks the Firestore security rules in the emulator: everyone sees only their own data; a teacher sees their students.
   rules-test:

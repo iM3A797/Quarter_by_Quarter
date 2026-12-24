@@ -53,6 +53,7 @@ async function signIn() {
   const { authM, auth } = fb; const p = new authM.GoogleAuthProvider();
   p.setCustomParameters({ prompt: 'select_account' });
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  window.QBQ.signing = true;                   // no automatic reload while the Google window is open
   try {
     if (standalone) await authM.signInWithRedirect(auth, p);
     else await authM.signInWithPopup(auth, p);
@@ -61,7 +62,7 @@ async function signIn() {
       try { await authM.signInWithRedirect(auth, p); return; } catch (e2) { /* fall through */ }
     }
     if (e.code !== 'auth/popup-closed-by-user') { failed = true; draw(); }
-  }
+  } finally { window.QBQ.signing = false; }
 }
 
 // ---- sync
