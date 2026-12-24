@@ -14,6 +14,7 @@ setupPlayer();
 setupV2();
 setupPages();
 setupShare();
+setupRecite();
 renderStatic();
 renderDynamic();
 // new here: a short setup; people who already have a plan are not asked

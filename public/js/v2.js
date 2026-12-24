@@ -441,6 +441,9 @@ function renderV2() {
   $('#streak').hidden = n < 2;
   $('#streak').textContent = FX().streak(num(n));
   renderMap();
+  renderRecite();
+  $('#rcToday').hidden = !quarter();
+  $('#rcToday').textContent = RX().today;
   if (!$('#qzSetup').hidden) renderQuizSetup();
   if (window.QBQ.renderHalaqa) window.QBQ.renderHalaqa();
   if (window.QBQ.renderBuddy) window.QBQ.renderBuddy();

@@ -1,5 +1,5 @@
 // Quarter by Quarter · keeping an open app up to date. A phone can keep the app in memory for days, so coming back to it
-// looks for a new version. The page then reloads by itself, but not over playing audio, a quiz, a dialog, typing or a sign-in.
+// looks for a new version. The page then reloads by itself, but not over a recording, playing audio, a quiz, a dialog, typing or a sign-in.
 'use strict';
 
 (() => {
@@ -12,7 +12,7 @@
     const a = document.getElementById('plAudio'), e = document.activeElement;
     return (a && !a.paused) || shown('qzRun') || shown('onboard') || shown('shareDlg')
       || (e && (e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && !/^(checkbox|radio)$/.test(e.type))))
-      || !!(window.QBQ && window.QBQ.signing);
+      || !!(window.QBQ && (window.QBQ.signing || window.QBQ.recording));
   };
   const swap = () => { if (fresh && !going && !busy()) { going = true; location.reload(); } };
   const look = () => { if (reg) reg.update().catch(() => { /* offline: next time */ }); };

@@ -27,6 +27,8 @@ jobs:
         run: node tests/smoke.mjs
       - name: Run update test
         run: node tests/update.mjs
+      - name: Run recording tests
+        run: node tests/resampler.test.mjs && node tests/recite.mjs
 
   # Checks the Firestore security rules in the emulator: everyone sees only their own data; a teacher sees their students.
   rules-test:
