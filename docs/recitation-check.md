@@ -25,6 +25,8 @@ measured to be right almost every time.
   The app says so and sends the reader to a teacher.
 - A reader who shortens the separated madd in every place reads by a known way of Ḥafṣ, so nothing is marked.
 - The first and last word of a recording are often cut, so they are never called wrong.
+- Who records only a part leaves half a word at the edge, and it may match a word far away. One or two words alone, far from the
+  rest, are ignored, so unread ayat are not called skipped.
 - Words that sound alike differ by one letter, and in correct recitation the model hears another letter in 1.4% of the words. So
   the listener also reports how sure it was of each letter and how likely it found the others. A word is called changed when
   it was sure of another letter and sure that the right one wasn't there; in correct recitation that never happened. In a
@@ -49,6 +51,10 @@ Words that sound alike were swapped within one sūrah and one reciter's own reco
 recordings 214 of 235 were found; in the 17 unclear ones 38 of 85. What was said instead is named exactly 9 times in 10. What
 still passes: a dropped hamzah or hāʾ (إِنَّا for إِنَّهَا), because the model drops those in correct recitation too, and most of the
 small words joined to a word (وَنَحۡنُ for نَحۡنُ) when they are not heard clearly. None of the 4048 other words was marked.
+
+Pieces of correct recitation that begin and end anywhere, as when the button is pressed late (84 pieces, 1330 words): 1 word
+wrongly marked. Held against another passage of the Qur'an, none of 270 recordings was accepted as that passage, and none was
+refused against its own.
 
 Through a simulated poor phone (narrow band, echo, noise, heavy compression) it is 0 wrongly marked words, 37 of 40, 40 of 43
 and 28 of 28.

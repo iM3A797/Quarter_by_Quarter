@@ -98,6 +98,14 @@ check(other / all < 0.002, `and other words marked by mistake: ${other} of ${all
     count('on', heard((x, t, last) => (last && /ة$/.test(t) ? x.replace(/ه$/, 'تُن') : x)));
     count('lisp', heard((x) => x.replace(/س/g, 'ث')));
   }
+  { // the microphone starts late and stops early: what is left of the first and the last word sounds like another one
+    const P = passage(6080, 6090), l = P.flatMap((a) => [...a.text.split(' ').map((x) => say(x)), 0.9]); l[0] = 'ءَوحَاا'; l[l.length - 2] = 'فَحَقق'; const r = J.judge(sure(l), P, { known });
+    check(!bad(r).length, `the first and last word of a recording are never called changed (${bad(r).length})`);
+  }
+  { // beginning in the middle of an ayah, or stopping in one, with half a word that is also found far away
+    const P = passage(1601, 1604), w = P.map((a) => a.text.split(' ').map((x) => say(x))), late = J.judge(sure(['قَاالَ', 0.2, ...w[1].slice(-3), 0.9, ...w[2], 0.9, ...w[3]]), P, { known }), Q3 = passage(394, 398), v = Q3.map((a) => a.text.split(' ').map((x) => say(x))), early = J.judge(sure([...v[0], 0.9, ...v[1], 0.9, ...v[2], 0.9, ...v[3].slice(0, 11), 'وَءُلَاااءِ']), Q3, { known });
+    check(!bad(late).length && !bad(early).length, `a part of the passage is only a part, not skipped ayat (${bad(late).length}, ${bad(early).length})`);
+  }
   check(tried.halt[1] === 0, `stopping on a tāʾ marbūṭah in the middle of an ayah: ${tried.halt[1]} of ${tried.halt[0]} words marked`);
   check(tried.on[1] === 0, `going on past the end of an ayah: ${tried.on[1]} of ${tried.on[0]}`);
   check(tried.lisp[1] / tried.lisp[0] < 0.002, `a lisp is not a mistake of memory: ${tried.lisp[1]} of ${tried.lisp[0]}`);

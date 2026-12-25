@@ -141,7 +141,7 @@ const JUDGE = (() => {
   const PAUSE = 0.45;                             // seconds of silence between two words that count as stopping
   // A changed vowel is reported only when the model is sure of what it heard, sure it was not the right one, and heard the
   // letters around it. Throat letters pull the vowel after them (عِلم sounds near عَلم), so those are left alone.
-  const SURE = 0.98, NOT = 0.01, THROAT = 'عغحخ', CLEAR = 0.04;
+  const SURE = 0.98, NOT = 0.01, THROAT = 'عغحخ', CLEAR = 0.04, FAR = 8;
   function judge(heard, ayat, opts = {}) {
     const B = heardGroups(heard), { words, groups: A } = rightGroups(ayat), { pairs, used, agree } = align(A, B), notes = [];
     settle(A, words, pairs);
@@ -163,7 +163,17 @@ const JUDGE = (() => {
       w.state = w.miss < 0.5 || (w.miss < 0.6 && w.hit >= 0.67 && cons > 1) ? 'ok' : w.hit === 0 && ts.length <= (cons > 2 ? 1 : 0) ? 'missing' : w.miss >= sure && w.hit <= 0.34 ? 'wrong' : 'unclear';
     });
     // what was not reached: words before the first and after the last one that was read
-    const ok = words.map((w) => w.state === 'ok'), f = ok.indexOf(true), l = ok.lastIndexOf(true);
+    const ok = words.map((w) => w.state === 'ok'); let f = ok.indexOf(true), l = ok.lastIndexOf(true);
+    const part = f < 0 ? 0 : ok.slice(f, l + 1).filter(Boolean).length / (l - f + 1);
+    // Who begins later or stops earlier leaves half a word at the edge of the recording, and it may match a word of an ayah far
+    // away. One or two words alone, far from the rest, are not where the reading began or ended.
+    if (f >= 0) for (const d of [1, -1]) {
+      const from = d > 0 ? f : l; let e = from; while (ok[e + d]) e += d;
+      let m = e + d; while (m >= 0 && m < ok.length && !ok[m]) m += d;
+      if (Math.abs(e - from) > 1 || m < 0 || m >= ok.length || Math.abs(m - e) <= FAR) continue;
+      for (let k = from; k !== m; k += d) ok[k] = false;
+      if (d > 0) f = m; else l = m;
+    }
     words.forEach((w, k) => {
       if (f < 0 || k < f - 1 || k > l + 1) { w.state = 'unread'; return; }
       // a recording often clips its very first and last word, so those are never called wrong
@@ -192,8 +202,10 @@ const JUDGE = (() => {
     // there. When what it heard is no word of the Qur'an, it must be all but certain: that is how it mishears, not how people slip.
     // Noise and echo make it wrong and sure of it now and then, so a recording with many unsure letters needs two.
     const firm = B.filter((b) => weight(b.c) === 1), need = firm.filter((b) => b.p < 0.95).length < Math.max(3, firm.length * CLEAR) ? 1 : 2;
-    words.forEach((w) => {
-      if (w.state !== 'ok' && w.state !== 'unclear') return;
+    // (Again not the first and last word of the recording: cut by the microphone, one word easily sounds like another.)
+    const whole = (k) => k > f && k < l && (words[k].state === 'ok' || words[k].state === 'unclear');
+    words.forEach((w, i) => {
+      if (!whole(i)) return;
       let sure = 0, certain = 0; const end = w.from + lastLetter(A.slice(w.from, w.to).map((a) => a.c));
       for (let k = w.from; k < w.to; k++) {
         const a = A[k], b = at(k);
@@ -207,12 +219,12 @@ const JUDGE = (() => {
     });
     // … or else what was heard in its place is, letter for letter, another word of the Qur'an (وَنَحۡنُ said for نَحۡنُ)
     if (opts.known) words.forEach((w, i) => {
-      if ((w.state !== 'ok' && w.state !== 'unclear') || w.first < 0 || B[w.first].p === undefined) return;
+      if (!whole(i) || w.first < 0 || B[w.first].p === undefined) return;
       let x = i - 1, y = i + 1; while (x >= 0 && words[x].last < 0) x--; while (y < words.length && words[y].first < 0) y++;
       const lo = x >= 0 ? words[x].last + 1 : w.first, hi = y < words.length ? words[y].first - 1 : w.last, right = A.slice(w.from, w.to).map((a) => a.c).filter((c) => weight(c) === 1);
       for (const [p, q] of [[lo, hi], [w.first, w.last]]) {
         const h = B.slice(p, q + 1); if (h.length > 40 || !opts.known(h.map((b) => b.c).join(''))) continue;
-        if (differs(right, h.filter((b) => weight(b.c) === 1), x >= 0 && i > f ? B.slice(lo - 1, w.first + 1) : null) >= need) { w.state = 'wrong'; w.alike = true; }
+        if (differs(right, h.filter((b) => weight(b.c) === 1), x >= 0 ? B.slice(lo - 1, w.first + 1) : null) >= need) { w.state = 'wrong'; w.alike = true; }
         break;
       }
     });
@@ -264,8 +276,9 @@ const JUDGE = (() => {
     const short = notes.filter((x) => x.code === 'b').length, qasr = sep >= 2 && short / sep >= 0.75;
     if (qasr) for (let x = notes.length - 1; x >= 0; x--) if (notes[x].code === 'b') notes.splice(x, 1);
     const time = (j, k) => (j >= 0 ? B[j][k] : undefined);
-    // did the reader recite these ayat at all?
-    const fits = f >= 0 && agree >= 3 && ok.slice(f, l + 1).filter(Boolean).length >= (l - f + 1) * 0.4;
+    // Did the reader recite these ayat at all? Then runs of six sounds agree all along: at 0.4 or more of the sounds in every
+    // recording of the right passage, and at 0.16 or less against another one. A reader with many mistakes comes between.
+    const fits = f >= 0 && agree >= 3 && (agree >= B.length * 0.2 || (agree >= B.length * 0.1 && part >= 0.4));
     return { fits, qasr, words: words.map((w) => ({ g: w.g, i: w.i, state: w.state, t0: time(w.first, 't0'), t1: time(w.last, 't1') })), notes, skipped, said };
   }
   return { judge, heardGroups, rightGroups };
