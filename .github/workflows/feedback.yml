@@ -1,0 +1,63 @@
+name: Read feedback
+
+# Hands over the opinions that users sent from the app (the Firestore collections feedback and staging_feedback).
+# This repository is public, and so are its logs. So the opinions are printed encrypted, for the public key given when the
+# workflow is started: only the holder of the matching private key can read them. Accounts are replaced by a short code.
+# Only people who can write to this repository can start it. Use tools/read-feedback.mjs, which does all of this.
+on:
+  workflow_dispatch:
+    inputs:
+      key:
+        description: RSA public key (PEM, then base64) to encrypt the opinions for
+        required: true
+        type: string
+      days:
+        description: How many days back
+        default: "60"
+        type: string
+
+permissions: {}
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_QUARTER_BY_QUARTER }}
+          create_credentials_file: true
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Read and encrypt
+        env:
+          KEY: ${{ inputs.key }}
+          DAYS: ${{ inputs.days }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          printf '%s' "$KEY" | base64 -d > key.pem
+          openssl pkey -pubin -in key.pem -noout
+          TOKEN=$(gcloud auth print-access-token); echo "::add-mask::$TOKEN"; export TOKEN
+          python3 - <<'PY' > opinions.json
+          import hashlib, json, os, time, urllib.request
+          since = int((time.time() - 86400 * int(os.environ['DAYS'])) * 1000)
+          url = 'https://firestore.googleapis.com/v1/projects/quarter-by-quarter/databases/(default)/documents:runQuery'
+          def value(v):
+              k, x = next(iter(v.items()))
+              return int(x) if k == 'integerValue' else x
+          out = []
+          for site in ('feedback', 'staging_feedback'):
+              q = {'structuredQuery': {'from': [{'collectionId': site}], 'orderBy': [{'field': {'fieldPath': 't'}, 'direction': 'DESCENDING'}], 'limit': 500,
+                                       'where': {'fieldFilter': {'field': {'fieldPath': 't'}, 'op': 'GREATER_THAN_OR_EQUAL', 'value': {'integerValue': str(since)}}}}}
+              r = urllib.request.Request(url, json.dumps(q).encode(), {'Authorization': 'Bearer ' + os.environ['TOKEN'], 'Content-Type': 'application/json'})
+              for row in json.load(urllib.request.urlopen(r)):
+                  if 'document' in row:
+                      d = {k: value(v) for k, v in row['document']['fields'].items()}
+                      out.append({'site': 'test' if site.startswith('staging') else 'live', 'at': int(d['t']), 'who': hashlib.sha256(('qbq' + d['uid']).encode()).hexdigest()[:6], 'about': d['about'], 'good': d['good'], 'text': d['text'], 'info': d['info']})
+          print(json.dumps(out, ensure_ascii=False))
+          PY
+          openssl rand -hex 32 > pass
+          openssl enc -aes-256-cbc -pbkdf2 -in opinions.json -out opinions.enc -pass file:pass
+          openssl pkeyutl -encrypt -pubin -inkey key.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in pass -out pass.enc
+          echo "KEY:$(base64 -w0 pass.enc)"
+          base64 -w 3000 opinions.enc | sed 's/^/DATA:/'
+          rm -f opinions.json pass

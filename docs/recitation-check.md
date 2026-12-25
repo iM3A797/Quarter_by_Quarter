@@ -74,3 +74,7 @@ is stored in the Firestore collection `feedback` (`staging_feedback` for the tes
 device, how long the recording and the check took, and how many places were marked or removed: never the recording or the
 ayat. Nobody can read it from the app; the owner reads it in the
 [Firebase console](https://console.firebase.google.com/project/quarter-by-quarter/firestore/data/~2Ffeedback).
+
+They can also be read from a terminal, by someone who can write to this repository: `node tools/read-feedback.mjs [days]`. It starts
+the "Read feedback" workflow, which uses the Firebase key that GitHub already holds. The repository and its logs are public, so the
+workflow prints the opinions encrypted for a key made for that one reading, and replaces accounts by a short code.
