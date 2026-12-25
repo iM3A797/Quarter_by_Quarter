@@ -59,6 +59,26 @@ service cloud.firestore {
       }
     }
 
+    // ---- short opinions about a feature being tried out. Anyone signed in can send one (one a minute, by its name);
+    // nobody can read, change or delete them from the app: the owner reads them in the Firebase console.
+    function validOpinion(id) {
+      return request.resource.data.keys().hasOnly(['uid', 'about', 'good', 'text', 'info', 't'])
+        && request.resource.data.keys().hasAll(['uid', 'about', 'good', 'text', 'info', 't'])
+        && request.resource.data.uid == request.auth.uid
+        && id.matches(request.auth.uid + '_[0-9]{12}')
+        && request.resource.data.about is string && request.resource.data.about.size() <= 20
+        && request.resource.data.good is bool
+        && request.resource.data.text is string && request.resource.data.text.size() <= 600
+        && request.resource.data.info is string && request.resource.data.info.size() <= 200
+        && request.resource.data.t is number;
+    }
+    match /feedback/{id} {
+      allow create: if signedIn() && validOpinion(id);
+    }
+    match /staging_feedback/{id} {
+      allow create: if signedIn() && validOpinion(id);
+    }
+
     // ---- Qur'an buddies: two friends. The inviter creates the pair with b empty; the friend fills b with their own id
     // to accept. Each writes only their own summary, and only the two of them can read the pair's summaries.
     function validPair() {

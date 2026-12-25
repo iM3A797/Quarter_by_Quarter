@@ -395,3 +395,12 @@ if ((HQ.pending || BD.pending) && window.QBQ.goPage) window.QBQ.goPage('more');
 addEventListener('online', () => { if (ref) push(); });
 addEventListener('offline', () => { if (ref) setStatus('off'); });
 boot().catch(() => {});
+// ---- a short opinion about a feature being tried out: sent only when the user presses send, and never read back here
+window.QBQ.signedIn = () => !!user;
+window.QBQ.sendOpinion = async ({ about, good, text, info }) => {
+  if (!user || !fb) throw new Error('signed out');
+  if (!navigator.onLine) throw new Error('offline');
+  const t = Date.now(), minute = new Date(t).toISOString().slice(0, 16).replace(/\D/g, '');
+  const sent = fb.fsM.setDoc(fb.fsM.doc(fb.db, window.QBQ.staging ? 'staging_feedback' : 'feedback', `${user.uid}_${minute}`), { uid: user.uid, about, good, text: text.slice(0, 600), info: info.slice(0, 200), t });
+  await Promise.race([sent, new Promise((_, no) => setTimeout(() => no(new Error('slow')), 12000))]);
+};

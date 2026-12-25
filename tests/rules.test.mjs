@@ -64,6 +64,20 @@ for (const PR of ['pairs', 'staging_pairs']) {
   await t('eve cannot end the pair', assertFails(deleteDoc(doc(eve, PR, 'p1'))));
   await t('ali ends the pair', assertSucceeds(deleteDoc(doc(ali, PR, 'p1'))));
 }
+for (const F of ['feedback', 'staging_feedback']) {
+  const mo = env.authenticatedContext('mo').firestore(), anon = env.unauthenticatedContext().firestore(), op = (o = {}) => ({ uid: 'mo', about: 'recite', good: true, text: 'جيد', info: 'v2', t: 1, ...o });
+  console.log(`--- ${F}`);
+  await t('a signed-in user sends an opinion', assertSucceeds(setDoc(doc(mo, F, 'mo_202612251030'), op())));
+  await t('but cannot change it', assertFails(setDoc(doc(mo, F, 'mo_202612251030'), op({ text: 'other' }))));
+  await t('or read it back', assertFails(getDoc(doc(mo, F, 'mo_202612251030'))));
+  await t('or list opinions', assertFails(getDocs(collection(mo, F))));
+  await t('or delete it', assertFails(deleteDoc(doc(mo, F, 'mo_202612251030'))));
+  await t('signed out: refused', assertFails(setDoc(doc(anon, F, 'mo_202612251031'), op())));
+  await t('in someone else’s name: refused', assertFails(setDoc(doc(mo, F, 'ali_202612251031'), op({ uid: 'ali' }))));
+  await t('under any other name: refused', assertFails(setDoc(doc(mo, F, 'mo_x'), op())));
+  await t('too long: refused', assertFails(setDoc(doc(mo, F, 'mo_202612251032'), op({ text: 'x'.repeat(601) }))));
+  await t('extra fields: refused', assertFails(setDoc(doc(mo, F, 'mo_202612251033'), op({ audio: 'x' }))));
+}
 for (const U of ['users', 'staging_users']) {
   const sara = env.authenticatedContext('sara').firestore();
   console.log(`--- ${U}`);

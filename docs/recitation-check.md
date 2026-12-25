@@ -61,5 +61,16 @@ rule notes right, and one vowel wrongly questioned.
 
 - Only Ḥafṣ ʿan ʿĀṣim. Fast recitation (ḥadr) was not measured.
 - The rules were measured on learners in one ayah only. Iqlāb, connected and necessary madd were not measured on learners at all.
-- Speed and memory on real phones are not measured yet. On a desktop processor with one thread it takes about a sixth of the
-  recording's length.
+- Speed on real phones is not measured yet (opinions sent from the app include it). On a desktop processor with one thread it
+  takes a sixth to a quarter of the recording's length: a whole quarter of 8.8 minutes (335 words, all heard right) took about
+  two minutes.
+- The browser page needs up to about 630 MB of memory while checking. A phone that can't give that may close the app; the
+  recording is kept, and the next opening explains what happened.
+
+## Opinions from users
+
+The feature is marked "experimental". Under a result, a signed-in user can say whether it was right and add a few words. That
+is stored in the Firestore collection `feedback` (`staging_feedback` for the test site) with the version, language, kind of
+device, how long the recording and the check took, and how many places were marked or removed: never the recording or the
+ayat. Nobody can read it from the app; the owner reads it in the
+[Firebase console](https://console.firebase.google.com/project/quarter-by-quarter/firestore/data/~2Ffeedback).

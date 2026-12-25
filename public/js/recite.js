@@ -19,6 +19,8 @@ const RC_TXT = {
     sendTxt: (r) => `My recitation: ${r}`, sheikh: (n) => `Listen to ${n}`, loading: 'Loading the ayat…', noText: 'Couldn’t load the ayat. Check the connection and try again.',
     judge: 'Check my recitation', again: 'Check again', judging: (p) => `Checking your recitation… ${p}%`, getting: (p) => `Downloading the checker… ${p}%`, judgeFail: 'Checking didn’t finish. Try again; the recording is safe.',
     fetchQ: (mb) => `Checking needs a one-time download of ${mb} MB. Wi-Fi is best. Everything after that happens on this device, even without internet.`, fetchYes: 'Download and check', later: 'Later',
+    trial: 'Experimental', stay: 'Keep the app open until it finishes.', closed: 'The last check didn’t finish because the app was closed. If this keeps happening, this phone may not have enough memory for it: close other apps and try again.',
+    op: { q: 'Was this check right?', yes: 'Yes', no: 'It got something wrong', ph: 'What was wrong, or what would you like to see? (optional)', send: 'Send my opinion', what: 'We receive your answer, the version, the kind of device, how long it took and how many places were marked. Not your recording or the ayat.', sign: 'Sign in with Google (at the top) to send your opinion.', thanks: 'Thank you, your opinion reached us.', err: 'It wasn’t sent. Check the connection and try again.' },
     small: 'There isn’t enough free space on this device for the checker. Free some space, or delete old recordings, and try again.', by: 'It listens with the Quran Muaalem model', lic: 'license',
     resQasr: 'You read the separated madd short (two counts) throughout. That is a known way of Ḥafṣ, by the way of aṭ-Ṭayyibah; by the way of ash-Shāṭibiyyah it is four or five counts.',
     nofit: 'What we heard doesn’t match these ayat. Check that you chose the right passage, and that the recording is clear.',
@@ -48,6 +50,8 @@ const RC_TXT = {
     sendTxt: (r) => `تسميعي: ${r}`, sheikh: (n) => `استمع إلى ${n}`, loading: 'جارٍ تحميل الآيات…', noText: 'تعذّر تحميل الآيات. تأكد من الاتصال وحاول مرة أخرى.',
     judge: 'قيّم تلاوتي', again: 'أعد التقييم', judging: (p) => `جارٍ تقييم تلاوتك… ${p}٪`, getting: (p) => `جارٍ تنزيل المقيّم… ${p}٪`, judgeFail: 'لم يكتمل التقييم. حاول مرة أخرى؛ والتسجيل محفوظ.',
     fetchQ: (mb) => `يحتاج التقييم إلى تنزيل ${mb} ميجابايت مرة واحدة، والأفضل عبر Wi-Fi. بعدها يتم كل شيء على هذا الجهاز، حتى بدون إنترنت.`, fetchYes: 'نزّل وقيّم', later: 'لاحقًا',
+    trial: 'تجريبي', stay: 'أبقِ التطبيق مفتوحًا حتى ينتهي.', closed: 'لم يكتمل التقييم السابق لأن التطبيق أُغلق. إن تكرر ذلك، فقد لا تكفي ذاكرة هذا الهاتف له: أغلق التطبيقات الأخرى وحاول مرة أخرى.',
+    op: { q: 'هل كان هذا التقييم صحيحًا؟', yes: 'نعم', no: 'أخطأ في شيء', ph: 'ما الذي أخطأ فيه، أو ما الذي تتمنى أن تراه؟ (اختياري)', send: 'أرسل رأيي', what: 'يصلنا جوابك، ورقم الإصدار، ونوع الجهاز، ومدة التقييم، وعدد المواضع المعلَّمة. ولا يصلنا تسجيلك ولا الآيات.', sign: 'سجّل الدخول بحساب Google (بالأعلى) لإرسال رأيك.', thanks: 'شكرًا، وصلنا رأيك.', err: 'لم يُرسل. تأكد من الاتصال وحاول مرة أخرى.' },
     small: 'لا توجد مساحة كافية على هذا الجهاز لتنزيل المقيّم. وفّر مساحة أو احذف تسجيلات قديمة، ثم حاول مرة أخرى.', by: 'يستمع بنموذج «المعلم القرآني»', lic: 'الرخصة',
     resQasr: 'قرأت المد المنفصل بالقصر (حركتين) في كل المواضع، وهو وجه معروف لحفص من طريق الطيبة. أما من طريق الشاطبية فيُمد أربع حركات أو خمسًا.',
     nofit: 'ما سمعناه لا يشبه هذه الآيات. تأكد أنك اخترت الموضع الصحيح، وأن التسجيل واضح.',
@@ -64,7 +68,7 @@ const RC_TXT = {
   },
 };
 const RX = () => txt('RC', RC_TXT);
-const RC = { lex: null, more: false, busy: null, ask: false, snd: null, what: '', rub: null, range: null, rec: null, takes: null, open: null, url: '', msg: '', arm: '', tj: null, word: null };
+const RC = { op: null, lex: null, more: false, busy: null, ask: false, snd: null, what: '', rub: null, range: null, rec: null, takes: null, open: null, url: '', msg: '', arm: '', tj: null, word: null };
 const RC_RATE = 16000, RC_MAX = 45 * 60;          // samples a second; the longest recording, in seconds
 
 // ---- the recordings, in this browser's own database: a row for each recording and its sound in five-second pieces,
@@ -92,6 +96,7 @@ async function rcLoad() {
     if (n < RC_RATE * 2) { await rcDelete(t.id); RC.takes = RC.takes.filter((x) => x !== t); continue; }
     delete t.live; t.secs = n / RC_RATE; await rcPut(t); RC.msg = 'lost';
   }
+  for (const t of RC.takes.filter((x) => x.trying && !(RC.busy && RC.busy.id === x.id))) { delete t.trying; await rcPut(t); RC.msg = 'closed'; }
 }
 function rcWav(pieces) {
   const n = pieces.reduce((s, p) => s + p.length, 0) * 2, h = new DataView(new ArrayBuffer(44)), str = (o, s) => [...s].forEach((c, i) => h.setUint8(o + i, c.charCodeAt(0)));
@@ -252,16 +257,21 @@ async function rcJudge(t, agreed) {
   }
   RC.ask = false; RC.msg = ''; RC.word = null; RC.busy = { id: t.id, p: 0, what: 'judging' };
   rcRender();
+  const t0 = Date.now(); let lock = null; try { lock = await navigator.wakeLock.request('screen'); } catch (e) { /* the screen may sleep on this browser */ }
+  // if a phone closes the app in the middle (too little memory), the next opening can say so
+  t.trying = t0; await rcPut(t).catch(() => {});
   try {
     const [snd, pieces] = await Promise.all([loadSounds(), rcPieces(t.id), loadTajweed(), loadQuran()]);
     const heard = await window.QBQ.hear(pieces, (what, p) => { RC.busy.what = what; RC.busy.p = Math.round(p * 100); const e = $('#rcBusy'); if (e) e.textContent = RX()[what](num(RC.busy.p)); });
     const ayat = []; for (let g = t.from; g <= t.to; g++) ayat.push({ g, text: snd.ayat[g - 1] });
     const r = JUDGE.judge(heard, ayat, { munfasil: S.rcQasr ? 2 : 4 });
     const said = r.said.map((x) => ({ g: x.g, i: x.i, w: rcSaid(x.heard, [t.from, t.to]) })).filter((x) => x.w);
-    t.result = { v: 2, said, at: Date.now(), fits: r.fits, qasr: r.qasr, off: [], notes: r.notes.map((n) => ({ ...n, t: +(n.t || 0).toFixed(2) })), words: r.words.filter((w) => w.state !== 'ok').map((w) => [w.g, w.i, w.state]),
+    delete t.trying;
+    t.result = { v: 2, took: Math.round((Date.now() - t0) / 1000), said, at: Date.now(), fits: r.fits, qasr: r.qasr, off: [], notes: r.notes.map((n) => ({ ...n, t: +(n.t || 0).toFixed(2) })), words: r.words.filter((w) => w.state !== 'ok').map((w) => [w.g, w.i, w.state]),
       times: r.words.filter((w) => w.t0 !== undefined).map((w) => [w.g, w.i, +w.t0.toFixed(2)]), total: r.words.length };
     await rcPut(t);
-  } catch (e) { RC.msg = 'judgeFail'; }
+  } catch (e) { RC.msg = 'judgeFail'; delete t.trying; await rcPut(t).catch(() => {}); }
+  if (lock) lock.release().catch(() => {});
   RC.busy = null;
   if (window.QBQ.hearDone) window.QBQ.hearDone();
   rcRender();
@@ -370,6 +380,15 @@ function rcResult(t, f) {
     ${places.length > few.length ? `<button type="button" class="toggle" data-rc="more">${esc(f.more(num(places.length - few.length)))}</button>` : ''}
     ${dim.length ? `<p class="hint">${f.say.dim} ${dim.map((p) => `<button type="button" class="linkbtn rc-dim" data-rc="show" data-k="${p.keys[0]}" lang="ar" dir="rtl">${esc(words(p.g)[p.at])}</button>`).join(' ')}</p>` : ''}</div>`;
 }
+// was the check right? A short opinion, sent only when the user presses send
+const rcDevice = () => { const u = navigator.userAgent, m = u.match(/(iPhone|iPad).*? OS (\d+)|Android (\d+)|Windows|Mac OS X/), b = u.match(/(Edg|OPR|SamsungBrowser|Firefox|FxiOS|CriOS|Chrome|Version)\/(\d+)/); return `${m ? (m[1] ? `${m[1]} ${m[2]}` : m[3] ? `Android ${m[3]}` : m[0]) : 'other'}, ${b ? `${b[1] === 'Version' ? 'Safari' : b[1]} ${b[2]}` : '?'}${navigator.deviceMemory ? `, ${navigator.deviceMemory} GB` : ''}`; };
+function rcOpinion(t, f) {
+  if (!window.QBQ.sendOpinion) return '';
+  if (t.told) return `<p class="hint" id="rcOp">${esc(f.op.thanks)}</p>`;
+  const o = RC.op && RC.op.id === t.id ? RC.op : null, b = (v, s) => `<button type="button" class="toggle" data-rc="op" data-v="${v}" aria-pressed="${!!o && o.good === !!v}">${esc(s)}</button>`;
+  return `<div class="rc-op" id="rcOp"><strong>${esc(f.op.q)}</strong><div class="keep-actions">${b(1, f.op.yes)}${b(0, f.op.no)}</div>
+    ${o ? (window.QBQ.signedIn() ? `<textarea id="rcOpText" rows="3" maxlength="600" placeholder="${esc(f.op.ph)}">${esc(o.text)}</textarea><button type="button" class="toggle save" data-rc="opSend">${esc(f.op.send)}</button><p class="hint">${esc(o.err ? f.op.err : f.op.what)}</p>` : `<p class="hint">${esc(f.op.sign)}</p>`) : ''}</div>`;
+}
 function rcWordInfo(t, f) {
   const [g, i] = RC.word.split(':').map(Number), x = TJ_TXT[S.lang === 'ar' ? 'ar' : 'en'], m = t.result ? rcMarks(t).get(RC.word) : null;
   let body = '';
@@ -417,7 +436,7 @@ function rcTick() {
 }
 function rcRender() {
   const f = RX(), box = $('#rcBody'), R = RC.rec;
-  $('#rcTitle').textContent = f.title;
+  $('#rcTitle').innerHTML = `${esc(f.title)}${window.QBQ.hear ? ` <span class="rc-new">${esc(f.trial)}</span>` : ''}`;
   $('#rcLede').textContent = window.QBQ.hear ? f.ledeJ : f.lede;
   window.QBQ.recording = !!R || !!RC.busy;          // no automatic reload while recording or checking
   if (R) box.innerHTML = rcRecView(R, f);
@@ -466,7 +485,7 @@ function rcRecView(R, f) {
 }
 function rcTakeView(t, f) {
   const r = [t.from, t.to], ready = QTEXT ? true : rcNeedText(), can = !!window.QBQ.hear, marks = t.result && t.result.fits ? rcMarks(t) : null, busy = RC.busy && RC.busy.id === t.id;
-  const judge = !can ? '' : busy ? `<p class="hint" id="rcBusy" role="status">${esc(f[RC.busy.what](num(RC.busy.p)))}</p>`
+  const judge = !can ? '' : busy ? `<p class="hint" id="rcBusy" role="status">${esc(f[RC.busy.what](num(RC.busy.p)))}</p><p class="hint">${esc(f.stay)}</p>`
     : RC.ask ? `<div class="rc-info"><p>${esc(f.fetchQ(num(RC.ask)))}</p>${rcNotice(f)}<div class="keep-actions"><button type="button" class="toggle save" data-rc="fetch">${esc(f.fetchYes)}</button><button type="button" class="toggle" data-rc="later">${esc(f.later)}</button></div></div>`
     : `<button type="button" class="toggle save rc-judge" data-rc="judge">${esc(t.result ? f.again : f.judge)}</button>`;
   if (S.rcRules && !RC.tj) loadTajweed().then(rcRender, () => {});
@@ -477,7 +496,7 @@ function rcTakeView(t, f) {
   return `<button type="button" class="linkbtn rc-back" data-rc="back">${esc(f.back)}</button>
     <p class="rc-pass">${esc(rng(r))}</p>${rcNote(f)}
     ${RC.url ? `<audio class="rc-play" id="rcPlay" controls preload="metadata" src="${RC.url}"></audio>` : ''}
-    ${judge}${t.result && !busy ? rcResult(t, f) : ''}
+    ${judge}${t.result && !busy ? rcResult(t, f) + rcOpinion(t, f) : ''}
     <div class="keep-actions"><button type="button" class="toggle" data-rc="send">${esc(f.send)}</button>
       <button type="button" class="toggle" data-rc="del">${esc(RC.arm === 'del' ? f.delSure : f.del)}</button></div>
     <label class="pl-teach"><input type="checkbox" id="rcRules"${S.rcRules ? ' checked' : ''}> ${esc(f.rules)}</label>
@@ -506,6 +525,13 @@ function setupRecite() {
     if (act === 'fetch' && t) rcJudge(t, true);
     if (act === 'later') { RC.ask = false; rcRender(); }
     if (act === 'right' && t) { t.result.off = [...new Set([...t.result.off, ...(b.dataset.keys ? b.dataset.keys.split(',') : [RC.word])])]; RC.word = null; await rcPut(t); rcRender(); }
+    if (act === 'op' && t) { RC.op = { id: t.id, good: b.dataset.v === '1', text: ($('#rcOpText') || {}).value || (RC.op || {}).text || '', err: false }; rcRender(); }
+    if (act === 'opSend' && t && RC.op) {
+      RC.op.text = $('#rcOpText').value.trim(); b.disabled = true;
+      const r = t.result, info = [($('.foot.ver') || {}).textContent, S.lang, rcDevice(), `${Math.round(t.secs)}s in ${r.took || '?'}s`, `${rcTotal(t)} places`, `${r.off.length} removed`].join(' | ');
+      try { await window.QBQ.sendOpinion({ about: 'recite', good: RC.op.good, text: RC.op.text, info }); t.told = true; RC.op = null; await rcPut(t); } catch (x) { RC.op.err = true; }
+      rcRender();
+    }
     if (act === 'more') { RC.more = true; rcRender(); }
     if (act === 'show') { RC.word = b.dataset.k; rcRender(); const w = box.querySelector(`#rcAyat [data-w="${b.dataset.k}"]`); if (w) w.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
     if (act === 'mine') { const p = $('#rcPlay'), at = Math.max(0, +b.dataset.t - 1.2), sh = $('#rcSheikh'); if (sh) sh.pause(); p.currentTime = at; p.play().catch(() => {}); clearTimeout(RC.stopAt); RC.stopAt = setTimeout(() => p.pause(), 6000); }

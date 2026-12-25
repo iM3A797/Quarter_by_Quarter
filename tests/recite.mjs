@@ -99,6 +99,12 @@ await Promise.all([...['en', 'ar'].map(async (lang) => {
   await page.click('.rc-place.k-missing [data-rc="mine"]'); check(await page.$eval('#rcPlay', (a) => !a.paused), `${lang}: plays my own voice at the word`);
   await page.click('.rc-place.k-missing [data-rc="right"]'); await page.waitForFunction(() => document.querySelectorAll('.rc-place').length === 4);
   check(await page.locator('.rm-missing').count() === 0, `${lang}: a mark I disagree with can be removed`);
+  await page.click('[data-rc="op"][data-v="0"]');
+  check(/Sign in with Google|سجّل الدخول/.test(await page.innerText('#rcOp')) && await page.locator('#rcOpText').count() === 0, `${lang}: an opinion needs an account`);
+  await page.evaluate(() => { window.QBQ.signedIn = () => true; window.QBQ.sendOpinion = async (o) => { window.sent = o; }; });
+  await page.click('[data-rc="op"][data-v="0"]'); check(/Not your recording|ولا يصلنا تسجيلك/.test(await page.innerText('#rcOp')), `${lang}: it says what is sent`);
+  await page.fill('#rcOpText', 'test'); await page.click('[data-rc="opSend"]'); await page.waitForFunction(() => /Thank you|شكرًا/.test(document.querySelector('#rcOp').textContent));
+  const sent = await page.evaluate(() => window.sent); check(sent.good === false && sent.text === 'test' && !/كان|386/.test(JSON.stringify(sent)) && sent.info.length < 200, `${lang}: and sends only that (${sent.info})`);
   await page.reload(); await page.click('#tabs [data-p="quiz"]'); await page.waitForSelector('.rc-take');
   check(/to review|للمراجعة/.test(await page.innerText('.rc-take')), `${lang}: the result is kept with the recording`);
   check(!page.errors.length, `${lang}: checking: no page errors ${page.errors.join(' | ')}`);
@@ -119,6 +125,11 @@ await Promise.all([...['en', 'ar'].map(async (lang) => {
   check(await page.waitForFunction(() => /didn’t finish/.test(document.querySelector('#rcMsg').textContent)).then(() => true, () => false), 'a check that fails says so');
   check(await page.locator('[data-rc="judge"]').count() === 1 && await secs(page) > 2, 'and the recording is safe, ready to try again');
   check(await page.evaluate(() => window.QBQ.recording === false), 'and the app can update again');
+  // the phone closes the app in the middle of a check
+  await page.context().unroute('**/js/hear-worker.js'); await page.context().route('**/js/hear-worker.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'onmessage = ({ data: q }) => { if (q.ask === "ready") postMessage({ id: q.id, done: { ready: true, mb: 133 } }); };' }));
+  await page.reload(); await page.click('#tabs [data-p="quiz"]'); await page.click('.rc-take'); await page.click('[data-rc="judge"]'); await page.waitForSelector('#rcBusy');
+  await page.reload(); await page.click('#tabs [data-p="quiz"]'); await page.waitForSelector('.rc-take');
+  check(/didn’t finish because the app was closed/.test(await page.innerText('#rcMsg')) && await page.locator('.rc-take').count() === 1, 'a check cut off by closing the app is explained, and the recording is there');
 })(),
 (async () => {                                  // a browser whose audio thread never starts
   const page = await open('en', true, () => { AudioWorklet.prototype.addModule = () => new Promise(() => {}); });
