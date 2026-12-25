@@ -8,6 +8,8 @@ import vm from 'node:vm';
 const here = dirname(fileURLToPath(import.meta.url)), pub = join(here, '..', 'public');
 const J = vm.runInNewContext(readFileSync(join(pub, 'js', 'judge.js'), 'utf8') + '\nJUDGE');
 const sounds = JSON.parse(readFileSync(join(pub, 'data', 'sounds.json'), 'utf8')).ayat;
+// the words of the Qur'an by how they sound, as the app gives them to the judge
+const as = (x) => x.replace(/[a-zڇ ]/g, '').replace(/ں/g, 'ن').replace(/۾/g, 'م').replace(/(.)\1+/g, '$1'), KNOWN = new Set(sounds.flatMap((a) => a.split(' ').map(as))), known = (x) => KNOWN.has(as(x));
 let failed = 0; const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failed++; };
 
 // ---- real learners
@@ -28,7 +30,7 @@ for (const [k, name, recall] of [['b', 'separated madd cut short', 0.8], ['g', '
 { // the same people through the app's own listener
   let hurt = 0, vowels = 0, realV = 0; const D = {};
   for (const r of L.learners) {
-    const t = J.judge(r.wrote, ay), p = J.judge(r.app.map(([c, at, v]) => ({ c, t: at, v })), ay), T = new Set(t.notes.map((x) => x.code)), P = new Set(p.notes.map((x) => x.code));
+    const t = J.judge(r.wrote, ay), p = J.judge(r.app.map(([c, at, v, p = 1, o = {}]) => ({ c, t: at, v: v || undefined, p, o })), ay, { known }), T = new Set(t.notes.map((x) => x.code)), P = new Set(p.notes.map((x) => x.code));
     for (const k of new Set([...T, ...P])) { const c = (D[k] ||= [0, 0, 0]); c[0] += T.has(k); c[1] += P.has(k); c[2] += T.has(k) && P.has(k); }
     p.words.forEach((w, i) => { if (['wrong', 'missing', 'skipped'].includes(w.state) && t.words[i].state === 'ok') hurt++; }); vowels += p.notes.filter((x) => x.code === 'v').length;
   }
@@ -66,6 +68,40 @@ for (let round = 0; round < 60; round++) for (const [f, t] of Q.slice(0, 6)) {
 }
 for (const [k, [n, hit, soft]] of Object.entries(plant)) check(hit / n >= (k === 'swap' ? 0.75 : 0.95) && soft / n >= 0.92, `planted mistakes: ${k}: found ${hit} of ${n}, and ${soft - hit} more marked unclear`);
 check(other / all < 0.002, `and other words marked by mistake: ${other} of ${all}`);
+
+// ---- words that sound alike, the commonest slip of all: [ayah, word] said as [ayah, word]
+{
+  const ALIKE = [[6085, 3, 6086, 2], [6085, 3, 6087, 2], [6086, 2, 6087, 2], [6087, 2, 6086, 2], [6086, 1, 6087, 1], [6084, 3, 6087, 2], [6088, 3, 6089, 3], [6089, 3, 6088, 3], [6089, 0, 6088, 0]];
+  const P = passage(6080, 6090), w = (g, i) => sounds[g - 1].split(' ')[i];
+  // hear: what is known about each sound of the changed word
+  const tell = (g, i, x, sure) => { let t = 0; return P.flatMap((a) => { const l = a.text.split(' ').flatMap((z, k) => { const it = a.g === g && k === i, right = [...say(z)]; return [...say(it ? x : z)].map((c) => ({ c, t: (t += 0.06), ...(sure === null ? {} : it && !sure ? { p: 0.93, o: Object.fromEntries(right.filter((y) => y !== c).map((y) => [y, 0.05])) } : { p: 1, o: {} }) })); }); t += 0.9; return l; }); };
+  let found = 0, named = 0, others = 0, hasty = 0, blind = 0;
+  for (const [g, i, g2, i2] of ALIKE) {
+    const x = w(g2, i2), r = J.judge(tell(g, i, x, true), P, { known }), hit = r.words.find((z) => z.g === g && z.i === i).state === 'wrong';
+    found += hit; others += bad(r).filter((z) => z.g !== g || z.i !== i).length; named += hit && r.said.some((s) => s.g === g && s.i === i && as(s.heard).includes(as(x).slice(1, -1)));
+    hasty += bad(J.judge(tell(g, i, x, false), P, { known })).length; blind += bad(J.judge(tell(g, i, x, null), P, { known })).length;
+  }
+  check(found === ALIKE.length && !others, `words that sound alike: ${found} of ${ALIKE.length} changes found, ${others} other words marked`);
+  check(named === ALIKE.length, `and what was said instead is passed on (${named})`);
+  check(!hasty, `not when the listener was unsure and thought of the right letter too (${hasty})`);
+  check(!blind, `nor when it did not say how sure it was (${blind})`);
+  { const r = J.judge(tell(6088, 0, 'وَ' + w(6088, 0), true), P, { known: (s) => known(s) || as(s) === as('وَ' + w(6088, 0)) }); check(bad(r).length === 1 && bad(r)[0].g === 6088 && bad(r)[0].i === 0, 'a small word added to the start of a word is noticed'); }
+}
+
+// ---- right, though not as the text expects: nothing may be marked, however sure the listener is
+{
+  const Q = JSON.parse(readFileSync(join(pub, 'data', 'quran.json'), 'utf8')), bare = (t) => t.replace(/[\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, ''), sure = (l) => { let t = 0; return l.flatMap((x) => (typeof x === 'number' ? ((t += x), []) : [...x].map((c) => ({ c, t: (t += 0.06), p: 1, o: {} })))); };
+  const tried = { halt: [0, 0], on: [0, 0], lisp: [0, 0] };
+  for (let f = 1; f < 6225; f += 31) {
+    const P = passage(f, f + 5), heard = (change) => sure(P.flatMap((a) => { const t = Q[a.g - 1].split(' '), w = a.text.split(' '); return [...w.map((x, i) => change(say(x), bare(t[i]), i === w.length - 1)), 0.9]; })), count = (k, h) => { const r = J.judge(h, P, { known }); tried[k][0] += r.words.length; tried[k][1] += bad(r).length; };
+    count('halt', heard((x, t, last) => (!last && /ة$/.test(t) ? x.replace(/ت+[َُِ]*[نںم۾رلوي]*$/, 'ه') : x)));
+    count('on', heard((x, t, last) => (last && /ة$/.test(t) ? x.replace(/ه$/, 'تُن') : x)));
+    count('lisp', heard((x) => x.replace(/س/g, 'ث')));
+  }
+  check(tried.halt[1] === 0, `stopping on a tāʾ marbūṭah in the middle of an ayah: ${tried.halt[1]} of ${tried.halt[0]} words marked`);
+  check(tried.on[1] === 0, `going on past the end of an ayah: ${tried.on[1]} of ${tried.on[0]}`);
+  check(tried.lisp[1] / tried.lisp[0] < 0.002, `a lisp is not a mistake of memory: ${tried.lisp[1]} of ${tried.lisp[0]}`);
+}
 
 // ---- how people really recite
 {

@@ -264,8 +264,8 @@ async function rcJudge(t, agreed) {
     const [snd, pieces] = await Promise.all([loadSounds(), rcPieces(t.id), loadTajweed(), loadQuran()]);
     const heard = await window.QBQ.hear(pieces, (what, p) => { if (what === 'getting') got = Date.now(); RC.busy.what = what; RC.busy.p = Math.round(p * 100); const e = $('#rcBusy'); if (e) e.textContent = RX()[what](num(RC.busy.p)); });
     const ayat = []; for (let g = t.from; g <= t.to; g++) ayat.push({ g, text: snd.ayat[g - 1] });
-    const r = JUDGE.judge(heard, ayat, { munfasil: S.rcQasr ? 2 : 4 });
-    const said = r.said.map((x) => ({ g: x.g, i: x.i, w: rcSaid(x.heard, [t.from, t.to]) })).filter((x) => x.w);
+    const r = JUDGE.judge(heard, ayat, { munfasil: S.rcQasr ? 2 : 4, known: (x) => rcLex().has(rcAs(x)) });
+    const said = r.said.map((x) => ({ g: x.g, i: x.i, w: rcSaid(x.heard, [t.from, t.to], snd.ayat[x.g - 1].split(' ')[x.i]) })).filter((x) => x.w);
     delete t.trying;
     t.result = { v: 2, took: Math.round((Date.now() - got) / 1000), got: Math.round((got - t0) / 1000), said, at: Date.now(), fits: r.fits, qasr: r.qasr, off: [], notes: r.notes.map((n) => ({ ...n, t: +(n.t || 0).toFixed(2) })), words: r.words.filter((w) => w.state !== 'ok').map((w) => [w.g, w.i, w.state]),
       times: r.words.filter((w) => w.t0 !== undefined).map((w) => [w.g, w.i, +w.t0.toFixed(2)]), total: r.words.length };
@@ -308,17 +308,17 @@ function rcFar(a, b, most) {                       // how many sounds apart; sto
   }
   return p[b.length];
 }
-function rcSaid(h, r) {
+function rcSaid(h, r, own) {                     // own: the right word; it is never what was said instead
   // a sound or two of the words on either side often comes along
   const k = rcAs(h); if (k.length < 3) return '';
   const lex = rcLex(), near = new Map(); for (let g = r[0]; g <= r[1]; g++) RC.snd.ayat[g - 1].split(' ').forEach((w, i) => { const x = rcAs(w); if (!near.has(x)) near.set(x, [g, i]); });
-  const show = ([g, i]) => words(g)[i].replace(/[\u06d6-\u06dc\u06e9]/g, '');
+  const right = own ? rcAs(own) : '', show = ([g, i]) => words(g)[i].replace(/[\u06d6-\u06dc\u06e9]/g, '');
   if (near.has(k)) return show(near.get(k));
   if (lex.has(k)) return show(lex.get(k));
   const most = Math.min(3, Math.max(1, Math.floor(k.length * 0.3)));
   for (const L of [near, lex]) {
     let best = null, d = most + 1;
-    for (const [x, at] of L) { if (x.length < 4 || Math.abs(x.length - k.length) > most) continue; const f = rcFar(k, x, most); if (f < d) { d = f; best = at; } }
+    for (const [x, at] of L) { if (x === right || x.length < 4 || Math.abs(x.length - k.length) > most) continue; const f = rcFar(k, x, most); if (f < d) { d = f; best = at; } }
     if (best) return show(best);
   }
   return rcSpell(h.replace(/^[ڇَُِاۥۦ]+/, '').replace(/^(.)\1*(?=[^َُِ])/, ''));
@@ -344,8 +344,8 @@ function rcSay(t, p, f) {
   if (p.kind === 'unclear') return f.say.unclear(w);
   if (p.kind === 'vowel') return `${w}${esc(f.say.colon)}${esc(f.say.vowel(f.vowels[p.note.got], f.vowels[p.note.want]))}`;
   if (p.kind === 'rule') return `${w}${esc(f.say.colon)}${esc(rcNoteText(f, p.note))} ${esc(x[p.note.code][1])}`;
-  const s = (t.result.said || []).find((z) => p.keys.includes(rcWordKey(z.g, z.i)));
-  return s && s.w ? f.say.wrong(q(s.w), w) : f.say.other(w);
+  const s = (t.result.said || []).filter((z) => p.keys.includes(rcWordKey(z.g, z.i))).map((z) => z.w).join(' ');
+  return s ? f.say.wrong(q(s), w) : f.say.other(w);
 }
 // what is marked on one word: its state, and the rules missed in it
 const rcWordKey = (g, i) => `${g}:${i}`;

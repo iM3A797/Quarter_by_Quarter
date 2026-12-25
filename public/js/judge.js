@@ -10,20 +10,27 @@ const JUDGE = (() => {
   const FOLD = { '۪': 'َ', 'ـ': 'ا', 'ٲ': 'ء', 'ؙ': 'ُ', 'ۜ': '' };
   const NEAR = ['نںم۾', 'تطد', 'سصز', 'ذظزث', 'هح', 'ءع', 'قك', 'غخ', 'ضدظ'];
   const near = {}; for (const s of NEAR) for (const a of s) for (const b of s) if (a !== b) near[a + b] = 1;
+  // letters some tongues exchange (a lisp, a rāʾ said as lām or ghayn): no mistake of memory, unless another word comes out
+  const TONGUE = ['سثصش', 'رلغي'], tongue = (a, b) => TONGUE.some((s) => s.includes(a) && s.includes(b));
+  // the end of a word with tāʾ marbūṭah (with or without tanwīn): a hāʾ when stopping there, a tāʾ when going on
+  const ending = (a, b) => (a === 'ت' && b === 'ه') || (a === 'ه' && b === 'ت');
+  const lastLetter = (l) => { let i = l.length - 1; while (i > 0 && (weight(l[i]) !== 1 || NEAR[0].includes(l[i]))) i--; return i; };
   const weight = (c) => (VOWEL.includes(c) ? 0.5 : LONG.includes(c) ? 0.4 : 1);
   const swap = (a, b) => (a === b ? 0 : VOWEL.includes(a) && VOWEL.includes(b) ? 0.4 : LONG.includes(a) && LONG.includes(b) ? 0.4 : near[a + b] ? 0.6 : (weight(a) + weight(b)) * 0.75);
 
   // what was heard: "ننن" is one sound held for three; ڇ marks an echo on the sound before it; v is how likely the model
-  // found each short vowel (fatḥah, ḍammah, kasrah)
+  // found each short vowel (fatḥah, ḍammah, kasrah); p is how sure it was of the sound, and o how likely it found others there
   function heardGroups(h) {
     const out = [];
     const list = typeof h === 'string' ? [...h].map((c) => ({ c })) : h;
-    for (const { c: c0, t, v } of list) {
+    for (const { c: c0, t, v, p, o } of list) {
       const c = c0 in FOLD ? FOLD[c0] : c0;
       if (!c || c === ' ') continue;
       const last = out[out.length - 1];
       if (c === 'ڇ') { if (last) last.q = true; continue; }
-      if (last && last.c === c) { last.n++; last.t1 = t; } else out.push({ c, n: 1, q: false, t0: t, t1: t, v });
+      if (last && last.c === c) { last.n++; last.t1 = t; } else out.push({ c, n: 1, q: false, t0: t, t1: t, v, p, o: {} });
+      const now = out[out.length - 1]; if (p > now.p) now.p = p;
+      for (const k in o) { const f = k in FOLD ? FOLD[k] : k; if (!(now.o[f] >= o[k])) now.o[f] = o[k]; }
     }
     return out;
   }
@@ -108,10 +115,33 @@ const JUDGE = (() => {
     }
   }
 
+  // In how many letters do the consonants h (heard, with their certainty) surely differ from the right ones a?
+  // around: the sounds heard between the word before and this one, where a small word at its start (وَ فَ بِ لِ سَ كَ) would be.
+  const JOINED = 'وفبلسك';
+  function differs(a, h, around) {
+    let proof = 0; const n = a.length, m = h.length, end = lastLetter(a), D = Array.from({ length: n + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= m; j++) D[0][j] = j;
+    const cost = (i, j) => (a[i] === h[j].c || (i === end && ending(a[i], h[j].c)) ? 0 : near[a[i] + h[j].c] ? 0.5 : 1);
+    for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) D[i][j] = Math.min(D[i - 1][j - 1] + cost(i - 1, j - 1), D[i - 1][j] + 1, D[i][j - 1] + 1);
+    for (let i = n, j = m; i > 0 || j > 0;) {
+      if (i && j && D[i][j] === D[i - 1][j - 1] + cost(i - 1, j - 1)) {
+        i--; j--;
+        if (cost(i, j) === 1 && h[j].p >= SURE && (h[j].o[a[i]] || 0) <= NOT) proof++;
+      } else if (j && D[i][j] === D[i][j - 1] + 1) {
+        j--;                                       // a letter was added: inside the word, or one that is joined to its start
+        if (h[j].p >= SURE && h[j].c !== a[i] && h[j].c !== a[i - 1] && (i ? i < n : JOINED.includes(h[j].c))) proof++;
+      } else {
+        i--;                                       // a letter was dropped: only one that is joined to the start says anything
+        if (!i && around && JOINED.includes(a[0]) && around.every((b) => b.c !== a[0] && (b.o[a[0]] || 0) <= NOT)) proof++;
+      }
+    }
+    return proof;
+  }
+
   const PAUSE = 0.45;                             // seconds of silence between two words that count as stopping
   // A changed vowel is reported only when the model is sure of what it heard, sure it was not the right one, and heard the
   // letters around it. Throat letters pull the vowel after them (عِلم sounds near عَلم), so those are left alone.
-  const SURE = 0.98, NOT = 0.01, THROAT = 'عغحخ';
+  const SURE = 0.98, NOT = 0.01, THROAT = 'عغحخ', CLEAR = 0.04;
   function judge(heard, ayat, opts = {}) {
     const B = heardGroups(heard), { words, groups: A } = rightGroups(ayat), { pairs, used, agree } = align(A, B), notes = [];
     settle(A, words, pairs);
@@ -157,13 +187,43 @@ const JUDGE = (() => {
       let heardOf = 0; for (const w of ws) for (let k = w.from; k < w.to; k++) if (at(k) && at(k).c === A[k].c) heardOf++;
       if (ws.length > 1 && ws.filter((w) => w.state === 'missing').length >= ws.length * 0.5 && heardOf < (ws[ws.length - 1].to - ws[0].from) * 0.3) { skipped.push(g); ws.forEach((w) => { w.state = 'skipped'; }); }
     }
+    // Words that sound alike (تَقۡهَرۡ / تَنۡهَرۡ) differ by a letter or two, and the count above lets that pass. One other letter
+    // is enough to call a word changed, but only when the model was sure of what it heard and sure the right letter wasn't
+    // there. When what it heard is no word of the Qur'an, it must be all but certain: that is how it mishears, not how people slip.
+    // Noise and echo make it wrong and sure of it now and then, so a recording with many unsure letters needs two.
+    const firm = B.filter((b) => weight(b.c) === 1), need = firm.filter((b) => b.p < 0.95).length < Math.max(3, firm.length * CLEAR) ? 1 : 2;
+    words.forEach((w) => {
+      if (w.state !== 'ok' && w.state !== 'unclear') return;
+      let sure = 0, certain = 0; const end = w.from + lastLetter(A.slice(w.from, w.to).map((a) => a.c));
+      for (let k = w.from; k < w.to; k++) {
+        const a = A[k], b = at(k);
+        if (!b || b.p === undefined || weight(a.c) !== 1 || weight(b.c) !== 1 || b.c === a.c || near[a.c + b.c] || tongue(a.c, b.c)) continue;
+        // the word may only have been ended the other way: رَحۡمَه for رَحۡمَةٗ, or the reverse
+        if (k >= end && ((A[end].c === 'ت' && b.c === 'ه') || (A[end].c === 'ه' && 'تنںم۾'.includes(b.c)))) continue;
+        if (b.p >= SURE && (b.o[a.c] || 0) <= NOT) sure++;
+        if (b.p >= 0.99 && !b.o[a.c]) certain++;
+      }
+      if (certain >= need || sure > 1 || (sure >= need && opts.known && opts.known(B.slice(w.first, w.last + 1).map((x) => x.c).join('')))) { w.state = 'wrong'; w.alike = true; }
+    });
+    // … or else what was heard in its place is, letter for letter, another word of the Qur'an (وَنَحۡنُ said for نَحۡنُ)
+    if (opts.known) words.forEach((w, i) => {
+      if ((w.state !== 'ok' && w.state !== 'unclear') || w.first < 0 || B[w.first].p === undefined) return;
+      let x = i - 1, y = i + 1; while (x >= 0 && words[x].last < 0) x--; while (y < words.length && words[y].first < 0) y++;
+      const lo = x >= 0 ? words[x].last + 1 : w.first, hi = y < words.length ? words[y].first - 1 : w.last, right = A.slice(w.from, w.to).map((a) => a.c).filter((c) => weight(c) === 1);
+      for (const [p, q] of [[lo, hi], [w.first, w.last]]) {
+        const h = B.slice(p, q + 1); if (h.length > 40 || !opts.known(h.map((b) => b.c).join(''))) continue;
+        if (differs(right, h.filter((b) => weight(b.c) === 1), x >= 0 && i > f ? B.slice(lo - 1, w.first + 1) : null) >= need) { w.state = 'wrong'; w.alike = true; }
+        break;
+      }
+    });
     // what was said in place of a changed word (or of a run of them): everything between the good words around it
     const said = [];
     for (let k = 0; k < words.length; k++) {
       if (words[k].state !== 'wrong') continue;
       let a = k, e = k; while (a > 0 && ['wrong', 'missing'].includes(words[a - 1].state)) a--; while (e + 1 < words.length && ['wrong', 'missing'].includes(words[e + 1].state)) e++;
-      const lo = a ? words[a - 1].last : -1, hi = e + 1 < words.length ? words[e + 1].first : B.length;
-      if (hi - lo > 1 && (lo >= 0 || !a) && hi >= 0) said.push({ g: words[k].g, i: words[k].i, heard: B.slice(lo + 1, hi).map((x) => x.c.repeat(x.n)).join('') });
+      const name = (a, e) => { const lo = a ? words[a - 1].last : -1, hi = e + 1 < words.length ? words[e + 1].first : B.length; if (hi - lo > 1 && (lo >= 0 || !a) && hi >= 0) said.push({ g: words[k].g, i: words[k].i, heard: B.slice(lo + 1, hi).map((x) => x.c.repeat(x.n)).join('') }); };
+      // similar words in a row were each heard in their own place, so each gets its own name
+      if (e > a && words.slice(a, e + 1).every((w) => w.alike)) for (; k <= e; k++) name(k, k); else name(a, e);
       k = e;
     }
     // did the reader stop after word k? (then what joins it to the next word doesn't apply)

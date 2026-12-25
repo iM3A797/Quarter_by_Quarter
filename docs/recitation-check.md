@@ -18,13 +18,17 @@ where some tajwīd rules were missed. Everything happens on the user's device.
 A wrong "you made a mistake" about the Qur'an is worse than a missed one, so a kind of note is shown only where it was
 measured to be right almost every time.
 
-- **Shown:** words left out or changed, skipped ayat; a short vowel that clearly became another; madd before a hamzah read too short, ghunnah cut short, ikhfāʾ, iqlāb and
+- **Shown:** words left out or changed, also for a word that only sounds alike (تَنۡهَرۡ for تَقۡهَرۡ); skipped ayat; a short vowel that clearly became another; madd before a hamzah read too short, ghunnah cut short, ikhfāʾ, iqlāb and
   qalqalah left out.
-- **Not shown:** natural madd (right only 22% of the time on learners), changed letters (too many false ones), shaddah and sukūn,
+- **Not shown:** natural madd (right only 22% of the time on learners), how a letter is articulated (ص for س, a lisp), shaddah and sukūn,
   and vowels after a throat letter (ع غ ح خ pull the vowel after them, and the model hears it as another).
   The app says so and sends the reader to a teacher.
 - A reader who shortens the separated madd in every place reads by a known way of Ḥafṣ, so nothing is marked.
 - The first and last word of a recording are often cut, so they are never called wrong.
+- Words that sound alike differ by one letter, and in correct recitation the model hears another letter in 1.4% of the words. So
+  the listener also reports how sure it was of each letter and how likely it found the others. A word is called changed when
+  it was sure of another letter and sure that the right one wasn't there; in correct recitation that never happened. In a
+  recording with many unsure letters (noise, echo) two such letters are needed.
 
 ## Measurements (December 2026)
 
@@ -36,12 +40,18 @@ Real sound: 18 reciters from everyayah.com, the passages and mistakes put togeth
 | Correct recitation, 61 minutes, 2631 words: words wrongly marked | **0** | 1 | 1 |
 | Same: notes on rules and vowels | **9** | 64 | 99 |
 | Words left out, found | **38 of 40** | 32 | 33 |
-| Words changed, found | **36 of 43** (6 more "unclear") | 26 | 32 |
+| Words changed, found | **41 of 43** | 26 | 32 |
+| Words changed for one that sounds alike, found | **252 of 320** (before version 2.3.4: 27) | | |
 | Ayat skipped, found | **28 of 28** | 28 | 28 |
 | A vowel changed, found | **15 of 20** | 16 | 13 |
 
-Through a simulated poor phone (narrow band, echo, noise, heavy compression) the first column stays the same: 0 wrongly
-marked words, 37 of 40, 37 of 43 and 28 of 28.
+Words that sound alike were swapped within one sūrah and one reciter's own recordings (8 reciters, 82 minutes). In the 47 clear
+recordings 214 of 235 were found; in the 17 unclear ones 38 of 85. What was said instead is named exactly 9 times in 10. What
+still passes: a dropped hamzah or hāʾ (إِنَّا for إِنَّهَا), because the model drops those in correct recitation too, and most of the
+small words joined to a word (وَنَحۡنُ for نَحۡنُ) when they are not heard clearly. None of the 4048 other words was marked.
+
+Through a simulated poor phone (narrow band, echo, noise, heavy compression) it is 0 wrongly marked words, 37 of 40, 40 of 43
+and 28 of 28.
 
 Real learners: 159 people from 5 to 68 years old reciting part of 5:109, against what experts wrote down
 ([qdat_bench](https://huggingface.co/datasets/obadx/qdat_bench)). `tests/judge.test.mjs` repeats this on every change.

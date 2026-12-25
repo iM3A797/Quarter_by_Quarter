@@ -32,7 +32,7 @@ const record = async (page) => {
   await page.waitForSelector('#rcClock', { timeout: 15000 }).catch(async (e) => { console.log('the microphone did not start:', await page.innerText('#rcBody'), await page.evaluate(() => RC.rec && `${RC.rec.state} ${RC.rec.ctx && RC.rec.ctx.state} stream ${!!RC.rec.stream}`)); throw e; });
 };
 // a stand-in for the listening model: the chosen ayat as they sound, with mistakes put in: 3:93 word 3 left out, word 9 (حَرَّمَ)
-// said as another word, the kasrah of word 14 (قَبۡلِ) said as a fatḥah, 3:94 not read, and the madd of بَنِيٓ إِسۡرَٰٓءِيلَ in 3:93 cut to two counts
+// said as another word, the kasrah of word 14 (قَبۡلِ) said as a fatḥah, 3:94 not read, حَنِيفٗا in 3:95 said as حَلِيمٗا, and the madd of بَنِيٓ إِسۡرَٰٓءِيلَ in 3:93 cut to two counts
 const standIn = async () => {
   const snd = (await (await fetch('/data/sounds.json')).json()).ayat, LEN = { a: 2, b: 4, c: 4, d: 6, e: 4, g: 4, h: 4, j: 4, k: 3, l: 3, m: 3 };
   const say = (w, o = {}) => { let x = ''; for (const m of w.matchAll(/(([^a-z])\2?)([a-z]?)/g)) x += m[2].repeat(o[m[3]] || LEN[m[3]] || m[1].length) + ('qr'.includes(m[3] || '-') ? 'ڇ' : ''); return x; };
@@ -41,7 +41,7 @@ const standIn = async () => {
     window.fetched = true; window.gotSound = pieces.reduce((n, p) => n + p.length, 0); on('getting', 0.5); await new Promise((r) => setTimeout(r, 1100)); on('getting', 1); on('judging', 0.4);
     await new Promise((r) => setTimeout(r, 300));
     const out = []; let t = 0;
-    for (const g of [386, 388, 389]) { snd[g - 1].split(' ').forEach((w, i) => { if (g === 386 && i === 2) return; for (const c0 of g === 386 && i === 8 ? 'كِتَاابِن' : say(w, g === 386 && i === 4 ? { b: 2 } : {})) { const c = g === 386 && i === 13 && c0 === 'ِ' ? 'َ' : c0, v = ['َ', 'ُ', 'ِ'].map((z) => (z === c ? 0.999 : 0)); out.push('َُِ'.includes(c) ? { c, t, v } : { c, t }); t += 0.02; } }); t += 0.6; }
+    for (const g of [386, 388, 389]) { snd[g - 1].split(' ').forEach((w, i) => { if (g === 386 && i === 2) return; for (const c0 of g === 386 && i === 8 ? 'كِتَاابِن' : say(g === 388 && i === 6 ? w.replace('ن', 'ل').replace('ف', 'م') : w, g === 386 && i === 4 ? { b: 2 } : {})) { const c = g === 386 && i === 13 && c0 === 'ِ' ? 'َ' : c0, v = ['َ', 'ُ', 'ِ'].map((z) => (z === c ? 0.999 : 0)); out.push('َُِ'.includes(c) ? { c, t, v, p: 1, o: {} } : { c, t, p: 1, o: {} }); t += 0.02; } }); t += 0.6; }
     return out;
   };
 };
@@ -100,20 +100,21 @@ await Promise.all([...['en', 'ar'].map(async (lang) => {
   await page.click('[data-rc="fetch"]'); await page.waitForSelector('#rcRes');
   const at = (c) => page.$$eval(c, (e) => e.map((x) => x.dataset.w).join());
   check(await at('.rm-missing') === '386:2', `${lang}: the word left out is marked (${await at('.rm-missing')})`);
-  check(await at('.rm-wrong') === '386:8', `${lang}: the changed word is marked (${await at('.rm-wrong')})`);
+  check(await at('.rm-wrong') === '386:8,388:6', `${lang}: the changed words are marked (${await at('.rm-wrong')})`);
   check((await at('.rm-skipped')).split(',').every((x) => x.startsWith('387:')) && await page.locator('.rm-skipped').count() > 5, `${lang}: the ayah that was not read is marked`);
   check(await at('.rm-rule') === '386:4,386:13', `${lang}: the changed vowel and the short madd are marked (${await at('.rm-rule')})`);
   await page.click('.rm-rule >> nth=1'); check(/heard a fatḥah here instead of the kasrah|سمعنا هنا فتحة بدل الكسرة/.test(await page.innerText('#rcWordInfo')), `${lang}: and says which vowel`);
   await page.click('.rm-rule >> nth=0'); check(/about 2 counts|نحو حركتين/.test(await page.innerText('#rcWordInfo')), `${lang}: and says how long it sounded`);
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/result_${lang}.png`, fullPage: true });
   const list = await page.$$eval('.rc-place', (e) => e.map((x) => `${x.className.split('k-')[1]} ${x.querySelector('.rc-say').textContent}`)), plain = (x) => x.normalize('NFD').replace(/[\u064b-\u065f\u0670\u06d6-\u06ed]/g, '');
-  check(list.map((x) => x.split(' ')[0]).join() === 'missing,rule,wrong,vowel,skipped', `${lang}: every mistake is listed, in order (${list.length})`);
+  check(list.map((x) => x.split(' ')[0]).join() === 'missing,rule,wrong,vowel,skipped,wrong', `${lang}: every mistake is listed, in order (${list.length})`);
+  check(/حليم/.test(plain(list[5])) && /حنيف/.test(plain(list[5])), `${lang}: also a word that only sounds alike (${plain(list[5])})`);
   check(/كان/.test(plain(list[0])) && /حرم/.test(plain(list[2])) && /كت/.test(plain(list[2])) && /قبل/.test(plain(list[3])), `${lang}: with the word, and what was said instead (${plain(list[2])})`);
   check(/[23٢٣]/.test(await page.innerText('.rc-place.k-rule .rc-say')) || /حركتين/.test(await page.innerText('.rc-place.k-rule .rc-say')), `${lang}: and what the rule asks for`);
   if (process.env.SHOT) await page.locator('#rcRes').screenshot({ path: `${process.env.SHOT}/places_${lang}.png` });
   await page.click('.rc-place.k-wrong .rc-say'); check(await page.locator('#rcAyat .rc-w.on').getAttribute('data-w') === '386:8', `${lang}: tapping one shows it in the ayah`);
   await page.click('.rc-place.k-missing [data-rc="mine"]'); check(await page.$eval('#rcPlay', (a) => !a.paused), `${lang}: plays my own voice at the word`);
-  await page.click('.rc-place.k-missing [data-rc="right"]'); await page.waitForFunction(() => document.querySelectorAll('.rc-place').length === 4);
+  await page.click('.rc-place.k-missing [data-rc="right"]'); await page.waitForFunction(() => document.querySelectorAll('.rc-place').length === 5);
   check(await page.locator('.rm-missing').count() === 0, `${lang}: a mark I disagree with can be removed`);
   await page.click('[data-rc="op"][data-v="0"]');
   check(/Sign in with Google|سجّل الدخول/.test(await page.innerText('#rcOp')) && await page.locator('#rcOpText').count() === 0, `${lang}: an opinion needs an account`);
@@ -121,13 +122,13 @@ await Promise.all([...['en', 'ar'].map(async (lang) => {
   await page.click('[data-rc="op"][data-v="0"]'); check(/Not your recording|ولا يصلنا تسجيلك/.test(await page.innerText('#rcOp')), `${lang}: it says what is sent`);
   await page.fill('#rcOpText', 'test'); await page.click('[data-rc="opSend"]'); await page.waitForFunction(() => /Thank you|شكرًا/.test(document.querySelector('#rcOp').textContent));
   const sent = await page.evaluate(() => window.sent); check(sent.good === false && sent.text === 'test' && !/كان|386/.test(JSON.stringify(sent)) && sent.info.length < 400, `${lang}: and sends only that (${sent.info})`);
-  check(/\| \d+s recording, checked in \d+s, downloaded in [1-9]\d*s \| 5 places, 1 removed: word left out$/.test(sent.info), `${lang}: with the download timed apart, and the kind of mark that was removed`);
+  check(/\| \d+s recording, checked in \d+s, downloaded in [1-9]\d*s \| 6 places, 1 removed: word left out$/.test(sent.info), `${lang}: with the download timed apart, and the kind of mark that was removed`);
   // two marks on one word (a vowel and the qalqalah of قَبۡلِ): "this was right" takes away only the one it stands under
   await page.evaluate(async () => { const t = RC.takes.find((x) => x.id === RC.open); t.result.off = []; t.result.notes.push({ g: 386, i: 13, code: 'q', held: 1, t: 1 }); await rcPut(t); rcRender(); });
-  check(await page.locator('.rc-place').count() === 6, `${lang}: two marks on one word are two places`);
-  await page.click('.rc-place.k-vowel [data-rc="right"]'); await page.waitForFunction(() => document.querySelectorAll('.rc-place').length === 5);
+  check(await page.locator('.rc-place').count() === 7, `${lang}: two marks on one word are two places`);
+  await page.click('.rc-place.k-vowel [data-rc="right"]'); await page.waitForFunction(() => document.querySelectorAll('.rc-place').length === 6);
   check(await page.locator('.rc-place.k-vowel').count() === 0 && await page.locator('.rc-place.k-rule').count() === 2, `${lang}: removing one keeps the other`);
-  const why = await page.evaluate(() => rcInfo(RC.takes.find((x) => x.id === RC.open))); check(why.endsWith('| 6 places, 1 removed: vowel (fathah heard for kasrah)'), `${lang}: and only that kind is named (${why.split(' | ').pop()})`);
+  const why = await page.evaluate(() => rcInfo(RC.takes.find((x) => x.id === RC.open))); check(why.endsWith('| 7 places, 1 removed: vowel (fathah heard for kasrah)'), `${lang}: and only that kind is named (${why.split(' | ').pop()})`);
   await page.evaluate(async () => { const t = RC.takes.find((x) => x.id === RC.open); t.result.notes.pop(); t.result.off = ['386:2']; await rcPut(t); rcRender(); });
   await page.reload(); await page.click('#tabs [data-p="quiz"]'); await page.waitForSelector('.rc-take');
   check(/to review|للمراجعة/.test(await page.innerText('.rc-take')), `${lang}: the result is kept with the recording`);

@@ -143,7 +143,10 @@ async function listen(M, snd, say) {
   };
   let mem = M.ear.getInputDetails().slice(1).map((d) => { const n = d.shape.reduce((a, b) => a * b, 1); return T(d.dtype === 'int32' ? new Int32Array(n) : new Float32Array(n), Array.from(d.shape)); });
   const out = [], steps = Math.max(1, Math.ceil((total - FIRST + BACK) / NEXT) + 1), most = Math.floor((Math.floor(total / 2) + 1) / 2) + 1;
-  let prev = 0, at = 0, told = 0;
+  let prev = 0, at = 0, told = 0, gap = null, peak = null, like = null;
+  // How sure it was: with each sound goes its own likelihood (p) and that of the other letters around it (o), from the sound
+  // before to the sound after. A letter that is not in o was not heard there at all.
+  const close = () => { const h = out[out.length - 1]; if (!h) return; for (let v = 2; v < gap.length; v++) if (gap[v] > peak[v]) peak[v] = gap[v]; h.o = {}; for (let v = 2; v < peak.length; v++) { if (LETTERS[v] === h.c) h.p = +peak[v].toFixed(3); else if (peak[v] >= 0.002) h.o[LETTERS[v]] = +peak[v].toFixed(3); } };
   for (let s = 0; s < steps; s++) {
     const from = s ? FIRST - BACK + NEXT * (s - 1) : 0, skip = s ? 0 : 8;
     if (s && from >= total) break;
@@ -155,13 +158,17 @@ async function listen(M, snd, say) {
     m.delete(); mem.forEach((o) => o.delete());
     const lg = await res[PHONEMES].data(), V = res[PHONEMES].shape[2];
     for (let t = 0; t < STEPS && at < most; t++, at++) {
-      let best = 0; for (let v = 1; v < V; v++) if (lg[t * V + v] > lg[t * V + best]) best = v;
+      let best = 0, sum = 0; for (let v = 1; v < V; v++) if (lg[t * V + v] > lg[t * V + best]) best = v;
+      if (!gap) { gap = new Float32Array(V); like = new Float32Array(V); }
+      for (let v = 0; v < V; v++) sum += (like[v] = Math.exp(lg[t * V + v] - lg[t * V + best]));
+      for (let v = 0; v < V; v++) like[v] /= sum;
       if (best !== prev && best > 1) {
         const h = { c: LETTERS[best], t: at * FRAME };
         // for a short vowel: how likely the model found each of the three (fatḥah, ḍammah, kasrah)
-        if (best >= FATHA && best <= FATHA + 2) { let sum = 0; for (let v = 0; v < V; v++) sum += Math.exp(lg[t * V + v] - lg[t * V + best]); h.v = [0, 1, 2].map((d) => +(Math.exp(lg[t * V + FATHA + d] - lg[t * V + best]) / sum).toFixed(3)); }
+        if (best >= FATHA && best <= FATHA + 2) h.v = [0, 1, 2].map((d) => +like[FATHA + d].toFixed(3));
+        close(); peak = gap.slice(); gap.fill(0); for (let v = 0; v < V; v++) if (like[v] > peak[v]) peak[v] = like[v];
         out.push(h);
-      }
+      } else for (let v = 0; v < V; v++) if (like[v] > gap[v]) gap[v] = like[v];
       prev = best;
     }
     res.slice(0, LEVELS + 1).forEach((o) => o.delete());
@@ -169,6 +176,7 @@ async function listen(M, snd, say) {
     const p = (s + 1) / steps; if (p - told > 0.01) { told = p; say('judging', p); }
   }
   mem.forEach((o) => o.delete());
+  close();
   return out;
 }
 
