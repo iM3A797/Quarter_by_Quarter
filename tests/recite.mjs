@@ -90,9 +90,14 @@ await Promise.all([...['en', 'ar'].map(async (lang) => {
   await page.click('.rm-rule >> nth=1'); check(/heard a fatḥah here instead of the kasrah|سمعنا هنا فتحة بدل الكسرة/.test(await page.innerText('#rcWordInfo')), `${lang}: and says which vowel`);
   await page.click('.rm-rule >> nth=0'); check(/about 2 counts|نحو حركتين/.test(await page.innerText('#rcWordInfo')), `${lang}: and says how long it sounded`);
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/result_${lang}.png`, fullPage: true });
-  const before = await page.innerText('.rc-sum .bad');
-  await page.click('.rm-missing'); await page.click('[data-rc="mine"]'); check(await page.$eval('#rcPlay', (a) => !a.paused), `${lang}: plays my own voice at the word`);
-  await page.click('[data-rc="right"]'); await page.waitForFunction((b) => document.querySelector('.rc-sum .bad').textContent !== b, before);
+  const list = await page.$$eval('.rc-place', (e) => e.map((x) => `${x.className.split('k-')[1]} ${x.querySelector('.rc-say').textContent}`)), plain = (x) => x.normalize('NFD').replace(/[\u064b-\u065f\u0670\u06d6-\u06ed]/g, '');
+  check(list.map((x) => x.split(' ')[0]).join() === 'missing,rule,wrong,vowel,skipped', `${lang}: every mistake is listed, in order (${list.length})`);
+  check(/كان/.test(plain(list[0])) && /حرم/.test(plain(list[2])) && /كت/.test(plain(list[2])) && /قبل/.test(plain(list[3])), `${lang}: with the word, and what was said instead (${plain(list[2])})`);
+  check(/[23٢٣]/.test(await page.innerText('.rc-place.k-rule .rc-say')) || /حركتين/.test(await page.innerText('.rc-place.k-rule .rc-say')), `${lang}: and what the rule asks for`);
+  if (process.env.SHOT) await page.locator('#rcRes').screenshot({ path: `${process.env.SHOT}/places_${lang}.png` });
+  await page.click('.rc-place.k-wrong .rc-say'); check(await page.locator('#rcAyat .rc-w.on').getAttribute('data-w') === '386:8', `${lang}: tapping one shows it in the ayah`);
+  await page.click('.rc-place.k-missing [data-rc="mine"]'); check(await page.$eval('#rcPlay', (a) => !a.paused), `${lang}: plays my own voice at the word`);
+  await page.click('.rc-place.k-missing [data-rc="right"]'); await page.waitForFunction(() => document.querySelectorAll('.rc-place').length === 4);
   check(await page.locator('.rm-missing').count() === 0, `${lang}: a mark I disagree with can be removed`);
   await page.reload(); await page.click('#tabs [data-p="quiz"]'); await page.waitForSelector('.rc-take');
   check(/to review|للمراجعة/.test(await page.innerText('.rc-take')), `${lang}: the result is kept with the recording`);

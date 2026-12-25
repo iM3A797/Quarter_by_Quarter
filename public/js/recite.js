@@ -25,7 +25,9 @@ const RC_TXT = {
     res: 'What we heard', resRead: (a, b) => `${a} of ${b} words read`, resNone: 'No words to review. May Allah keep it firm in your heart.', resWords: (n) => `Words to review: ${n}`, resRules: (n) => `Tajwīd places to review: ${n}`, resVowels: (n) => `Vowels to review: ${n}`, vowels: ['fatḥah', 'ḍammah', 'kasrah'], vowel: (a, b) => `We heard a ${a} here instead of the ${b}. Listen to yourself and make sure.`, resLeft: (n, raw) => `Not reached: ${n} ${raw === 1 ? 'word' : 'words'}`,
     st: { missing: 'We didn’t hear this word.', wrong: 'We heard something else here.', skipped: 'This ayah wasn’t read.', unclear: 'We couldn’t hear this word clearly.', unread: 'The recording stops before this word.' },
     note: { madd: (n, raw) => `The madd sounded short: about ${n} ${raw === 1 ? 'count' : 'counts'}.`, hold: 'The nasal sound was short or missing.', ikhfa: 'The nūn was said clearly instead of hidden.', echo: 'We didn’t hear the echo.' },
-    mine: 'Hear yourself here', notWrong: 'This was right', tapMark: 'Tap a marked word to see what we heard.',
+    mine: 'Hear yourself here', mineS: 'You', sheikhS: 'The sheikh', places: (n) => `Places to review (${n})`, more: (n) => `Show ${n} more`,
+    kind: { missing: (n) => (n > 1 ? 'Words left out' : 'Word left out'), wrong: (n) => (n > 1 ? 'Words changed' : 'Word changed'), skipped: () => 'Ayah not read', vowel: () => 'Vowel' },
+    say: { colon: ': ', missing: (w) => `We didn’t hear ${w}`, wrong: (a, w) => `It sounded like ${a} instead of ${w}`, other: (w) => `Something else was said in place of ${w}`, skipped: (w) => `We didn’t hear this ayah: ${w}`, unclear: (w) => w, vowel: (a, b) => `a ${a} was heard instead of the ${b}`, dim: 'Not heard clearly, so not counted:' }, notWrong: 'This was right', tapMark: 'Tap a marked word to see what we heard.',
     scope: 'We check the words, a vowel that clearly changed, and in tajwīd: the madd before a hamzah, ghunnah, ikhfāʾ, iqlāb and qalqalah. We don’t judge the exits of the letters, shaddah, sukūn or anything else: that is for your teacher.',
     ai: 'This check is made by artificial intelligence, which can make mistakes. It is only an aid and must not be relied upon. It does not replace a proficient, authorized teacher, because the Qur’an is only received by word of mouth.',
     qasr: 'I read the separated madd short (two counts)', checked: 'Checked', toReview: (n) => `${n} to review`,
@@ -52,7 +54,9 @@ const RC_TXT = {
     res: 'ما سمعناه', resRead: (a, b) => `قرأت ${a} من ${b} كلمة`, resNone: 'لا توجد كلمات تحتاج مراجعة. ثبّته الله في قلبك.', resWords: (n) => `كلمات تحتاج مراجعة: ${n}`, resRules: (n) => `مواضع تجويد تحتاج مراجعة: ${n}`, resVowels: (n) => `حركات تحتاج مراجعة: ${n}`, vowels: ['فتحة', 'ضمة', 'كسرة'], vowel: (a, b) => `سمعنا هنا ${a} بدل ال${b}. استمع لنفسك وتأكد.`, resLeft: (n, raw) => `لم تصل إليها: ${raw === 1 ? 'كلمة واحدة' : raw === 2 ? 'كلمتان' : raw <= 10 ? `${n} كلمات` : `${n} كلمة`}`,
     st: { missing: 'لم نسمع هذه الكلمة.', wrong: 'سمعنا هنا شيئًا آخر.', skipped: 'لم تُقرأ هذه الآية.', unclear: 'لم نسمع هذه الكلمة بوضوح.', unread: 'انتهى التسجيل قبل هذه الكلمة.' },
     note: { madd: (n, raw) => `سمعنا المد قصيرًا: ${raw < 2 ? 'نحو حركة واحدة' : raw === 2 ? 'نحو حركتين' : `نحو ${n} حركات`}.`, hold: 'كانت الغنة قصيرة أو غير موجودة.', ikhfa: 'نُطقت النون واضحة بدل إخفائها.', echo: 'لم نسمع نبرة القلقلة.' },
-    mine: 'اسمع تلاوتك هنا', notWrong: 'هذه صحيحة', tapMark: 'اضغط على كلمة معلَّمة لترى ما سمعناه.',
+    mine: 'اسمع تلاوتك هنا', mineS: 'تلاوتك', sheikhS: 'الشيخ', places: (n) => `مواضع المراجعة (${n})`, more: (n) => `عرض ${n} أخرى`,
+    kind: { missing: (n) => (n > 1 ? 'كلمات ناقصة' : 'كلمة ناقصة'), wrong: (n) => (n > 1 ? 'كلمات تغيّرت' : 'كلمة تغيّرت'), skipped: () => 'آية لم تُقرأ', vowel: () => 'حركة' },
+    say: { colon: ': ', missing: (w) => `لم نسمع ${w}`, wrong: (a, w) => `قرأت ما يشبه ${a} بدل ${w}`, other: (w) => `سمعنا شيئًا آخر بدل ${w}`, skipped: (w) => `لم نسمع هذه الآية: ${w}`, unclear: (w) => w, vowel: (a, b) => `سمعنا ${a} بدل ال${b}`, dim: 'لم نسمعها بوضوح، فلم نحسبها:' }, notWrong: 'هذه صحيحة', tapMark: 'اضغط على كلمة معلَّمة لترى ما سمعناه.',
     scope: 'نراجع الكلمات، والحركة إذا تغيّرت بوضوح، ومن التجويد: المد الذي بعده همزة، والغنة، والإخفاء، والإقلاب، والقلقلة. ولا نحكم على مخارج الحروف ولا الشدة والسكون ولا غير ذلك؛ فهذا لمحفّظك.',
     ai: 'هذا التقييم من نموذج ذكاء اصطناعي قد يخطئ؛ فهو للإعانة فقط ولا يُعتمد عليه، وليس بديلًا عن معلّمٍ مُتقِنٍ مُجاز؛ لأن القرآن لا يُؤخذ إلا بالمشافهة.',
     qasr: 'أقرأ المد المنفصل بالقصر (حركتين)', checked: 'تم تقييمها', toReview: (n) => `${n} للمراجعة`,
@@ -60,7 +64,7 @@ const RC_TXT = {
   },
 };
 const RX = () => txt('RC', RC_TXT);
-const RC = { busy: null, ask: false, snd: null, what: '', rub: null, range: null, rec: null, takes: null, open: null, url: '', msg: '', arm: '', tj: null, word: null };
+const RC = { lex: null, more: false, busy: null, ask: false, snd: null, what: '', rub: null, range: null, rec: null, takes: null, open: null, url: '', msg: '', arm: '', tj: null, word: null };
 const RC_RATE = 16000, RC_MAX = 45 * 60;          // samples a second; the longest recording, in seconds
 
 // ---- the recordings, in this browser's own database: a row for each recording and its sound in five-second pieces,
@@ -220,7 +224,7 @@ async function rcFinish(drop) {
 // ---- one recording: listen back beside the ayat
 async function rcOpen(id) {
   if (RC.url) { URL.revokeObjectURL(RC.url); RC.url = ''; }
-  RC.open = id; RC.word = null; RC.arm = ''; RC.ask = false;
+  RC.open = id; RC.word = null; RC.arm = ''; RC.ask = false; RC.more = false;
   if (id) { try { RC.url = URL.createObjectURL(rcWav(await rcPieces(id))); } catch (e) { /* shown without a player */ } }
   rcRender();
 }
@@ -253,13 +257,85 @@ async function rcJudge(t, agreed) {
     const heard = await window.QBQ.hear(pieces, (what, p) => { RC.busy.what = what; RC.busy.p = Math.round(p * 100); const e = $('#rcBusy'); if (e) e.textContent = RX()[what](num(RC.busy.p)); });
     const ayat = []; for (let g = t.from; g <= t.to; g++) ayat.push({ g, text: snd.ayat[g - 1] });
     const r = JUDGE.judge(heard, ayat, { munfasil: S.rcQasr ? 2 : 4 });
-    t.result = { v: 1, at: Date.now(), fits: r.fits, qasr: r.qasr, off: [], notes: r.notes.map((n) => ({ ...n, t: +(n.t || 0).toFixed(2) })), words: r.words.filter((w) => w.state !== 'ok').map((w) => [w.g, w.i, w.state]),
+    const said = r.said.map((x) => ({ g: x.g, i: x.i, w: rcSaid(x.heard, [t.from, t.to]) })).filter((x) => x.w);
+    t.result = { v: 2, said, at: Date.now(), fits: r.fits, qasr: r.qasr, off: [], notes: r.notes.map((n) => ({ ...n, t: +(n.t || 0).toFixed(2) })), words: r.words.filter((w) => w.state !== 'ok').map((w) => [w.g, w.i, w.state]),
       times: r.words.filter((w) => w.t0 !== undefined).map((w) => [w.g, w.i, +w.t0.toFixed(2)]), total: r.words.length };
     await rcPut(t);
   } catch (e) { RC.msg = 'judgeFail'; }
   RC.busy = null;
   if (window.QBQ.hearDone) window.QBQ.hearDone();
   rcRender();
+  const box = RC.open === t.id && $('#rcRes');
+  if (box) box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+// What was said in place of a word, as a word of the Qur'an when it sounds like one, else spelled as it sounded.
+const rcAs = (s) => s.replace(/[a-zڇ ]/g, '').replace(/ں/g, 'ن').replace(/۾/g, 'م').replace(/(.)\1+/g, '$1');
+function rcSpell(h) {
+  const g = []; for (const c of h.replace(/ڇ/g, '').replace(/ں/g, 'ن').replace(/۾/g, 'م')) { const l = g[g.length - 1]; if (l && l.c === c) l.n++; else g.push({ c, n: 1 }); }
+  const V = 'َُِ', M = { 'ا': 'ا', 'ۥ': 'و', 'ۦ': 'ي' }; let out = '';
+  g.forEach(({ c, n }, i) => {
+    const next = g[i + 1] && g[i + 1].c, prev = g[i - 1] && g[i - 1].c;
+    if (V.includes(c) || M[c]) { out += M[c] || c; return; }
+    const still = next && !V.includes(next) && !M[next];
+    out += (c === 'ء' ? (next === 'ِ' ? (prev ? 'ئ' : 'إ') : prev === 'ِ' ? 'ئ' : prev === 'ُ' ? 'ؤ' : next ? 'أ' : 'ء') : c) + (n > 1 ? 'ّ' : still ? 'ْ' : '');
+  });
+  return out;
+}
+// every different-sounding word of the Qur'an → where it is first
+function rcLex() {
+  if (RC.lex) return RC.lex;
+  RC.lex = new Map();
+  RC.snd.ayat.forEach((a, n) => a.split(' ').forEach((w, i) => { const k = rcAs(w); if (!RC.lex.has(k)) RC.lex.set(k, [n + 1, i]); }));
+  return RC.lex;
+}
+function rcFar(a, b, most) {                       // how many sounds apart; stops counting past `most`
+  let p = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const n = [i]; let low = i;
+    for (let j = 1; j <= b.length; j++) { n[j] = Math.min(p[j] + 1, n[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (n[j] < low) low = n[j]; }
+    if (low > most) return most + 1;
+    p = n;
+  }
+  return p[b.length];
+}
+function rcSaid(h, r) {
+  // a sound or two of the words on either side often comes along
+  const k = rcAs(h); if (k.length < 3) return '';
+  const lex = rcLex(), near = new Map(); for (let g = r[0]; g <= r[1]; g++) RC.snd.ayat[g - 1].split(' ').forEach((w, i) => { const x = rcAs(w); if (!near.has(x)) near.set(x, [g, i]); });
+  const show = ([g, i]) => words(g)[i].replace(/[\u06d6-\u06dc\u06e9]/g, '');
+  if (near.has(k)) return show(near.get(k));
+  if (lex.has(k)) return show(lex.get(k));
+  const most = Math.min(3, Math.max(1, Math.floor(k.length * 0.3)));
+  for (const L of [near, lex]) {
+    let best = null, d = most + 1;
+    for (const [x, at] of L) { if (x.length < 4 || Math.abs(x.length - k.length) > most) continue; const f = rcFar(k, x, most); if (f < d) { d = f; best = at; } }
+    if (best) return show(best);
+  }
+  return rcSpell(h.replace(/^[ڇَُِاۥۦ]+/, '').replace(/^(.)\1*(?=[^َُِ])/, ''));
+}
+// the places to review, in the order they were read: { k, keys: its words, kind, note }
+function rcPlaces(t) {
+  const res = t.result, m = rcMarks(t), out = []; if (!res || !res.fits) return out;
+  let last = null;
+  for (const [g, i, s] of res.words) {
+    const k = rcWordKey(g, i); if (!m.has(k) || s === 'unread') { last = null; continue; }
+    // a skipped ayah is one place; so are words in a row that were left out or changed together
+    if (last && last.kind === s && last.g === g && (s === 'skipped' || last.i + 1 === i) && s !== 'unclear') { last.keys.push(k); last.i = i; continue; }
+    out.push(last = { g, i, at: i, keys: [k], kind: s });
+  }
+  for (const n of res.notes) if (m.has(rcWordKey(n.g, n.i))) out.push({ g: n.g, i: n.i, at: n.i, keys: [rcWordKey(n.g, n.i)], kind: n.code === 'v' ? 'vowel' : 'rule', note: n });
+  return out.sort((a, b) => a.g - b.g || a.at - b.at);
+}
+// one place in plain words
+function rcSay(t, p, f) {
+  const ws = p.keys.map((k) => { const [g, i] = k.split(':').map(Number); return words(g)[i]; }), q = (s) => `<q lang="ar" dir="rtl">${esc(s)}</q>`, w = q(p.kind === 'skipped' ? clip(ws, 4) : clip(ws, 7)), x = TJ_TXT[S.lang === 'ar' ? 'ar' : 'en'];
+  if (p.kind === 'skipped') return f.say.skipped(w);
+  if (p.kind === 'missing') return f.say.missing(w);
+  if (p.kind === 'unclear') return f.say.unclear(w);
+  if (p.kind === 'vowel') return `${w}${esc(f.say.colon)}${esc(f.say.vowel(f.vowels[p.note.got], f.vowels[p.note.want]))}`;
+  if (p.kind === 'rule') return `${w}${esc(f.say.colon)}${esc(rcNoteText(f, p.note))} ${esc(x[p.note.code][1])}`;
+  const s = (t.result.said || []).find((z) => p.keys.includes(rcWordKey(z.g, z.i)));
+  return s && s.w ? f.say.wrong(q(s.w), w) : f.say.other(w);
 }
 // what is marked on one word: its state, and the rules missed in it
 const rcWordKey = (g, i) => `${g}:${i}`;
@@ -274,16 +350,25 @@ function rcCount(t) {
   const m = [...rcMarks(t).values()];
   return { words: m.filter((x) => RC_WORD.includes(x.s)).length, rules: m.reduce((n, x) => n + x.n.filter((z) => z.code !== 'v').length, 0), vowels: m.reduce((n, x) => n + x.n.filter((z) => z.code === 'v').length, 0), left: m.filter((x) => x.s === 'unread').length, unclear: m.filter((x) => x.s === 'unclear').length };
 }
-const rcTotal = (t) => { const c = rcCount(t); return c.words + c.rules + c.vowels; };
+const rcTotal = (t) => rcPlaces(t).filter((p) => p.kind !== 'unclear').length;
 const rcNoteText = (f, n) => ('bcd'.includes(n.code) ? f.note.madd(num(Math.max(1, n.held)), Math.max(1, n.held)) : n.code === 'k' ? f.note.ikhfa : 'qr'.includes(n.code) ? f.note.echo : f.note.hold);
 function rcResult(t, f) {
   const res = t.result;
   if (!res.fits) return `<div class="rc-info" id="rcRes"><p>${esc(f.nofit)}</p></div>`;
-  const c = rcCount(t), read = res.total - c.words - c.left - c.unclear;
-  const line = (s, cls) => `<li${cls ? ` class="${cls}"` : ''}>${esc(s)}</li>`;
+  if (!QTEXT) { rcNeedText(); return ''; }
+  const c = rcCount(t), read = res.total - c.words - c.left - c.unclear, all = rcPlaces(t), places = all.filter((p) => p.kind !== 'unclear'), dim = all.filter((p) => p.kind === 'unclear');
+  const line = (s, cls) => `<li${cls ? ` class="${cls}"` : ''}>${esc(s)}</li>`, few = RC.more ? places : places.slice(0, 12), x = TJ_TXT[S.lang === 'ar' ? 'ar' : 'en'];
+  const row = (p) => {
+    const [g, i] = p.keys[0].split(':').map(Number), at = res.times.filter((z) => z[0] < g || (z[0] === g && z[1] <= i)).at(-1);
+    return `<li class="rc-place k-${p.kind}"><div class="rc-kind"><span>${esc(p.kind === 'rule' ? x[p.note.code][0] : f.kind[p.kind](p.keys.length))}</span> <span class="rc-where">${esc(rng([g, g]))}</span></div>
+      <button type="button" class="rc-say" data-rc="show" data-k="${p.keys[0]}">${rcSay(t, p, f)}</button>
+      <div class="rc-acts">${at && RC.url ? `<button type="button" data-rc="mine" data-t="${at[2]}">▶ ${esc(f.mineS)}</button>` : ''}<button type="button" data-rc="sheikh" data-g="${g}">▶ ${esc(f.sheikhS)}</button><button type="button" data-rc="right" data-keys="${p.keys.join()}">${esc(f.notWrong)}</button></div></li>`;
+  };
   return `<div class="rc-info" id="rcRes"><h3>${esc(f.res)}</h3><ul class="rc-sum">${line(f.resRead(num(Math.max(0, read)), num(res.total)))}
-    ${c.words ? line(f.resWords(num(c.words)), 'bad') : c.left ? '' : line(f.resNone, 'good')}${c.vowels ? line(f.resVowels(num(c.vowels)), 'rule') : ''}${c.rules ? line(f.resRules(num(c.rules)), 'rule') : ''}${c.left ? line(f.resLeft(num(c.left), c.left)) : ''}${res.qasr ? line(f.resQasr) : ''}</ul>
-    ${c.words || c.rules || c.vowels || c.unclear ? `<p class="hint">${esc(f.tapMark)}</p>` : ''}</div>`;
+    ${places.length ? '' : line(f.resNone, 'good')}${c.left ? line(f.resLeft(num(c.left), c.left)) : ''}${res.qasr ? line(f.resQasr) : ''}</ul>
+    ${places.length ? `<h3 class="rc-h">${esc(f.places(num(places.length)))}</h3><ol class="rc-places">${few.map(row).join('')}</ol>` : ''}
+    ${places.length > few.length ? `<button type="button" class="toggle" data-rc="more">${esc(f.more(num(places.length - few.length)))}</button>` : ''}
+    ${dim.length ? `<p class="hint">${f.say.dim} ${dim.map((p) => `<button type="button" class="linkbtn rc-dim" data-rc="show" data-k="${p.keys[0]}" lang="ar" dir="rtl">${esc(words(p.g)[p.at])}</button>`).join(' ')}</p>` : ''}</div>`;
 }
 function rcWordInfo(t, f) {
   const [g, i] = RC.word.split(':').map(Number), x = TJ_TXT[S.lang === 'ar' ? 'ar' : 'en'], m = t.result ? rcMarks(t).get(RC.word) : null;
@@ -420,7 +505,9 @@ function setupRecite() {
     if (act === 'judge' && t) rcJudge(t);
     if (act === 'fetch' && t) rcJudge(t, true);
     if (act === 'later') { RC.ask = false; rcRender(); }
-    if (act === 'right' && t && RC.word) { t.result.off = [...new Set([...t.result.off, RC.word])]; RC.word = null; await rcPut(t); rcRender(); }
+    if (act === 'right' && t) { t.result.off = [...new Set([...t.result.off, ...(b.dataset.keys ? b.dataset.keys.split(',') : [RC.word])])]; RC.word = null; await rcPut(t); rcRender(); }
+    if (act === 'more') { RC.more = true; rcRender(); }
+    if (act === 'show') { RC.word = b.dataset.k; rcRender(); const w = box.querySelector(`#rcAyat [data-w="${b.dataset.k}"]`); if (w) w.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
     if (act === 'mine') { const p = $('#rcPlay'), at = Math.max(0, +b.dataset.t - 1.2), sh = $('#rcSheikh'); if (sh) sh.pause(); p.currentTime = at; p.play().catch(() => {}); clearTimeout(RC.stopAt); RC.stopAt = setTimeout(() => p.pause(), 6000); }
     if (act === 'send' && t) rcSend(t);
     if (act === 'del' && t) { if (RC.arm === 'del') { RC.arm = ''; await rcDelete(t.id); await rcLoad(); rcOpen(null); } else { RC.arm = 'del'; b.textContent = RX().delSure; } }

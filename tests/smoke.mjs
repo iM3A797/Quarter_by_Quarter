@@ -64,6 +64,7 @@ await Promise.all(['en', 'ar'].map(async (lang) => {
   await page.waitForSelector('#qzRun:not([hidden])');
   for (let i = 0; i < 5; i++) { await page.click('.qz-opt >> nth=0'); await page.click('#qzNext'); }
   check(await page.isVisible('#qzEnd'), `${lang}: a 5-question quiz runs to the end`);
+  { const [miss, shown] = await page.evaluate(() => [QZ.qs.length - QZ.right, document.querySelectorAll('#qzWrong li').length]); check(miss === shown && (miss > 0) === await page.isVisible('#qzMissed'), `${lang}: the missed questions are listed with their answers (${shown})`); if (process.env.SHOT) await page.locator('#quizCard').screenshot({ path: `${process.env.SHOT}/quiz_${lang}.png` }); }
   // map, timers, review count, pace, tasmeeʿ day controls
   await page.click('#tabs [data-p="plan"]');
   await page.click('#mapDet summary');

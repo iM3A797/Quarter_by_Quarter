@@ -35,6 +35,7 @@ const F_TXT = {
     qzNext: 'Next', qzFinish: 'See my score',
     qzScore: (a, n) => `${a} of ${n}`,
     qzMsg: (p) => (p === 1 ? 'Perfect! May Allah keep it firm in your heart.' : p >= 0.7 ? 'Very good. Review the ones you missed once more.' : 'Keep going: listen to this part again and try once more tomorrow.'),
+    qzMissed: (n) => `Questions to review (${n})`, qzYours: 'You chose:', qzTrue: 'The right answer:',
     qzAgain: 'Try again', qzBack: 'Choose other ayat',
     qzSrc: 'Qur’an text: The Noble Qur’an Encyclopedia (quranenc.com), via quran-json, CC BY-SA 4.0.',
     hqTitle: 'My halaqa', hqLede: 'Memorize with a teacher: students join with an invite link, and the teacher follows everyone’s week in one place.',
@@ -85,6 +86,7 @@ const F_TXT = {
     qzNext: 'التالي', qzFinish: 'عرض النتيجة',
     qzScore: (a, n) => `${a} من ${n}`,
     qzMsg: (p) => (p === 1 ? 'ممتاز! ثبّته الله في قلبك.' : p >= 0.7 ? 'جيد جدًا. راجع ما أخطأت فيه مرة أخرى.' : 'استمر: استمع لهذا الجزء مرة أخرى وأعد المحاولة غدًا.'),
+    qzMissed: (n) => `أسئلة للمراجعة (${n})`, qzYours: 'اخترت:', qzTrue: 'الصحيح:',
     qzAgain: 'إعادة المحاولة', qzBack: 'اختيار آيات أخرى',
     qzSrc: 'نص القرآن: موسوعة القرآن الكريم (quranenc.com) عبر quran-json، برخصة CC BY-SA 4.0.',
     hqTitle: 'حلقتي', hqLede: 'الحفظ مع محفّظ: ينضم الطلاب برابط دعوة، ويتابع المحفّظ أسبوع كل واحد منهم في مكان واحد.',
@@ -390,6 +392,7 @@ function qzAnswer(i) {
   if (QZ.answered) return;
   QZ.answered = true;
   const f = FX(), q = QZ.qs[QZ.i], ok = q.opts[i] === q.ans;
+  q.got = q.opts[i];
   if (ok) QZ.right++;
   $('#qzOpts').querySelectorAll('.qz-opt').forEach((b, j) => { b.disabled = true; if (q.opts[j] === q.ans) b.classList.add('ok'); else if (j === i) b.classList.add('no'); });
   $('#qzFb').textContent = `${ok ? f.qzRight : f.qzWrong} ${f.qzRef(rng([q.ref || q.g, q.ref || q.g]))}`;
@@ -406,6 +409,13 @@ function qzEnd() {
   $('#qzRun').hidden = true; $('#qzEnd').hidden = false;
   $('#qzScore').textContent = f.qzScore(num(QZ.right), num(n));
   $('#qzMsg').textContent = f.qzMsg(p);
+  // what was missed: the question, the answer given and the right one
+  const miss = QZ.qs.filter((q) => q.got !== q.ans), ar = (q, s) => (q.kind === 'where' ? `<span>${esc(s)}</span>` : `<q lang="ar" dir="rtl">${esc(s)}</q>`);
+  $('#qzMissed').hidden = !miss.length;
+  $('#qzMissed').textContent = f.qzMissed(num(miss.length));
+  $('#qzWrong').innerHTML = miss.map((q) => `<li class="rc-place"><div class="rc-kind"><span>${esc(f.qzQ[q.kind])}</span> <span class="rc-where">${esc(rng([q.ref || q.g, q.ref || q.g]))}</span></div>
+    <div class="rc-say"><q lang="ar" dir="rtl">${esc(q.prompt)}</q></div>
+    <p class="qz-was">${esc(f.qzYours)} ${ar(q, q.got)}</p><p class="qz-is">${esc(f.qzTrue)} ${ar(q, q.ans)}</p></li>`).join('');
   $('#qzAgain').textContent = f.qzAgain; $('#qzBack').textContent = f.qzBack;
 }
 async function qzStart() {

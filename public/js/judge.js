@@ -157,6 +157,15 @@ const JUDGE = (() => {
       let heardOf = 0; for (const w of ws) for (let k = w.from; k < w.to; k++) if (at(k) && at(k).c === A[k].c) heardOf++;
       if (ws.length > 1 && ws.filter((w) => w.state === 'missing').length >= ws.length * 0.5 && heardOf < (ws[ws.length - 1].to - ws[0].from) * 0.3) { skipped.push(g); ws.forEach((w) => { w.state = 'skipped'; }); }
     }
+    // what was said in place of a changed word (or of a run of them): everything between the good words around it
+    const said = [];
+    for (let k = 0; k < words.length; k++) {
+      if (words[k].state !== 'wrong') continue;
+      let a = k, e = k; while (a > 0 && ['wrong', 'missing'].includes(words[a - 1].state)) a--; while (e + 1 < words.length && ['wrong', 'missing'].includes(words[e + 1].state)) e++;
+      const lo = a ? words[a - 1].last : -1, hi = e + 1 < words.length ? words[e + 1].first : B.length;
+      if (hi - lo > 1 && (lo >= 0 || !a) && hi >= 0) said.push({ g: words[k].g, i: words[k].i, heard: B.slice(lo + 1, hi).map((x) => x.c.repeat(x.n)).join('') });
+      k = e;
+    }
     // did the reader stop after word k? (then what joins it to the next word doesn't apply)
     const stop = (k) => {
       const a = words[k], b = words[k + 1];
@@ -197,7 +206,7 @@ const JUDGE = (() => {
     const time = (j, k) => (j >= 0 ? B[j][k] : undefined);
     // did the reader recite these ayat at all?
     const fits = f >= 0 && agree >= 3 && ok.slice(f, l + 1).filter(Boolean).length >= (l - f + 1) * 0.4;
-    return { fits, qasr, words: words.map((w) => ({ g: w.g, i: w.i, state: w.state, t0: time(w.first, 't0'), t1: time(w.last, 't1') })), notes, skipped };
+    return { fits, qasr, words: words.map((w) => ({ g: w.g, i: w.i, state: w.state, t0: time(w.first, 't0'), t1: time(w.last, 't1') })), notes, skipped, said };
   }
   return { judge, heardGroups, rightGroups };
 })();
