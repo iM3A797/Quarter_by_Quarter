@@ -70,9 +70,11 @@ rule notes right, and one vowel wrongly questioned.
 ## Opinions from users
 
 The feature is marked "experimental". Under a result, a signed-in user can say whether it was right and add a few words. That
-is stored in the Firestore collection `feedback` (`staging_feedback` for the test site) with the version, language, kind of
-device, how long the recording and the check took, and how many places were marked or removed: never the recording or the
-ayat. Nobody can read it from the app; the owner reads it in the
+is stored in the Firestore collection `feedback` (`staging_feedback` for the test site) with their account's id, the app's
+version and language, the device (kind, system, memory), how long the recording, the download and the check took, how many
+places were marked, and the kinds of those that were removed ("this was right"): never the recording or the ayat. The removed
+kinds are what to look at first: they say which judgments users find wrong. An iPhone does not tell its model, only its iOS
+version; most Android phones tell both. Nobody can read it from the app; the owner reads it in the
 [Firebase console](https://console.firebase.google.com/project/quarter-by-quarter/firestore/data/~2Ffeedback).
 
 They can also be read from a terminal, by someone who can write to this repository: `node tools/read-feedback.mjs [days]`. It starts

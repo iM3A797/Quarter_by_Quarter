@@ -76,6 +76,8 @@ for (const F of ['feedback', 'staging_feedback']) {
   await t('in someone else’s name: refused', assertFails(setDoc(doc(mo, F, 'ali_202612251031'), op({ uid: 'ali' }))));
   await t('under any other name: refused', assertFails(setDoc(doc(mo, F, 'mo_x'), op())));
   await t('too long: refused', assertFails(setDoc(doc(mo, F, 'mo_202612251032'), op({ text: 'x'.repeat(601) }))));
+  await t('details up to 400 letters', assertSucceeds(setDoc(doc(mo, F, 'mo_202612251034'), op({ info: 'x'.repeat(400) }))));
+  await t('longer details: refused', assertFails(setDoc(doc(mo, F, 'mo_202612251035'), op({ info: 'x'.repeat(401) }))));
   await t('extra fields: refused', assertFails(setDoc(doc(mo, F, 'mo_202612251033'), op({ audio: 'x' }))));
 }
 for (const U of ['users', 'staging_users']) {

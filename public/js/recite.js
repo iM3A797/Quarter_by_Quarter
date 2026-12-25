@@ -20,7 +20,7 @@ const RC_TXT = {
     judge: 'Check my recitation', again: 'Check again', judging: (p) => `Checking your recitation… ${p}%`, getting: (p) => `Downloading the checker… ${p}%`, judgeFail: 'Checking didn’t finish. Try again; the recording is safe.',
     fetchQ: (mb) => `Checking needs a one-time download of ${mb} MB. Wi-Fi is best. Everything after that happens on this device, even without internet.`, fetchYes: 'Download and check', later: 'Later',
     trial: 'Experimental', stay: 'Keep the app open until it finishes.', closed: 'The last check didn’t finish because the app was closed. If this keeps happening, this phone may not have enough memory for it: close other apps and try again.',
-    op: { q: 'Was this check right?', yes: 'Yes', no: 'It got something wrong', ph: 'What was wrong, or what would you like to see? (optional)', send: 'Send my opinion', what: 'We receive your answer, the version, the kind of device, how long it took and how many places were marked. Not your recording or the ayat.', sign: 'Sign in with Google (at the top) to send your opinion.', thanks: 'Thank you, your opinion reached us.', err: 'It wasn’t sent. Check the connection and try again.' },
+    op: { q: 'Was this check right?', yes: 'Yes', no: 'It got something wrong', ph: 'What was wrong, or what would you like to see? (optional)', send: 'Send my opinion', what: 'With your account, we receive your answer, the version and language of the app, the kind of device with its system and memory, how long the recording, the download and the check took, how many places were marked, and the kind of any you removed. Not your recording or the ayat.', sign: 'Sign in with Google (at the top) to send your opinion.', thanks: 'Thank you, your opinion reached us.', err: 'It wasn’t sent. Check the connection and try again.' },
     small: 'There isn’t enough free space on this device for the checker. Free some space, or delete old recordings, and try again.', by: 'It listens with the Quran Muaalem model', lic: 'license',
     resQasr: 'You read the separated madd short (two counts) throughout. That is a known way of Ḥafṣ, by the way of aṭ-Ṭayyibah; by the way of ash-Shāṭibiyyah it is four or five counts.',
     nofit: 'What we heard doesn’t match these ayat. Check that you chose the right passage, and that the recording is clear.',
@@ -51,7 +51,7 @@ const RC_TXT = {
     judge: 'قيّم تلاوتي', again: 'أعد التقييم', judging: (p) => `جارٍ تقييم تلاوتك… ${p}٪`, getting: (p) => `جارٍ تنزيل المقيّم… ${p}٪`, judgeFail: 'لم يكتمل التقييم. حاول مرة أخرى؛ والتسجيل محفوظ.',
     fetchQ: (mb) => `يحتاج التقييم إلى تنزيل ${mb} ميجابايت مرة واحدة، والأفضل عبر Wi-Fi. بعدها يتم كل شيء على هذا الجهاز، حتى بدون إنترنت.`, fetchYes: 'نزّل وقيّم', later: 'لاحقًا',
     trial: 'تجريبي', stay: 'أبقِ التطبيق مفتوحًا حتى ينتهي.', closed: 'لم يكتمل التقييم السابق لأن التطبيق أُغلق. إن تكرر ذلك، فقد لا تكفي ذاكرة هذا الهاتف له: أغلق التطبيقات الأخرى وحاول مرة أخرى.',
-    op: { q: 'هل كان هذا التقييم صحيحًا؟', yes: 'نعم', no: 'أخطأ في شيء', ph: 'ما الذي أخطأ فيه، أو ما الذي تتمنى أن تراه؟ (اختياري)', send: 'أرسل رأيي', what: 'يصلنا جوابك، ورقم الإصدار، ونوع الجهاز، ومدة التقييم، وعدد المواضع المعلَّمة. ولا يصلنا تسجيلك ولا الآيات.', sign: 'سجّل الدخول بحساب Google (بالأعلى) لإرسال رأيك.', thanks: 'شكرًا، وصلنا رأيك.', err: 'لم يُرسل. تأكد من الاتصال وحاول مرة أخرى.' },
+    op: { q: 'هل كان هذا التقييم صحيحًا؟', yes: 'نعم', no: 'أخطأ في شيء', ph: 'ما الذي أخطأ فيه، أو ما الذي تتمنى أن تراه؟ (اختياري)', send: 'أرسل رأيي', what: 'يصلنا مع حسابك: جوابك، ورقم إصدار التطبيق ولغته، ونوع الجهاز ونظامه وذاكرته، ومدة التسجيل والتنزيل والتقييم، وعدد المواضع المعلَّمة، ونوع ما أزلته منها. ولا يصلنا تسجيلك ولا الآيات.', sign: 'سجّل الدخول بحساب Google (بالأعلى) لإرسال رأيك.', thanks: 'شكرًا، وصلنا رأيك.', err: 'لم يُرسل. تأكد من الاتصال وحاول مرة أخرى.' },
     small: 'لا توجد مساحة كافية على هذا الجهاز لتنزيل المقيّم. وفّر مساحة أو احذف تسجيلات قديمة، ثم حاول مرة أخرى.', by: 'يستمع بنموذج «المعلم القرآني»', lic: 'الرخصة',
     resQasr: 'قرأت المد المنفصل بالقصر (حركتين) في كل المواضع، وهو وجه معروف لحفص من طريق الطيبة. أما من طريق الشاطبية فيُمد أربع حركات أو خمسًا.',
     nofit: 'ما سمعناه لا يشبه هذه الآيات. تأكد أنك اخترت الموضع الصحيح، وأن التسجيل واضح.',
@@ -257,17 +257,17 @@ async function rcJudge(t, agreed) {
   }
   RC.ask = false; RC.msg = ''; RC.word = null; RC.busy = { id: t.id, p: 0, what: 'judging' };
   rcRender();
-  const t0 = Date.now(); let lock = null; try { lock = await navigator.wakeLock.request('screen'); } catch (e) { /* the screen may sleep on this browser */ }
+  const t0 = Date.now(); let got = t0, lock = null; // got: when the download ended, if there was one try { lock = await navigator.wakeLock.request('screen'); } catch (e) { /* the screen may sleep on this browser */ }
   // if a phone closes the app in the middle (too little memory), the next opening can say so
   t.trying = t0; await rcPut(t).catch(() => {});
   try {
     const [snd, pieces] = await Promise.all([loadSounds(), rcPieces(t.id), loadTajweed(), loadQuran()]);
-    const heard = await window.QBQ.hear(pieces, (what, p) => { RC.busy.what = what; RC.busy.p = Math.round(p * 100); const e = $('#rcBusy'); if (e) e.textContent = RX()[what](num(RC.busy.p)); });
+    const heard = await window.QBQ.hear(pieces, (what, p) => { if (what === 'getting') got = Date.now(); RC.busy.what = what; RC.busy.p = Math.round(p * 100); const e = $('#rcBusy'); if (e) e.textContent = RX()[what](num(RC.busy.p)); });
     const ayat = []; for (let g = t.from; g <= t.to; g++) ayat.push({ g, text: snd.ayat[g - 1] });
     const r = JUDGE.judge(heard, ayat, { munfasil: S.rcQasr ? 2 : 4 });
     const said = r.said.map((x) => ({ g: x.g, i: x.i, w: rcSaid(x.heard, [t.from, t.to]) })).filter((x) => x.w);
     delete t.trying;
-    t.result = { v: 2, took: Math.round((Date.now() - t0) / 1000), said, at: Date.now(), fits: r.fits, qasr: r.qasr, off: [], notes: r.notes.map((n) => ({ ...n, t: +(n.t || 0).toFixed(2) })), words: r.words.filter((w) => w.state !== 'ok').map((w) => [w.g, w.i, w.state]),
+    t.result = { v: 2, took: Math.round((Date.now() - got) / 1000), got: Math.round((got - t0) / 1000), said, at: Date.now(), fits: r.fits, qasr: r.qasr, off: [], notes: r.notes.map((n) => ({ ...n, t: +(n.t || 0).toFixed(2) })), words: r.words.filter((w) => w.state !== 'ok').map((w) => [w.g, w.i, w.state]),
       times: r.words.filter((w) => w.t0 !== undefined).map((w) => [w.g, w.i, +w.t0.toFixed(2)]), total: r.words.length };
     await rcPut(t);
   } catch (e) { RC.msg = 'judgeFail'; delete t.trying; await rcPut(t).catch(() => {}); }
@@ -333,7 +333,7 @@ function rcPlaces(t) {
     if (last && last.kind === s && last.g === g && (s === 'skipped' || last.i + 1 === i) && s !== 'unclear') { last.keys.push(k); last.i = i; continue; }
     out.push(last = { g, i, at: i, keys: [k], kind: s });
   }
-  for (const n of res.notes) if (m.has(rcWordKey(n.g, n.i))) out.push({ g: n.g, i: n.i, at: n.i, keys: [rcWordKey(n.g, n.i)], kind: n.code === 'v' ? 'vowel' : 'rule', note: n });
+  for (const n of res.notes) if ((m.get(rcWordKey(n.g, n.i)) || { n: [] }).n.includes(n)) out.push({ g: n.g, i: n.i, at: n.i, keys: [rcWordKey(n.g, n.i)], kind: n.code === 'v' ? 'vowel' : 'rule', note: n });
   return out.sort((a, b) => a.g - b.g || a.at - b.at);
 }
 // one place in plain words
@@ -352,7 +352,7 @@ const rcWordKey = (g, i) => `${g}:${i}`;
 function rcMarks(t) {
   const m = new Map(), res = t.result, off = new Set(res.off);
   for (const [g, i, s] of res.words) if (!off.has(rcWordKey(g, i))) m.set(rcWordKey(g, i), { s, n: [] });
-  for (const n of res.notes) { const k = rcWordKey(n.g, n.i); if (off.has(k)) continue; if (!m.has(k)) m.set(k, { s: 'ok', n: [] }); m.get(k).n.push(n); }
+  for (const n of res.notes) { const k = rcWordKey(n.g, n.i); if (off.has(k) || off.has(`${k}:${n.code}`)) continue; if (!m.has(k)) m.set(k, { s: 'ok', n: [] }); m.get(k).n.push(n); }
   return m;
 }
 const RC_WORD = ['missing', 'wrong', 'skipped'];
@@ -372,7 +372,7 @@ function rcResult(t, f) {
     const [g, i] = p.keys[0].split(':').map(Number), at = res.times.filter((z) => z[0] < g || (z[0] === g && z[1] <= i)).at(-1);
     return `<li class="rc-place k-${p.kind}"><div class="rc-kind"><span>${esc(p.kind === 'rule' ? x[p.note.code][0] : f.kind[p.kind](p.keys.length))}</span> <span class="rc-where">${esc(rng([g, g]))}</span></div>
       <button type="button" class="rc-say" data-rc="show" data-k="${p.keys[0]}">${rcSay(t, p, f)}</button>
-      <div class="rc-acts">${at && RC.url ? `<button type="button" data-rc="mine" data-t="${at[2]}">▶ ${esc(f.mineS)}</button>` : ''}<button type="button" data-rc="sheikh" data-g="${g}">▶ ${esc(f.sheikhS)}</button><button type="button" data-rc="right" data-keys="${p.keys.join()}">${esc(f.notWrong)}</button></div></li>`;
+      <div class="rc-acts">${at && RC.url ? `<button type="button" data-rc="mine" data-t="${at[2]}">▶ ${esc(f.mineS)}</button>` : ''}<button type="button" data-rc="sheikh" data-g="${g}">▶ ${esc(f.sheikhS)}</button><button type="button" data-rc="right" data-keys="${p.note ? `${p.keys[0]}:${p.note.code}` : p.keys.join()}">${esc(f.notWrong)}</button></div></li>`;
   };
   return `<div class="rc-info" id="rcRes"><h3>${esc(f.res)}</h3><ul class="rc-sum">${line(f.resRead(num(Math.max(0, read)), num(res.total)))}
     ${places.length ? '' : line(f.resNone, 'good')}${c.left ? line(f.resLeft(num(c.left), c.left)) : ''}${res.qasr ? line(f.resQasr) : ''}</ul>
@@ -381,7 +381,28 @@ function rcResult(t, f) {
     ${dim.length ? `<p class="hint">${f.say.dim} ${dim.map((p) => `<button type="button" class="linkbtn rc-dim" data-rc="show" data-k="${p.keys[0]}" lang="ar" dir="rtl">${esc(words(p.g)[p.at])}</button>`).join(' ')}</p>` : ''}</div>`;
 }
 // was the check right? A short opinion, sent only when the user presses send
-const rcDevice = () => { const u = navigator.userAgent, m = u.match(/(iPhone|iPad).*? OS (\d+)|Android (\d+)|Windows|Mac OS X/), b = u.match(/(Edg|OPR|SamsungBrowser|Firefox|FxiOS|CriOS|Chrome|Version)\/(\d+)/); return `${m ? (m[1] ? `${m[1]} ${m[2]}` : m[3] ? `Android ${m[3]}` : m[0]) : 'other'}, ${b ? `${b[1] === 'Version' ? 'Safari' : b[1]} ${b[2]}` : '?'}${navigator.deviceMemory ? `, ${navigator.deviceMemory} GB` : ''}`; };
+// What kind of device. The old text that browsers send hides it: since iOS 26 every iPhone says 18 there (Safari's own number is the
+// real one), and Chrome calls every Android phone "Android 10". So the truthful sources are asked first.
+async function rcDevice(nav = navigator) {
+  const u = nav.userAgent, n = (re) => +(u.match(re) || [])[1] || 0;
+  const b = [['EdgiOS|EdgA|Edg', 'Edge'], ['OPR', 'Opera'], ['SamsungBrowser', 'Samsung Internet'], ['FxiOS|Firefox', 'Firefox'], ['CriOS|Chrome', 'Chrome'], ['Version', 'Safari']].map(([k, name]) => [name, n(new RegExp(`(?:${k})/(\\d+)`))]).find((x) => x[1]);
+  const pad = /iPad/.test(u) || (/Macintosh/.test(u) && nav.maxTouchPoints > 1), old = n(/(?:iPhone|iPad).*? OS (\d+)/), safari = b && b[0] === 'Safari' ? b[1] : 0;
+  let hint = {}, what = (u.match(/Windows|Mac|CrOS|Linux/) || ['other'])[0];
+  try { hint = await nav.userAgentData.getHighEntropyValues(['model', 'platformVersion']); } catch (e) { /* only Chrome and its relatives have it */ }
+  if (/iPhone/.test(u) || pad) what = `${pad ? 'iPad' : 'iPhone'}, iOS ${safari || (old ? `${old}${old >= 18 ? ' or later' : ''}` : '?')}`;
+  else if (/Android/.test(u)) { const v = parseInt(hint.platformVersion, 10) || (/Android 10; K/.test(u) ? 0 : n(/Android (\d+)/)); what = `${hint.model ? `${hint.model.slice(0, 40)}, ` : ''}Android${v ? ` ${v}` : ''}`; }
+  return `${what}, ${b ? b.join(' ') : nav.standalone ? 'installed app' : 'in-app browser'}${nav.deviceMemory ? `, ${nav.deviceMemory} GB` : ''}`;
+}
+// what goes with an opinion: the kinds of the marks that were removed say what the check gets wrong, without the ayah
+async function rcInfo(t) {
+  const r = t.result, off = new Set(r.off), VOW = ['fathah', 'dammah', 'kasrah'], all = rcPlaces({ ...t, result: { ...r, off: [] } }), kinds = new Map();
+  const gone = all.filter((p) => p.keys.some((k) => off.has(k) || (p.note && off.has(`${k}:${p.note.code}`))));
+  for (const p of gone) { const k = p.kind === 'vowel' ? `vowel (${VOW[p.note.got]} heard for ${VOW[p.note.want]})` : p.kind === 'rule' ? TJ_TXT.en[p.note.code][0] : { missing: 'word left out', wrong: 'word changed', skipped: 'ayah not read', unclear: 'word not clear' }[p.kind]; kinds.set(k, (kinds.get(k) || 0) + 1); }
+  // results from before 2.3.3 have one time for the download and the check together
+  const time = r.took === undefined ? '' : r.got === undefined ? `, checked in ${r.took}s with any download` : `, checked in ${r.took}s${r.got ? `, downloaded in ${r.got}s` : ''}`;
+  return [($('.foot.ver') || {}).textContent, S.lang, await rcDevice(), `${Math.round(t.secs)}s recording${time}`,
+    `${all.filter((p) => p.kind !== 'unclear').length} places, ${gone.length} removed${gone.length ? `: ${[...kinds].map(([k, c]) => (c > 1 ? `${c} × ${k}` : k)).join(', ')}` : ''}`].join(' | ');
+}
 function rcOpinion(t, f) {
   if (!window.QBQ.sendOpinion) return '';
   if (t.told) return `<p class="hint" id="rcOp">${esc(f.op.thanks)}</p>`;
@@ -528,8 +549,7 @@ function setupRecite() {
     if (act === 'op' && t) { RC.op = { id: t.id, good: b.dataset.v === '1', text: ($('#rcOpText') || {}).value || (RC.op || {}).text || '', err: false }; rcRender(); }
     if (act === 'opSend' && t && RC.op) {
       RC.op.text = $('#rcOpText').value.trim(); b.disabled = true;
-      const r = t.result, info = [($('.foot.ver') || {}).textContent, S.lang, rcDevice(), `${Math.round(t.secs)}s in ${r.took || '?'}s`, `${rcTotal(t)} places`, `${r.off.length} removed`].join(' | ');
-      try { await window.QBQ.sendOpinion({ about: 'recite', good: RC.op.good, text: RC.op.text, info }); t.told = true; RC.op = null; await rcPut(t); } catch (x) { RC.op.err = true; }
+      try { await window.QBQ.sendOpinion({ about: 'recite', good: RC.op.good, text: RC.op.text, info: await rcInfo(t) }); t.told = true; RC.op = null; await rcPut(t); } catch (x) { RC.op.err = true; }
       rcRender();
     }
     if (act === 'more') { RC.more = true; rcRender(); }

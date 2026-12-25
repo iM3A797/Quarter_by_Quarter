@@ -38,7 +38,7 @@ const standIn = async () => {
   const say = (w, o = {}) => { let x = ''; for (const m of w.matchAll(/(([^a-z])\2?)([a-z]?)/g)) x += m[2].repeat(o[m[3]] || LEN[m[3]] || m[1].length) + ('qr'.includes(m[3] || '-') ? 'ڇ' : ''); return x; };
   window.QBQ.hearReady = async () => ({ ready: !!window.fetched, mb: 120 });
   window.QBQ.hear = async (pieces, on) => {
-    window.fetched = true; window.gotSound = pieces.reduce((n, p) => n + p.length, 0); on('getting', 0.5); on('judging', 0.4);
+    window.fetched = true; window.gotSound = pieces.reduce((n, p) => n + p.length, 0); on('getting', 0.5); await new Promise((r) => setTimeout(r, 1100)); on('getting', 1); on('judging', 0.4);
     await new Promise((r) => setTimeout(r, 300));
     const out = []; let t = 0;
     for (const g of [386, 388, 389]) { snd[g - 1].split(' ').forEach((w, i) => { if (g === 386 && i === 2) return; for (const c0 of g === 386 && i === 8 ? 'كِتَاابِن' : say(w, g === 386 && i === 4 ? { b: 2 } : {})) { const c = g === 386 && i === 13 && c0 === 'ِ' ? 'َ' : c0, v = ['َ', 'ُ', 'ِ'].map((z) => (z === c ? 0.999 : 0)); out.push('َُِ'.includes(c) ? { c, t, v } : { c, t }); t += 0.02; } }); t += 0.6; }
@@ -71,6 +71,22 @@ await Promise.all([...['en', 'ar'].map(async (lang) => {
   check(await page.locator('.rc-take').count() === 0, `${lang}: deleted`);
   check(!page.errors.length, `${lang}: no page errors ${page.errors.join(' | ')}`);
 }),
+(async () => {                                    // what an opinion says about the device
+  const page = await open('en'), ios = (os, rest) => `Mozilla/5.0 (iPhone; CPU iPhone OS ${os} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ${rest}`, droid = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
+  for (const [nav, want] of [
+    [{ userAgent: ios('18_7', 'Version/27.0 Mobile/15E148 Safari/604.1') }, 'iPhone, iOS 27, Safari 27'],
+    [{ userAgent: ios('16_7', 'Version/16.6 Mobile/15E148 Safari/604.1') }, 'iPhone, iOS 16, Safari 16'],
+    [{ userAgent: ios('18_7', 'CriOS/143.0.7499.108 Mobile/15E148 Safari/604.1') }, 'iPhone, iOS 18 or later, Chrome 143'],
+    [{ userAgent: ios('18_7', 'Mobile/15E148'), standalone: true }, 'iPhone, iOS 18 or later, installed app'],
+    [{ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15', maxTouchPoints: 5 }, 'iPad, iOS 27, Safari 27'],
+    [{ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15', maxTouchPoints: 0 }, 'Mac, Safari 27'],
+    [{ userAgent: droid, hints: { model: 'SM-A546E', platformVersion: '15.0.0' }, deviceMemory: 8 }, 'SM-A546E, Android 15, Chrome 143, 8 GB'],
+    [{ userAgent: droid }, 'Android, Chrome 143'],
+    [{ userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36', hints: { model: 'SM-S921B', platformVersion: '16.0.0' }, deviceMemory: 8 }, 'SM-S921B, Android 16, Samsung Internet 29, 8 GB'],
+    [{ userAgent: 'Mozilla/5.0 (Android 14; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0' }, 'Android 14, Firefox 146'],
+    [{ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0', hints: { model: '', platformVersion: '15.0.0' }, deviceMemory: 16 }, 'Windows, Edge 143, 16 GB'],
+  ]) { const is = await page.evaluate((n) => rcDevice({ ...n, userAgentData: n.hints && { getHighEntropyValues: async () => n.hints } }), nav); check(is === want, `device: ${is}`); }
+})(),
 ...['en', 'ar'].map(async (lang) => {              // checking a recording
   const page = await open(lang);
   await page.selectOption('#rcWhat', 'range'); await page.fill('[data-ra="1"]', '96'); await page.press('[data-ra="1"]', 'Tab');
@@ -104,7 +120,15 @@ await Promise.all([...['en', 'ar'].map(async (lang) => {
   await page.evaluate(() => { window.QBQ.signedIn = () => true; window.QBQ.sendOpinion = async (o) => { window.sent = o; }; });
   await page.click('[data-rc="op"][data-v="0"]'); check(/Not your recording|ولا يصلنا تسجيلك/.test(await page.innerText('#rcOp')), `${lang}: it says what is sent`);
   await page.fill('#rcOpText', 'test'); await page.click('[data-rc="opSend"]'); await page.waitForFunction(() => /Thank you|شكرًا/.test(document.querySelector('#rcOp').textContent));
-  const sent = await page.evaluate(() => window.sent); check(sent.good === false && sent.text === 'test' && !/كان|386/.test(JSON.stringify(sent)) && sent.info.length < 200, `${lang}: and sends only that (${sent.info})`);
+  const sent = await page.evaluate(() => window.sent); check(sent.good === false && sent.text === 'test' && !/كان|386/.test(JSON.stringify(sent)) && sent.info.length < 400, `${lang}: and sends only that (${sent.info})`);
+  check(/\| \d+s recording, checked in \d+s, downloaded in [1-9]\d*s \| 5 places, 1 removed: word left out$/.test(sent.info), `${lang}: with the download timed apart, and the kind of mark that was removed`);
+  // two marks on one word (a vowel and the qalqalah of قَبۡلِ): "this was right" takes away only the one it stands under
+  await page.evaluate(async () => { const t = RC.takes.find((x) => x.id === RC.open); t.result.off = []; t.result.notes.push({ g: 386, i: 13, code: 'q', held: 1, t: 1 }); await rcPut(t); rcRender(); });
+  check(await page.locator('.rc-place').count() === 6, `${lang}: two marks on one word are two places`);
+  await page.click('.rc-place.k-vowel [data-rc="right"]'); await page.waitForFunction(() => document.querySelectorAll('.rc-place').length === 5);
+  check(await page.locator('.rc-place.k-vowel').count() === 0 && await page.locator('.rc-place.k-rule').count() === 2, `${lang}: removing one keeps the other`);
+  const why = await page.evaluate(() => rcInfo(RC.takes.find((x) => x.id === RC.open))); check(why.endsWith('| 6 places, 1 removed: vowel (fathah heard for kasrah)'), `${lang}: and only that kind is named (${why.split(' | ').pop()})`);
+  await page.evaluate(async () => { const t = RC.takes.find((x) => x.id === RC.open); t.result.notes.pop(); t.result.off = ['386:2']; await rcPut(t); rcRender(); });
   await page.reload(); await page.click('#tabs [data-p="quiz"]'); await page.waitForSelector('.rc-take');
   check(/to review|للمراجعة/.test(await page.innerText('.rc-take')), `${lang}: the result is kept with the recording`);
   check(!page.errors.length, `${lang}: checking: no page errors ${page.errors.join(' | ')}`);

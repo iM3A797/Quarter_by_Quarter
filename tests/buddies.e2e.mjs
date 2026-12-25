@@ -108,7 +108,7 @@ await sees(old, '#bdBody strong', 'Mo');
 check(await names(old) === 'Mo' && await old.evaluate(() => window.QBQ.get().buddy === undefined), 'a buddy saved by an older version is still there');
 // an opinion about the recitation check goes through the real rules
 const opinion = (p, o) => p.evaluate((o) => window.QBQ.sendOpinion(o).then(() => 'sent', (e) => e.message), o);
-check(await omar.evaluate(() => window.QBQ.signedIn()) && await opinion(omar, { about: 'recite', good: false, text: 'x'.repeat(900), info: 'v2 | ar' }) === 'sent', 'an opinion is sent (and a very long one is shortened)');
+check(await omar.evaluate(() => window.QBQ.signedIn()) && await opinion(omar, { about: 'recite', good: false, text: 'x'.repeat(900), info: 'y'.repeat(900) }) === 'sent', 'an opinion is sent (and a very long one is shortened)');
 const errs = [mo, ali, sara, eve, mo2, omar, old].flatMap((p) => p.errors);
 check(!errs.length, `no page errors ${errs.join(' | ')}`);
 await browser.close();

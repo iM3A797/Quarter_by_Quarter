@@ -69,7 +69,7 @@ service cloud.firestore {
         && request.resource.data.about is string && request.resource.data.about.size() <= 20
         && request.resource.data.good is bool
         && request.resource.data.text is string && request.resource.data.text.size() <= 600
-        && request.resource.data.info is string && request.resource.data.info.size() <= 200
+        && request.resource.data.info is string && request.resource.data.info.size() <= 400
         && request.resource.data.t is number;
     }
     match /feedback/{id} {
